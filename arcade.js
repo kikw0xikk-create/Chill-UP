@@ -106,7 +106,7 @@ function mountScene(k) {
   const reduced = reduceMotion.matches;
   const ready = Promise.all(
     [land, sprite].map((im, i) => {
-      im.src = "media/" + k + (i ? "-sprite" : "-stage") + ".webp?v=23";
+      im.src = "media/" + k + (i ? "-sprite" : "-stage") + ".webp?v=24";
       return im.decode();
     }),
   );
@@ -179,7 +179,7 @@ function mountScene(k) {
     pad.hidden = status.hidden = true;
     result.hidden = action.hidden = quit.hidden = false;
     result.innerHTML = `${art(state)}<strong>${state === "won" ? "Победа" : "Поражение"}</strong><span>${SCENE_CONFIG[k].label} · ${hits} из 6</span><small>${state === "won" ? "Цель достигнута" : "Для победы нужно 5 из 6"}</small>`;
-    result.innerHTML += achievementResult(k, state === "won");
+    result.innerHTML += achievementResult(k, state === "won", hits);
     action.textContent = "Сыграть ещё";
     action.focus({ preventScroll: true });
   }
