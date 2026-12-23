@@ -3,21 +3,21 @@ const SCENE_CONFIG = {
   cow: {
     name: "Коровка",
     target: "Автоматическая зимняя трасса",
-    hint: "Выберите пример и нажмите запуск. Коровка движется сама.",
+    hint: "Нажмите запуск. Коровка движется сама.",
     axis: ["up"],
     label: "Барьеры",
   },
   flight: {
     name: "Рейс",
     target: "Автоматический воздушный маршрут",
-    hint: "Выберите известный сценарий полёта. Управление не требуется.",
+    hint: "Нажмите запуск. Управление не требуется.",
     axis: ["up", "down"],
     label: "Кольца",
   },
   rocket: {
     name: "Ракетка",
     target: "Автоматический запуск ракеты",
-    hint: "Выберите полный или короткий пример. Ракета движется сама.",
+    hint: "Нажмите запуск. Ракета движется сама.",
     axis: ["left", "right"],
     label: "Кристаллы",
   },
@@ -49,7 +49,7 @@ const ROUTE_POINTS = {
     [12, 220],
   ],
 };
-// Variation is purely scenic. The explicitly selected result never uses this value.
+// Scenic variation and free visual outcome are separate. No amount or value is used.
 const SCENE_THEMES=[
  {name:"Полярный день",tint:"rgba(171,210,239,.08)",snow:"#f8feff"},
  {name:"Северное сияние",tint:"rgba(44,175,145,.13)",snow:"#bfffea"},
@@ -85,6 +85,7 @@ function chooseSceneVariant(previous=-1, entropy) {
  if(code===previous)code=(code+1)%SCENE_VARIANT_COUNT;
  return sceneVariant(code);
 }
+function freeVisualOutcome(){return crypto.getRandomValues(new Uint8Array(1))[0]%2===0?"full":"short"}
 function scenicRoute(k,variant){
  return ROUTE_POINTS[k].map(([time,lane],index)=>[time,k==="cow"?0:Math.max(60,Math.min(300,lane+variant.lane*(index%2?1:-1)))]);
 }
@@ -100,7 +101,7 @@ function freeScene(k) {
  <div class="scene-status" role="status" id="stageStatus" hidden></div>
  <div id="roundResult" class="round-result" role="status" aria-live="polite" hidden></div>
  </div>
- <div class="scene-details"><h2>${c.target}</h2><p>${c.hint}</p></div><div class="auto-config"><label for="autoScenario">Демонстрационный сценарий</label><select id="autoScenario"><option value="full">Полный маршрут · успешный пример</option><option value="short">Короткий маршрут · неуспешный пример</option></select><p class="footnote">Случайно меняется только оформление сцены. Итог выбран заранее; выплаты отключены.</p><span id="sceneVariant" class="scene-variant" aria-live="polite">Погода и маршрут обновятся при запуске</span></div>
+ <div class="scene-details"><h2>${c.target}</h2><p>${c.hint}</p></div><div class="auto-config"><span id="sceneVariant" class="scene-variant" aria-live="polite">Погода и маршрут обновятся при запуске</span></div>
  <div class="round-actions">
  <button class="primary" data-round-start disabled>Загрузка…</button>
  <div class="scene-pad auto-pad" hidden><button class="opt" data-pause aria-label="Пауза">${uiIcon("pause")} Пауза</button></div>
@@ -145,7 +146,7 @@ function mountScene(k) {
   const reduced = reduceMotion.matches;
   const ready = Promise.all(
     [land, sprite].map((im, i) => {
-      im.src = "media/" + k + (i ? "-sprite" : "-stage") + ".webp?v=27";
+      im.src = "media/" + k + (i ? "-sprite" : "-stage") + ".webp?v=28";
       return im.decode();
     }),
   );
@@ -181,7 +182,8 @@ function mountScene(k) {
   function startRound() {
     if (state === "running" || state === "loading") return;
     if (state !== "paused") {
-      autoMode=$("#autoScenario").value;
+      // Free animation only, independent of the displayed Stars input.
+      autoMode=freeVisualOutcome();
       variant=chooseSceneVariant(previousVariant);previousVariant=variant.code;path=scenicRoute(k,variant);
       $("#sceneVariant").textContent=variant.theme.name+" · "+variant.weather.name+" · № "+(variant.code+1);scene.dataset.variant=String(variant.code);
       t = 0;
@@ -193,7 +195,6 @@ function mountScene(k) {
     }
     $(".scene-details").hidden = false;
     state = "running";
-    $("#autoScenario").disabled=true;
     last = performance.now();
     held = null;
     drag = null;
@@ -218,11 +219,10 @@ function mountScene(k) {
   function finishRound() {
     $(".scene-details").hidden = true;
     state = autoMode === "full" ? "won" : "lost";
-    $("#autoScenario").disabled=false;
     scene.dataset.round = state;
     pad.hidden = status.hidden = true;
     result.hidden = action.hidden = quit.hidden = false;
-    result.innerHTML = `${art(state)}<strong>${state === "won" ? "Маршрут завершён" : "Маршрут прерван"}</strong><span>${k==="rocket"?(autoMode==="full"?"100% маршрута":"0,5% маршрута"):SCENE_CONFIG[k].label+" · "+hits+" из 6"}</span><small>Демонстрационный результат · без списания и награды</small>`;
+    result.innerHTML = `${art(state)}<strong>${state === "won" ? "Маршрут завершён" : "Маршрут прерван"}</strong><span>${k==="rocket"?(autoMode==="full"?"100% маршрута":"0,5% маршрута"):SCENE_CONFIG[k].label+" · "+hits+" из 6"}</span><small>Тестовый результат · без выплат</small>`;
     action.textContent = "Повторить";
     action.focus({ preventScroll: true });
   }
