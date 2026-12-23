@@ -553,3 +553,48 @@ html[data-theme="aurora"] .hero-compact .hero-art img{mask-image:linear-gradient
  .hero-compact .hero-art{width:92%;right:0}
  .hero-compact .hero-art img,html[data-theme="aurora"] .hero-compact .hero-art img{mask-image:linear-gradient(90deg,transparent 0%,transparent 15%,#000 62%);object-position:70% 50%}
 }
+
+/* V16 — zero balances for two visual-only currencies. No conversion or payment logic. */
+.dual-balance{display:flex;align-items:center;gap:6px;padding:7px 9px;border-radius:15px;white-space:nowrap;min-width:0}
+.currency-token{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.currency-token .currency-value{font-weight:850;font-variant-numeric:tabular-nums}
+.currency-token .currency-name{font-size:.72em;font-weight:650;opacity:.83;white-space:nowrap}
+.currency-gram>.ui-icon,.currency-gram .currency-token>.ui-gram{color:#8ce5f4;filter:drop-shadow(0 0 7px #85d8ece0)}
+.currency-stars>.ui-icon,.currency-stars .currency-token>.ui-star{color:#ffdc76;filter:drop-shadow(0 0 7px #ffcd6a77)}
+.dual-balance .currency-token{gap:3px;font-size:12px}
+.dual-balance .currency-token+.currency-token{padding-left:6px;border-left:1px solid var(--line)}
+.dual-balance .currency-token .ui-icon{height:16px;width:16px}
+.dual-balance .currency-token .currency-name{display:none}
+.dual-balance .currency-token.currency-gram .currency-name{display:inline;font-size:8px;letter-spacing:0}
+.profile-balances{display:grid;gap:7px;font-size:19px}
+.profile-balances .currency-token{padding:7px 8px;border:1px solid var(--line);border-radius:11px;background:#ffffff06}
+.profile-balances .currency-token .ui-icon{width:20px;height:20px}
+.wallet-currencies{min-height:180px}
+.wallet-currencies.currency-stars{background:radial-gradient(ellipse at 87% 14%,#b28b343b,transparent 58%),linear-gradient(145deg,#26394a,#121e30)}
+.wallet-currencies .wallet-amount{display:flex;align-items:center;gap:12px;font-size:46px}
+.wallet-currencies .wallet-amount .ui-icon{width:42px;height:42px}
+.wallet-currencies .wallet-amount .currency-name{font-size:20px;font-weight:700}
+.currency-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.currency-choice{display:grid;gap:7px;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:17px;padding:14px;min-width:0}
+.currency-choice.active{border-color:var(--ice);box-shadow:0 0 0 1px var(--ice),0 0 18px #98e3cf22}
+.currency-choice .currency-token{font-size:23px}
+.currency-choice .currency-token .ui-icon{width:28px;height:28px}
+.currency-choice .currency-choice-sub{font-size:11px;color:var(--muted)}
+@media(max-width:560px){
+ .topright{gap:5px}
+ .dual-balance{gap:3px;padding:7px 7px}
+ .dual-balance .currency-token{gap:2px;font-size:11px}
+ .dual-balance .currency-token+.currency-token{padding-left:4px}
+ .dual-balance .currency-token .ui-icon{width:15px;height:15px}
+ .dual-balance .currency-token.currency-gram .currency-name{font-size:8px}
+ .profile-balances{gap:5px;font-size:16px}
+ .profile-balances .currency-token{padding:6px}
+ .profile-balances .currency-token .ui-icon{width:18px;height:18px}
+ .currency-choice{padding:12px;gap:5px}
+ .currency-choice .currency-token{font-size:19px;gap:5px}
+ .currency-choice .currency-token .ui-icon{width:23px;height:23px}
+ .wallet-currencies{min-height:165px}
+ .wallet-currencies .wallet-amount{font-size:38px}
+ .wallet-currencies .wallet-amount .ui-icon{width:33px;height:33px}
+ .wallet-currencies .wallet-amount .currency-name{font-size:17px}
+}

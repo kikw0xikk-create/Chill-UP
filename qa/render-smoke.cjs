@@ -24,7 +24,7 @@ for(const route of routes){
 }
 run("go('profile',false)");assert.match(read(),/Демо-профиль/);assert.match(read(),/data-open-favorites/);
 click({},['data-open-favorites']);assert.equal(ctx.location.hash,'#market');assert.match(read(),/Избранное/);
-run("go('wallet',false)");assert.equal((read().match(/<button[^>]+disabled/g)||[]).length,2);assert.match(read(),/Операций нет/);assert.match(read(),/1 000/);
+run("go('wallet',false)");assert.equal((read().match(/<button[^>]+disabled/g)||[]).length,2);assert.match(read(),/Операций нет/);assert.match(read(),/currency-value">0</);assert(!read().includes("1 000"));
 run("go('tasks',false)");assert.equal((read().match(/class="panel guide-row"/g)||[]).length,4);
 run("go('bonuses',false)");assert.equal((read().match(/class="nftcard nft-reference"/g)||[]).length,4);
 click({nft:'3'});assert.equal(ctx.location.hash,'#nft/3');assert.equal(history.state.nftReturn,'bonuses');run('applyRoute()');click({nftBack:''});assert.equal(ctx.location.hash,'#bonuses');
@@ -41,12 +41,12 @@ for(const category of ['Все','Коллекция','Аркада','Поле','
  assert.equal((html.match(/class="tile featured"/g)||[]).length,category==='Все'?1:0);
 }
 const index=fs.readFileSync(path.join(__dirname,'../dist/index.html'),'utf8');
-assert.equal((index.match(/class="ui-icon"/g)||[]).length,6);
+assert.equal((index.match(/class="ui-icon"/g)||[]).length,5);
 assert(!/<button data-go="(?:home|cases|market|bonuses|profile)"><span>/.test(index));
-console.log('All 7 game filters and 6 SVG icons passed.');
+console.log('All 7 game filters and static navigation icons passed.');
 
 run("go('profile',false)");for(const name of ['book','heart','shield','eye','info'])assert.match(read(),new RegExp('ui-'+name));
-run("go('wallet',false)");for(const name of ['snow','deposit','withdraw','history'])assert.match(read(),new RegExp('ui-'+name));
+run("go('wallet',false)");for(const name of ['gram','star','deposit','withdraw','history'])assert.match(read(),new RegExp('ui-'+name));
 run("go('tasks',false)");for(const name of ['palette','image','cases','wallet'])assert.match(read(),new RegExp('ui-'+name));
 run("go('market',false)");assert.match(read(),/ui-search/);assert.match(read(),/ui-heart/);
 run("go('home',false)");assert.match(read(),/tile-desc/);
@@ -59,3 +59,11 @@ assert.match(read(),/comparison-source/);assert.match(read(),/comparison-target/
 assert.equal((read().match(/ data-demo /g)||[]).length,1);
 run("go('cow',false)");assert.match(read(),/road-snow/);assert.match(read(),/Запустить анимацию/);assert.equal((read().match(/ data-demo /g)||[]).length,1);
 console.log('V14 preview model selection and single in-scene action passed.');
+
+run("go('wallet',false)");assert.match(read(),/data-currency="gram"/);assert.match(read(),/data-currency="stars"/);
+assert.equal((read().match(/currency-value">0</g)||[]).length,3);assert.match(element('#headerBalance').innerHTML,/currency-value">0/);
+click({currency:'stars'});assert.match(read(),/wallet-currencies currency-stars/);assert.equal(local.get('chill-currency'),'stars');
+assert.equal((read().match(/currency-value">0</g)||[]).length,3);
+run("go('profile',false)");assert.equal((read().match(/currency-value">0</g)||[]).length,2);
+run("go('home',false)");assert(!element('#headerBalance').innerHTML.includes('1 000'));
+console.log('V16 two zero balances, display selection, wallet and profile passed.');
