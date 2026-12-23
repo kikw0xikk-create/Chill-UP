@@ -6,7 +6,7 @@ const rules = {
   "Гостевой доступ":
     "Без настройки сервера доступен гостевой режим. Telegram Login проверяет личность на сервере; оплата и подключение кошелька отключены.",
   "О Chill UP":
-    "Версия 24. Бесплатные игры и просмотр коллекций. Здесь нет ставок, списаний, пополнения и вывода средств. Результаты игр не меняют баланс.",
+    "Версия 26. Бесплатные игры и просмотр коллекций. Здесь нет ставок, списаний, пополнения и вывода средств. Результаты игр не меняют баланс.",
 };
 function help(t) {
   return `<button class="icon-btn" data-info="${t}" aria-label="${t}">${uiIcon("info")}</button>`;
@@ -29,7 +29,7 @@ function account() {
  <div class="account-banner">${art("fox")}<div><h2>${esc(authUser?.name || "Гость")}</h2><small>${authUser?"Telegram · личность подтверждена":"Без авторизации"}</small></div><button class="icon-btn" data-info="Гостевой доступ" aria-label="Гостевой доступ">${uiIcon("info")}</button></div>
  ${authUser?shortcut("telegram","Гостевой режим","Выйти",'data-auth-logout'):shortcut("telegram","Вход через Telegram",authConfig.oauth||authConfig.mini?"Вход или регистрация":"Сервер не подключён",'data-go="auth"')}
  ${section("Оформление")}${themePicker()}</section><section>
- ${section("Коллекция")}<div class="list">${shortcut("heart", "Избранное", String(favorites.size), "data-open-favorites")}${shortcut("grid", "Демо-коллекция", earnedAchievements.size+" медалей · "+testState.models.length+" моделей", 'data-go="inventory"')}</div>
+ ${section("Коллекция")}<div class="list">${shortcut("heart", "Избранное", String(favorites.size), "data-open-favorites")}${shortcut("grid", "Демо-коллекция", testState.models.length+" моделей", 'data-go="inventory"')}</div>
  ${section("Демо-стенд")}<div class="list">${shortcut("grid","Демо-админка","Локальный тестовый профиль",'data-go="admin"')}</div>${section("Аккаунт")}<div class="list">${shortcut("wallet", "Кошелёк", "", 'data-go="wallet"')}${shortcut("history", "История операций", "", 'data-go="history"')}</div></section></div>`
   );
 }

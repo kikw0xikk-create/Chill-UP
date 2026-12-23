@@ -59,56 +59,31 @@ let pickerMode = "source",
   pickerQuery = "",
   pickerCollection = "Все";
 const demoInventory = [1, 2, 5];
-// Non-transferable local achievements, not actual gifts or money.
-const ACHIEVEMENTS = Object.freeze({
-  cow: {name:"Снежная трасса", model:0, goal:"Победите в Коровке"},
-  flight: {name:"Северный пилот", model:3, goal:"Победите в Рейсе"},
-  rocket: {name:"Звёздный капитан", model:4, goal:"Победите в Ракетке"},
-  storm: {name:"Укротитель шторма", model:6, goal:"Завершите Шторм"},
-  manor: {name:"Хранитель особняка", model:7, goal:"Завершите Особняк"},
-  merge: {name:"Мастер Aurora", model:10, goal:"Соберите Aurora в Gift Merge"},
-  arena: {name:"Точный удар", model:11, goal:"Завершите Арену"}
-});
-// Public demo: browser-local sandbox data, not a financial ledger.
-const TEST_KEY="chill-owner-sandbox-v24", MASTERY_GOAL=3;
-function freshTestState(){return {stars:0,gram:0,points:0,progress:{},perfect:{},models:[],log:[]}}
+// Local demo profile. Real wallet balances are independent and always zero.
+const TEST_KEY="chill-owner-sandbox-v24";
+function freshTestState(){return {stars:0,gram:0,models:[],log:[]}}
 let testState=freshTestState();
 try{
  const raw=JSON.parse(localStorage.getItem(TEST_KEY)||"null");
  if(raw&&typeof raw==="object"){
-   for(const k of ["stars","gram","points"])if(Number.isSafeInteger(raw[k])&&raw[k]>=0&&raw[k]<=1000000)testState[k]=raw[k];
-   for(const k of Object.keys(ACHIEVEMENTS)){const n=raw.progress?.[k];if(Number.isInteger(n)&&n>=0&&n<=MASTERY_GOAL)testState.progress[k]=n;if(raw.perfect?.[k]===true)testState.perfect[k]=true;}
+   for(const k of ["stars","gram"])if(Number.isSafeInteger(raw[k])&&raw[k]>=0&&raw[k]<=1000000)testState[k]=raw[k];
    if(Array.isArray(raw.models))testState.models=[...new Set(raw.models.filter(i=>Number.isInteger(i)&&i>=0&&i<NFT.length))];
-   if(Array.isArray(raw.log))testState.log=raw.log.filter(x=>x&&typeof x.message==="string"&&Number.isFinite(x.time)).slice(0,40);
+   if(Array.isArray(raw.log))testState.log=raw.log.filter(x=>x&&typeof x.message==="string"&&Number.isFinite(x.time)&&/(тест\. Stars|тест\. GRAM|Демо-карточка|Снята демо-карточка|Тестовый профиль)/.test(x.message)).slice(0,40);
  }
 }catch{}
-const needsPerfect=k=>["cow","flight","rocket"].includes(k);
-const isMastered=k=>(testState.progress[k]||0)>=MASTERY_GOAL&&(!needsPerfect(k)||!!testState.perfect[k]);
-const earnedAchievements=new Set(Object.keys(ACHIEVEMENTS).filter(isMastered));
 function recordTest(message){testState.log.unshift({message,time:Date.now()});testState.log=testState.log.slice(0,40);persistTestState()}
 function persistTestState(){try{localStorage.setItem("chill-owner-sandbox-v24",JSON.stringify(testState))}catch{}}
-function awardAchievement(k,won,score){
- if(!Object.hasOwn(ACHIEVEMENTS,k)||!won)return null;
- const completed=earnedAchievements.has(k),before=testState.progress[k]||0;
- if(completed)return {fresh:false,points:0,progress:before,...ACHIEVEMENTS[k]};
- testState.progress[k]=Math.min(MASTERY_GOAL,before+1);
- if(needsPerfect(k)&&score===6)testState.perfect[k]=true;
- const points=before<MASTERY_GOAL?1:0;testState.points+=points;
- const fresh=isMastered(k);if(fresh)earnedAchievements.add(k);
- recordTest(ACHIEVEMENTS[k].name+": "+testState.progress[k]+"/"+MASTERY_GOAL+(fresh?" · медаль открыта":"")+(points?" · +1 очко мастерства":""));
- return {fresh,points,progress:testState.progress[k],...ACHIEVEMENTS[k]};
-}
 function grantTestBalance(type,amount){
- if(!["stars","gram","points"].includes(type)||!Number.isSafeInteger(amount)||amount===0||Math.abs(amount)>10000)return false;
+ if(!["stars","gram"].includes(type)||!Number.isSafeInteger(amount)||amount===0||Math.abs(amount)>10000)return false;
  const next=testState[type]+amount;if(next<0||next>1000000)return false;testState[type]=next;
- recordTest((amount>0?"+":"")+amount+" · "+({stars:"тест. Stars",gram:"тест. GRAM",points:"очки мастерства"}[type]));return true;
+ recordTest((amount>0?"+":"")+amount+" · "+({stars:"тест. Stars",gram:"тест. GRAM"}[type]));return true;
 }
 function grantModel(i,source){
  if(!Number.isInteger(i)||i<0||i>=NFT.length||testState.models.includes(i))return false;
  testState.models.push(i);recordTest("Демо-карточка: "+NFT[i][0]+" · "+NFT[i][2]+" · "+source);return true;
 }
 function removeModel(i){if(!testState.models.includes(i))return false;testState.models=testState.models.filter(x=>x!==i);recordTest("Снята демо-карточка: "+NFT[i][0]);return true}
-function resetSandbox(){testState=freshTestState();earnedAchievements.clear();recordTest("Тестовый профиль сброшен")}
+function resetSandbox(){testState=freshTestState();recordTest("Тестовый профиль сброшен")}
 let favorites = new Set();
 try {
   const saved = JSON.parse(localStorage.getItem("chill-favorites") || "[]");
@@ -249,7 +224,7 @@ function uiIcon(name) {
       name +
       ' icon-raster" src="media/icon-' +
       RASTER_ICONS[name] +
-      '.webp?v=25" alt="" aria-hidden="true" decoding="async">'
+      '.webp?v=26" alt="" aria-hidden="true" decoding="async">'
     );
   return (
     '<svg class="ui-icon ui-' +
@@ -308,7 +283,7 @@ function art(name, cls = "") {
     '" src="media/' +
     name +
     ".webp" +
-    (name.startsWith("tg-") ? "" : "?v=25") +
+    (name.startsWith("tg-") ? "" : "?v=26") +
     '" alt="" decoding="async" loading="eager">'
   );
 }
@@ -399,19 +374,8 @@ const section = (label, aside = "") => `<div class="sectiontitle"><h2>${label}</
 function gameTile(g) {
   return `<button class="tile" data-go="${g[0]}" aria-label="${g[1]}">${art(g[0], "card-image")}<strong>${g[1]}</strong></button>`;
 }
-function achievementHint(k) {
-  const a=ACHIEVEMENTS[k]; if(!a)return "";
-  return `<section class="achievement-hint" id="achievementHint">${art("won")}<div><small>${earnedAchievements.has(k)?"Медаль получена":"Цель мастерства · "+(testState.progress[k]||0)+"/"+MASTERY_GOAL}</small><strong>${a.name}</strong><span>${needsPerfect(k)?"Три победы и хотя бы один идеальный раунд 6/6":"Три успешных прохождения"}</span></div><button class="opt" data-go="inventory" aria-label="Коллекция достижений">${uiIcon("right")}</button></section>`;
-}
-function refreshAchievementHint(k){
-  const el=document.querySelector("#achievementHint");
-  if(el)el.outerHTML=achievementHint(k);
-}
-function achievementResult(k,won,score){
-  const a=awardAchievement(k,won,score);
-  if(!a)return won===false && ACHIEVEMENTS[k] ? '<small class="achievement-result-note">Достижение пока не открыто</small>' : "";
-  refreshAchievementHint(k);
-  return `<span class="achievement-result-note">${art("won")}<span>${a.fresh?"Медаль получена":a.points?"+1 очко мастерства · "+a.progress+"/"+MASTERY_GOAL:earnedAchievements.has(k)?"Медаль уже получена":"Нужен идеальный раунд 6/6"}<b>${a.name}</b></span></span>`;
+function starsPreview(){
+ return `<section class="stars-preview panel" aria-label="Демонстрационный макет Stars"><div class="stars-preview-head"><strong>${uiIcon("star")} Stars</strong><small>Демо-баланс: ${testState.stars}</small></div><label for="starsAmount">Сумма в Stars · визуальный макет</label><div class="stars-preview-row"><input id="starsAmount" type="number" inputmode="numeric" min="1" max="10000" value="10" aria-label="Сумма Stars"><button class="opt" disabled>Ставка недоступна</button></div><small>Демонстрационный запуск бесплатный, сумма не списывается и не влияет на результат.</small></section>`;
 }
 function visibleGames() {
   return G.filter((g) => gameFilter === "Все" || gameFilter === g[2]);
@@ -426,7 +390,7 @@ ${tabs(
   "game-filter",
   gameFilter,
 )}
-<div class="grid">${visibleGames().map(gameTile).join("")}</div><div class="pair collect-home-links"><button class="opt collection-home" data-go="cases">${uiIcon("grid")} 11 кейсов</button><button class="opt collection-home" data-go="inventory">${uiIcon("grid")} Колесо · ${earnedAchievements.size}/${Object.keys(ACHIEVEMENTS).length}</button></div>`;
+<div class="grid">${visibleGames().map(gameTile).join("")}</div><div class="pair collect-home-links"><button class="opt collection-home" data-go="cases">${uiIcon("grid")} 11 кейсов</button><button class="opt collection-home" data-go="inventory">${uiIcon("grid")} Коллекция · ${testState.models.length}</button></div>`;
 }
 const empty = (msg, attrs, cta) =>
   `<div class="panel empty">${uiIcon("search")}<h3>${msg}</h3><button class="opt" ${attrs}>${cta}</button></div>`;
@@ -643,14 +607,6 @@ function nftCard(i) {
   return `<article class="nft-card-shell"><button class="nftcard" data-nft="${i}" aria-label="${esc(n[0] + " · " + n[2])}"><div class="nft-art">${art(n[1])}</div><div class="nft-info"><strong>${n[0]}</strong><small>${n[2]}</small></div></button><button class="nft-heart icon-btn" data-favorite="${i}" aria-label="${favorites.has(i) ? "Убрать из избранного" : "В избранное"} · ${n[2]}" aria-pressed="${favorites.has(i)}">${uiIcon(favorites.has(i) ? "heartFilled" : "heart")}</button></article>`;
 }
 
-let wheelIndex=0;
-function collectionWheel(){
-  const entries=Object.entries(ACHIEVEMENTS), [k,a]=entries[wheelIndex];
-    return `<section class="achievement-gallery"><div class="sectiontitle"><h2>Достижения</h2><small>${earnedAchievements.size} / ${entries.length}</small></div><p class="footnote">Медали за мастерство, не NFT. Очки: ${testState.points}. Без денежной стоимости.</p>
-  <div class="reward-wheel" aria-label="Колесо просмотра коллекции"><div class="wheel-ring" style="--spin:${-wheelIndex*360/entries.length}deg">${entries.map(([key,item],i)=>`<button class="wheel-item" style="--a:${i*360/entries.length}deg" data-wheel-select="${i}" aria-label="${item.name}" aria-pressed="${i===wheelIndex}">${art("won")}</button>`).join("")}</div><div class="wheel-center">${art("won")}</div></div>
-  <div class="wheel-readout"><button class="opt" data-wheel-step="-1" aria-label="Предыдущая карточка">${uiIcon("left")}</button><div><strong>${a.name}</strong><small>${earnedAchievements.has(k)?"Открыто":needsPerfect(k)?"Архив · только показ":(testState.progress[k]||0)+"/"+MASTERY_GOAL+" побед"}</small></div><button class="opt" data-wheel-step="1" aria-label="Следующая карточка">${uiIcon("right")}</button></div>
-  <div class="achievement-list">${entries.map(([key,item])=>`<button class="achievement-row" data-go="${key}">${art("won")}<span><strong>${item.name}</strong><small>${earnedAchievements.has(key)?"Медаль получена":needsPerfect(key)?"Архив · только показ":(testState.progress[key]||0)+"/"+MASTERY_GOAL+" побед"}</small></span><b>${earnedAchievements.has(key)?"Открыто":"Закрыто"}</b></button>`).join("")}</div></section>`;
-}
 function market(inventory = false) {
   const tab = inventory ? "Демо-коллекция" : marketTab,
     state = activeCatalog(),
@@ -675,7 +631,7 @@ function market(inventory = false) {
 
   return (
     title(inventory ? "Демо-коллекция" : "Каталог NFT", help("О моделях")) +
-    (inventory ? collectionWheel() + section("Модели из кейсов") : "") +
+    (inventory ? section("Модели из кейсов") : "") +
     (!inventory
       ? tabs(
           [
@@ -731,7 +687,7 @@ const rules = {
   "Гостевой доступ":
     "Без настройки сервера доступен гостевой режим. Telegram Login проверяет личность на сервере; оплата и подключение кошелька отключены.",
   "О Chill UP":
-    "Версия 24. Бесплатные игры и просмотр коллекций. Здесь нет ставок, списаний, пополнения и вывода средств. Результаты игр не меняют баланс.",
+    "Версия 26. Бесплатные игры и просмотр коллекций. Здесь нет ставок, списаний, пополнения и вывода средств. Результаты игр не меняют баланс.",
 };
 function help(t) {
   return `<button class="icon-btn" data-info="${t}" aria-label="${t}">${uiIcon("info")}</button>`;
@@ -754,7 +710,7 @@ function account() {
  <div class="account-banner">${art("fox")}<div><h2>${esc(authUser?.name || "Гость")}</h2><small>${authUser?"Telegram · личность подтверждена":"Без авторизации"}</small></div><button class="icon-btn" data-info="Гостевой доступ" aria-label="Гостевой доступ">${uiIcon("info")}</button></div>
  ${authUser?shortcut("telegram","Гостевой режим","Выйти",'data-auth-logout'):shortcut("telegram","Вход через Telegram",authConfig.oauth||authConfig.mini?"Вход или регистрация":"Сервер не подключён",'data-go="auth"')}
  ${section("Оформление")}${themePicker()}</section><section>
- ${section("Коллекция")}<div class="list">${shortcut("heart", "Избранное", String(favorites.size), "data-open-favorites")}${shortcut("grid", "Демо-коллекция", earnedAchievements.size+" медалей · "+testState.models.length+" моделей", 'data-go="inventory"')}</div>
+ ${section("Коллекция")}<div class="list">${shortcut("heart", "Избранное", String(favorites.size), "data-open-favorites")}${shortcut("grid", "Демо-коллекция", testState.models.length+" моделей", 'data-go="inventory"')}</div>
  ${section("Демо-стенд")}<div class="list">${shortcut("grid","Демо-админка","Локальный тестовый профиль",'data-go="admin"')}</div>${section("Аккаунт")}<div class="list">${shortcut("wallet", "Кошелёк", "", 'data-go="wallet"')}${shortcut("history", "История операций", "", 'data-go="history"')}</div></section></div>`
   );
 }
@@ -799,11 +755,11 @@ function adminView(){
  const dataRows=testState.log.map(x=>`<li><span>${esc(x.message)}</span><small>${new Date(x.time).toLocaleString("ru-RU")}</small></li>`).join("")||"<li>Нет записей</li>";
  const models=NFT.map((n,i)=>`<option value="${i}">${esc(n[0]+" · "+n[2])}</option>`).join("");
  return title("Админ-панель",'<span class="game-tag">ДЕМО-СТЕНД</span>')+
- `<section class="admin-profile panel"><div><h2>Локальный тестовый профиль</h2><p>Открытая демо-панель, не админ-доступ к серверу. Данные хранятся отдельно в браузере каждого посетителя. Ни одной реальной валюты, ставки, оплаты или передачи NFT.</p></div><div class="admin-stats"><div><small>Тест. Stars</small><strong>${testState.stars}</strong></div><div><small>Тест. GRAM</small><strong>${testState.gram}</strong></div><div><small>Очки мастерства</small><strong>${testState.points}</strong></div></div></section>
- <div class="admin-grid"><section class="panel admin-card"><h2>Изменить тестовый баланс</h2><label>Валюта<select id="adminCurrency"><option value="stars">Тестовые Stars</option><option value="gram">Тестовые GRAM</option><option value="points">Очки мастерства</option></select></label><label>Количество<input id="adminAmount" type="number" inputmode="numeric" min="1" max="10000" value="100"></label><div class="pair"><button class="primary" data-admin-action="plus">Начислить</button><button class="opt" data-admin-action="minus">Списать</button></div><p class="footnote">Изолированный тестовый баланс, не используется как ставка.</p></section>
+ `<section class="admin-profile panel"><div><h2>Локальный тестовый профиль</h2><p>Открытая демо-панель, не админ-доступ к серверу. Данные хранятся отдельно в браузере каждого посетителя. Ни одной реальной валюты, ставки, оплаты или передачи NFT.</p></div><div class="admin-stats"><div><small>Тест. Stars</small><strong>${testState.stars}</strong></div><div><small>Тест. GRAM</small><strong>${testState.gram}</strong></div></div></section>
+ <div class="admin-grid"><section class="panel admin-card"><h2>Изменить тестовый баланс</h2><label>Валюта<select id="adminCurrency"><option value="stars">Тестовые Stars</option><option value="gram">Тестовые GRAM</option></select></label><label>Количество<input id="adminAmount" type="number" inputmode="numeric" min="1" max="10000" value="100"></label><div class="pair"><button class="primary" data-admin-action="plus">Начислить</button><button class="opt" data-admin-action="minus">Списать</button></div><p class="footnote">Изолированный тестовый баланс, не используется как ставка.</p></section>
  <section class="panel admin-card"><h2>Демо-коллекция</h2><label>Модель<select id="adminModel">${models}</select></label><div class="pair"><button class="primary" data-admin-action="gift">Добавить</button><button class="opt" data-admin-action="remove-gift">Убрать</button></div><div class="admin-models">${testState.models.map(i=>art(NFT[i][1])).join("")||'<p class="footnote">Пока пусто</p>'}</div><button class="opt" data-go="inventory">Вся коллекция · ${testState.models.length}</button></section>
  <section class="panel admin-card"><h2>Тест запуска ракеты</h2><p class="footnote">Сам выбери сценарий полёта. Это проверка анимации, не случайная ставка.</p><div class="admin-rocket"><div class="admin-rocket-track">${art("rocket-sprite")}</div><strong id="flightResult">0%</strong></div><label>Дистанция<select id="flightDistance"><option value="0.5">0,5% — короткий полёт</option><option value="35">35% — средний</option><option value="100">100% — полный маршрут</option></select></label><button class="primary" data-admin-action="flight">Запуск</button><p class="footnote" id="flightNote">Готов к просмотру</p></section>
- <section class="panel admin-card"><h2>Мастерство</h2><p class="footnote">Три успешных прохождения для ручных головоломок. Автоматические сцены — только просмотр, старые аркадные медали сохранены.</p><div class="admin-progress">${Object.entries(ACHIEVEMENTS).map(([k,a])=>`<div><strong>${a.name}</strong><small>${testState.progress[k]||0}/${MASTERY_GOAL}${earnedAchievements.has(k)?" · медаль":needsPerfect(k)?" · архив":""}</small><progress max="${MASTERY_GOAL}" value="${testState.progress[k]||0}"></progress></div>`).join("")}</div></section></div>
+</div>
  <section class="panel admin-card"><div class="sectiontitle"><h2>Журнал тестов</h2><button class="opt" data-admin-action="export">Экспорт</button></div><ul class="admin-log">${dataRows}</ul><button class="opt admin-danger" data-admin-action="reset">Сбросить тестовые данные</button></section>`;
 }
 function handleAdminAction(action,button){
@@ -812,7 +768,7 @@ function handleAdminAction(action,button){
  if(action==="plus"||action==="minus"){const type=$('#adminCurrency').value,amount=Number($('#adminAmount').value);ok=Number.isSafeInteger(amount)&&amount>0&&grantTestBalance(type,action==="plus"?amount:-amount)}
  else if(action==="gift")ok=grantModel(Number($('#adminModel').value),"ручной тест");
  else if(action==="remove-gift")ok=removeModel(Number($('#adminModel').value));
- else if(action==="reset"){if(!window.confirm("Сбросить только локальные тестовые балансы, карточки и прогресс?"))return;resetSandbox();ok=true}
+ else if(action==="reset"){if(!window.confirm("Сбросить только локальные тестовые балансы, карточки?"))return;resetSandbox();ok=true}
  else if(action==="export"){
    const url=URL.createObjectURL(new Blob([JSON.stringify({notice:"Локальный демо-профиль без денежных операций",...testState},null,2)],{type:"application/json"}));
    const a=document.createElement("a");a.href=url;a.download="chill-up-test-log.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return;
@@ -1023,12 +979,6 @@ document.addEventListener("click", (e) => {
   if(d.adminAction){handleAdminAction(d.adminAction,b);return}
   if(d.authLogin!==undefined){authLogin();return}
   if(d.authLogout!==undefined){authLogout();return}
-  if (d.wheelSelect !== undefined || d.wheelStep !== undefined) {
-    const n=Object.keys(ACHIEVEMENTS).length; const before=wheelIndex;
-    wheelIndex=d.wheelSelect!==undefined ? Number(d.wheelSelect) : (wheelIndex+Number(d.wheelStep)+n)%n;
-    const gallery=document.querySelector(".achievement-gallery"); if(gallery){gallery.outerHTML=collectionWheel();const ring=document.querySelector(".wheel-ring");if(ring&&!reduceMotion.matches)ring.animate([{transform:"rotate("+(-before*360/n)+"deg)"},{transform:"rotate("+(-wheelIndex*360/n)+"deg)"}],{duration:300,easing:"ease-out"});}
-    return;
-  }
   if (d.back !== undefined) {
     back();
     return;
@@ -1219,7 +1169,7 @@ tg?.BackButton?.onClick(back);
 function game(k) {
   const g = G.find((x) => x[0] === k),
     arcade = !!SCENE_CONFIG[k];
-  return `<div class="gamegrid">${title(g[1], '<span class="game-tag">Бесплатно</span>')}${arcade ? freeScene(k) : puzzleView(k)}${arcade?"":achievementHint(k)}</div>`;
+  return `<div class="gamegrid">${title(g[1], '<span class="game-tag">Бесплатно</span>')}${starsPreview()}${arcade ? freeScene(k) : puzzleView(k)}</div>`;
 }
 function mountGame(k) {
   return SCENE_CONFIG[k] ? mountScene(k) : mountPuzzle(k);

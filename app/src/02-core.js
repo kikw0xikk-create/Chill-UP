@@ -11,7 +11,7 @@ function art(name, cls = "") {
     '" src="media/' +
     name +
     ".webp" +
-    (name.startsWith("tg-") ? "" : "?v=25") +
+    (name.startsWith("tg-") ? "" : "?v=26") +
     '" alt="" decoding="async" loading="eager">'
   );
 }
@@ -102,19 +102,8 @@ const section = (label, aside = "") => `<div class="sectiontitle"><h2>${label}</
 function gameTile(g) {
   return `<button class="tile" data-go="${g[0]}" aria-label="${g[1]}">${art(g[0], "card-image")}<strong>${g[1]}</strong></button>`;
 }
-function achievementHint(k) {
-  const a=ACHIEVEMENTS[k]; if(!a)return "";
-  return `<section class="achievement-hint" id="achievementHint">${art("won")}<div><small>${earnedAchievements.has(k)?"Медаль получена":"Цель мастерства · "+(testState.progress[k]||0)+"/"+MASTERY_GOAL}</small><strong>${a.name}</strong><span>${needsPerfect(k)?"Три победы и хотя бы один идеальный раунд 6/6":"Три успешных прохождения"}</span></div><button class="opt" data-go="inventory" aria-label="Коллекция достижений">${uiIcon("right")}</button></section>`;
-}
-function refreshAchievementHint(k){
-  const el=document.querySelector("#achievementHint");
-  if(el)el.outerHTML=achievementHint(k);
-}
-function achievementResult(k,won,score){
-  const a=awardAchievement(k,won,score);
-  if(!a)return won===false && ACHIEVEMENTS[k] ? '<small class="achievement-result-note">Достижение пока не открыто</small>' : "";
-  refreshAchievementHint(k);
-  return `<span class="achievement-result-note">${art("won")}<span>${a.fresh?"Медаль получена":a.points?"+1 очко мастерства · "+a.progress+"/"+MASTERY_GOAL:earnedAchievements.has(k)?"Медаль уже получена":"Нужен идеальный раунд 6/6"}<b>${a.name}</b></span></span>`;
+function starsPreview(){
+ return `<section class="stars-preview panel" aria-label="Демонстрационный макет Stars"><div class="stars-preview-head"><strong>${uiIcon("star")} Stars</strong><small>Демо-баланс: ${testState.stars}</small></div><label for="starsAmount">Сумма в Stars · визуальный макет</label><div class="stars-preview-row"><input id="starsAmount" type="number" inputmode="numeric" min="1" max="10000" value="10" aria-label="Сумма Stars"><button class="opt" disabled>Ставка недоступна</button></div><small>Демонстрационный запуск бесплатный, сумма не списывается и не влияет на результат.</small></section>`;
 }
 function visibleGames() {
   return G.filter((g) => gameFilter === "Все" || gameFilter === g[2]);
@@ -129,7 +118,7 @@ ${tabs(
   "game-filter",
   gameFilter,
 )}
-<div class="grid">${visibleGames().map(gameTile).join("")}</div><div class="pair collect-home-links"><button class="opt collection-home" data-go="cases">${uiIcon("grid")} 11 кейсов</button><button class="opt collection-home" data-go="inventory">${uiIcon("grid")} Колесо · ${earnedAchievements.size}/${Object.keys(ACHIEVEMENTS).length}</button></div>`;
+<div class="grid">${visibleGames().map(gameTile).join("")}</div><div class="pair collect-home-links"><button class="opt collection-home" data-go="cases">${uiIcon("grid")} 11 кейсов</button><button class="opt collection-home" data-go="inventory">${uiIcon("grid")} Коллекция · ${testState.models.length}</button></div>`;
 }
 const empty = (msg, attrs, cta) =>
   `<div class="panel empty">${uiIcon("search")}<h3>${msg}</h3><button class="opt" ${attrs}>${cta}</button></div>`;

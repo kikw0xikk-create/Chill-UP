@@ -2126,3 +2126,12 @@ input,select,textarea{font-size:16px}
 .auto-config .footnote{margin:0}
 .auto-pad{grid-template-columns:1fr!important}
 .auto-pad .opt{width:100%;display:flex;align-items:center;justify-content:center;gap:6px}
+/* V26: clear, non-transactional Stars preview. */
+.stars-preview{display:grid;gap:7px;min-width:0;padding:12px}
+.stars-preview-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.stars-preview-head strong{display:flex;gap:6px;align-items:center;font-size:15px}
+.stars-preview-head small,.stars-preview>small,.stars-preview>label{font-size:11px;opacity:.8}
+.stars-preview-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.stars-preview-row input{width:100%;min-width:0;font-size:16px;padding:8px;border-radius:12px}
+.stars-preview-row button{min-width:0;font-size:11px;padding:5px}
+.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}

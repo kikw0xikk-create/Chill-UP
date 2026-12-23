@@ -80,7 +80,7 @@ function mountPuzzle(k) {
       verdict +
       "</strong><small>" +
       esc(reason) +
-      "</small></div>"+achievementResult(k,won===true);
+      "</small></div>";
     $(".puzzle .scene-details").hidden = true;
     actions.innerHTML = btn("restart", restart) + btn("home", "К играм", "opt");
     board.querySelectorAll("button").forEach((el) => (el.disabled = true));

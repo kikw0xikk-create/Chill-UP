@@ -11,8 +11,8 @@ style = (dist / 'style.css').read_text(encoding='utf-8')
 js = '\n'.join(p.read_text(encoding='utf-8') for p in dist.glob('*.js'))
 for name in ['app.js', 'arcade.js', 'puzzles.js']:
     subprocess.run(['node', '--check', str(dist / name)], check=True)
-    assert name + '?v=25' in html
-assert 'style.css?v=25' in html
+    assert name + '?v=26' in html
+assert 'style.css?v=26' in html
 for route in ['home', 'cases', 'tasks', 'bonuses', 'profile', 'wallet', 'history',
               'auth', 'market', 'inventory', 'upgrade', 'cow', 'rocket', 'storm',
               'flight', 'manor', 'mines', 'blackjack', 'plinko', 'merge', 'arena']:

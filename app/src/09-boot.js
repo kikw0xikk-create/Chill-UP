@@ -195,12 +195,6 @@ document.addEventListener("click", (e) => {
   if(d.adminAction){handleAdminAction(d.adminAction,b);return}
   if(d.authLogin!==undefined){authLogin();return}
   if(d.authLogout!==undefined){authLogout();return}
-  if (d.wheelSelect !== undefined || d.wheelStep !== undefined) {
-    const n=Object.keys(ACHIEVEMENTS).length; const before=wheelIndex;
-    wheelIndex=d.wheelSelect!==undefined ? Number(d.wheelSelect) : (wheelIndex+Number(d.wheelStep)+n)%n;
-    const gallery=document.querySelector(".achievement-gallery"); if(gallery){gallery.outerHTML=collectionWheel();const ring=document.querySelector(".wheel-ring");if(ring&&!reduceMotion.matches)ring.animate([{transform:"rotate("+(-before*360/n)+"deg)"},{transform:"rotate("+(-wheelIndex*360/n)+"deg)"}],{duration:300,easing:"ease-out"});}
-    return;
-  }
   if (d.back !== undefined) {
     back();
     return;
@@ -391,7 +385,7 @@ tg?.BackButton?.onClick(back);
 function game(k) {
   const g = G.find((x) => x[0] === k),
     arcade = !!SCENE_CONFIG[k];
-  return `<div class="gamegrid">${title(g[1], '<span class="game-tag">Бесплатно</span>')}${arcade ? freeScene(k) : puzzleView(k)}${arcade?"":achievementHint(k)}</div>`;
+  return `<div class="gamegrid">${title(g[1], '<span class="game-tag">Бесплатно</span>')}${starsPreview()}${arcade ? freeScene(k) : puzzleView(k)}</div>`;
 }
 function mountGame(k) {
   return SCENE_CONFIG[k] ? mountScene(k) : mountPuzzle(k);
