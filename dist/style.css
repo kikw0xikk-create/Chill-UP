@@ -2119,3 +2119,10 @@ input,select,textarea{font-size:16px}
 .admin-danger{color:#eb737d}
 @media(min-width:740px){.admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #caseClaim{width:100%;margin-top:8px}
+/* Automatic, explicit demo scenes (V25). */
+.auto-config{display:grid;gap:7px;min-width:0;margin:6px 0}
+.auto-config label{font-size:13px;font-weight:650}
+.auto-config select{width:100%;font-size:16px;min-width:0;padding:10px;border-radius:12px}
+.auto-config .footnote{margin:0}
+.auto-pad{grid-template-columns:1fr!important}
+.auto-pad .opt{width:100%;display:flex;align-items:center;justify-content:center;gap:6px}

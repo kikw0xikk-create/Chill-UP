@@ -1,0 +1,10 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const s=fs.readFileSync('dist/arcade.js','utf8');
+assert(s.includes('id="autoScenario"'));
+assert(s.includes('action.onclick = startRound'));
+assert(!s.includes('data-motion'));
+assert(!s.includes('canvas.onpointerdown'));
+assert(!s.includes('achievementResult('));
+assert(!s.includes('Math.random'));
+assert(s.includes('autoMode === "full" ? "won" : "lost"'));
+console.log("Automatic labeled demo scenarios, no steering, no randomized payouts or awards.");
