@@ -10,7 +10,7 @@ function element(selector){if(!elements.has(selector))elements.set(selector,{inn
 const local=new Map();
 const doc={querySelector:element,querySelectorAll:()=>[],documentElement:{dataset:{}},addEventListener:(name,fn)=>listeners[name]=fn};
 const history={state:null,pushState(state,_title,url){this.state=state;ctx.location.hash=url}};
-const ctx=vm.createContext({document:doc,window:{scrollTo(){},addEventListener(){}},localStorage:{getItem:k=>local.get(k)||null,setItem:(k,v)=>local.set(k,v)},location:{hash:'#home'},history,matchMedia:()=>({matches:false}),setTimeout:()=>1,clearTimeout(){},console});
+const ctx=vm.createContext({document:doc,window:{scrollTo(){},addEventListener(){}},localStorage:{getItem:k=>local.get(k)||null,setItem:(k,v)=>local.set(k,v)},location:{hash:'#home'},history,matchMedia:()=>({matches:false}),setTimeout:()=>1,clearTimeout(){},setInterval:()=>2,clearInterval(){},console});
 vm.runInContext(src,ctx,{filename:'app.js'});
 const read=()=>element('#app').innerHTML;
 const run=code=>vm.runInContext(code,ctx);
@@ -83,3 +83,13 @@ for(const k of ['cow','rocket','flight']){
  run('resetFreeScene(page)');run("opts[page+'Темп']='Быстро';direction('right')");assert(run('scenePosition.x')-x>slow);
 }
 console.log('V19 direct scene movement, bounded coordinates, speed settings and removal of dummy controls passed.');
+for(const k of ['cow','rocket','flight']){
+ run('go('+JSON.stringify(k)+',false)');assert.match(read(),/data-round-start/);assert.match(read(),/id="roundResult"/);
+ run('startRound()');assert.equal(run('round.state'),'running');
+ run('moveScene(...ROUTE_POINTS[page][0],true);checkRound()');assert.equal(run('round.step'),1);
+ run('moveScene(...ROUTE_POINTS[page][1],true);checkRound();moveScene(...ROUTE_POINTS[page][2],true);checkRound()');assert.equal(run('round.state'),'won');
+ assert.match(element('#roundResult').innerHTML,/Победа!/);
+ run('startRound();finishRound(false)');assert.equal(run('round.state'),'lost');assert.match(element('#roundResult').innerHTML,/Поражение/);
+ run('startRound();round.deadline=0;checkRound()');assert.equal(run('round.state'),'lost');
+}
+console.log('V20 three skill routes: real success, loss, expiration and reset states checked.');
