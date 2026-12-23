@@ -31,3 +31,9 @@ The final project assets are WebP, max 800px for cards, 1100px for hero, max 528
 
 ## V18 — natural handcrafted visual direction
 All 45 non-NFT project art assets (20 game/collection illustrations, one hero, three moving cutouts, three stage backgrounds, and 18 interface/currency icons) refreshed through built-in image generation: authored miniature dioramas, tactile ceramic/enamel/wood/wool/brushed metal and glass, quiet filmic light, restrained palette and varied compositions. Three 2×2 card atlases, two collection atlases, one 4×4 icon atlas, two-currency sprite sheet, hero, three-scene background atlas and three image-referenced transparent cutouts. No claims of human-drawn authorship. Original public Telegram NFT model thumbnails unchanged.
+
+## V21 · Winter arcade
+
+New original generated art for this release includes the winter fox banner, a twelve-cell game cover sheet, three landscape backdrops, a fox avatar, the two end-of-round symbols, and eleven case illustrations. Each collection cover is illustration only. No generated object is offered as a Telegram collectible. Runtime art is local WebP. The moving cow, rocket and plane cutouts and the GRAM, star and history icons remain from the previous frontend. All Telegram model thumbnails retain their original bytes and are attributed in PUBLIC_NFT_ASSETS.md. The new artwork was created with image generation and packed using Sharp. No 3D rendering software was used for V21.
+
+Typography uses Onest Variable, distributed by Fontsource. The OFL license is bundled at dist/fonts/OFL.txt in the source tree, fonts/OFL.txt on Pages.

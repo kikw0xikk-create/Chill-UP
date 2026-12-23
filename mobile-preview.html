@@ -1,1 +1,33 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Chill UP mobile preview</title><style>body{margin:0;background:#101b28;height:100dvh;display:grid;place-items:start center;padding:8px;box-sizing:border-box}iframe{height:min(844px,calc(100dvh - 16px));border:0;background:#071423;display:block;max-width:100%}</style><iframe title="Mobile layout preview"></iframe><script>const q=new URLSearchParams(location.search),f=document.querySelector('iframe');f.style.width=Math.max(280,Math.min(900,Number(q.get('w'))||390))+'px';f.src='./index.html?v='+encodeURIComponent(q.get('v')||'13')+'#'+(q.get('route')||'home').replace(/[^a-zA-Z0-9\/-]/g,'');</script>
+<!doctype html><meta charset="utf-8" /><meta
+  name="viewport"
+  content="width=device-width, initial-scale=1"
+/><title>Chill UP mobile preview</title
+><style>
+  body {
+    margin: 0;
+    background: #101b28;
+    height: 100dvh;
+    display: grid;
+    place-items: start center;
+    padding: 8px;
+    box-sizing: border-box;
+  }
+  iframe {
+    height: min(844px, calc(100dvh - 16px));
+    border: 0;
+    background: #071423;
+    display: block;
+    max-width: 100%;
+  }</style
+><iframe title="Mobile layout preview"></iframe>
+<script>
+  const q = new URLSearchParams(location.search),
+    f = document.querySelector("iframe");
+  f.style.width = Math.max(280, Math.min(900, Number(q.get("w")) || 390)) + "px";
+  f.src =
+    (location.pathname.includes("/qa/") ? "../dist/" : "./") +
+    "index.html?v=" +
+    encodeURIComponent(q.get("v") || "21") +
+    "#" +
+    (q.get("route") || "home").replace(/[^a-zA-Z0-9\/-]/g, "");
+</script>

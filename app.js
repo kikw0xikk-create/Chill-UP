@@ -1,171 +1,1085 @@
-const G=[
-['upgrade','Апгрейд','Коллекция','💎','#4be2ef'],['cow','Коровка','Аркада','🐮','#75b4f7'],['rocket','Ракетка','Аркада','🚀','#a78ffa'],['cases','Кейсы','Коллекция','🎁','#f6a4ff'],['storm','Шторм','Символы','🌀','#aa83fe'],['flight','Рейс','Аркада','✈️','#63c7fe'],['manor','Особняк','Приключение','🏰','#d2a57a'],['mines','Мины','Поле','💣','#6bebd0'],['blackjack','Блэкджек','Карты','♠️','#6fa5fa'],['plinko','Plinko','Поле','🔮','#c196fc'],['merge','Gift Merge','Коллекция','🪄','#f497bf'],['arena','Арена','Аркада','⚔️','#6adeef']];
-const cases=[['Ледяной куб','Зима','🧊',50],['Северное сияние','Зима','🌌',120],['Полярный подарок','Подарки','🎁',75],['Хладный кристалл','Кристаллы','💎',200],['Лунная станция','Космос','🌙',100],['Арктический экспресс','Зима','🚀',160],['Снежное сердце','Подарки','💙',90],['Звёздная пыль','Космос','⭐',250],['Аквамарин','Кристаллы','🔷',140],['Галактический кейс','Космос','',0],['Aurora Promo','Промо','',0]];
-const app=document.querySelector('#app');
-let theme='aurora';try{theme=localStorage.getItem('chill-theme')==='frost'?'frost':'aurora'}catch{}
-document.documentElement.dataset.theme=theme;
-const gameDescs={upgrade:'Выберите NFT и цель',cow:'Зимняя дорога и персонаж',rocket:'Полет в ледяном небе',cases:'Коллекции NFT-подарков',storm:'Вихрь символов и кристаллов',flight:'Воздушная аркада',manor:'Три двери и тайные комнаты',mines:'Поле из 25 клеток',blackjack:'Карточный стол',plinko:'Шар и ряды колышков',merge:'Коллекция подарков',arena:'Секторы общей арены'};
-const NFT=[
-['Plush Pepe','tg-plush-pepe-christmas','Christmas','Plush Pepe','2%','272','https://t.me/nft/plushpepe-272'],
-['Toy Bear','tg-toy-bear-snowman','Snowman','Toy Bear','1,5%','33538','https://t.me/nft/toybear-33538'],
-['Toy Bear','tg-toy-bear-polar','Polar Bear','Toy Bear','2%','15821','https://t.me/nft/ToyBear-15821'],
-['Snow Globe','tg-snow-globe-winter','Winter','Snow Globe','1,5%','21005','https://t.me/nft/snowglobe-21005'],
-['Snow Globe','tg-snow-globe-night','Night Snow','Snow Globe','3%','49004','https://t.me/nft/snowglobe-49004'],
-['Eternal Rose','tg-eternal-rose-opal','Opal Dream','Eternal Rose','2,2%','200','https://t.me/nft/eternalrose-200'],
-['Eternal Rose','tg-eternal-rose-celestial','Celestial Bud','Eternal Rose','2,5%','22','https://t.me/nft/eternalrose-22'],
-["Durov’s Cap",'tg-durovs-cap-jade','Jade',"Durov’s Cap",'2%','1967','https://t.me/nft/DurovsCap-1967'],
-["Durov’s Cap",'tg-durovs-cap-ivory','Ivory',"Durov’s Cap",'2%','579','https://t.me/nft/DurovsCap-579'],
-['Jelly Bunny','tg-jelly-bunny-meat','Meat Jelly','Jelly Bunny','1,5%','9503','https://t.me/nft/JellyBunny-9503'],
-['Jelly Bunny','tg-jelly-bunny-pinkie','Pinkie Pie','Jelly Bunny','0,5%','76615','https://t.me/nft/jellybunny-76615'],
-['Crystal Ball','tg-crystal-ball-bear','Teddy Bear','Crystal Ball','2%','21280','https://t.me/nft/crystalball-21280']];
-const NFTMODELS=NFT.map(x=>x[1]);
-let selectedNft=0,marketTab='Витрина',nftReturn='market';const catalogState={};function activeCatalog(){const key=page==='inventory'?'inventory':marketTab;return catalogState[key]??=( {filter:'Все',search:'',sort:'collection'} )}function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}let casePreview=0;const upgradeSelection={source:null,target:null};let pickerMode='source',pickerQuery='',pickerCollection='Все';const demoInventory=[1,2,5];let favorites=new Set();try{const saved=JSON.parse(localStorage.getItem('chill-favorites')||'[]');if(Array.isArray(saved))favorites=new Set(saved.filter(i=>Number.isInteger(i)&&i>=0&&i<NFT.length))}catch{}
-function visibleGames(){let arr=G.filter(g=>gameFilter==='Все'||gameFilter===g[2]);if(theme==='aurora'&&gameFilter==='Все')arr=[...arr.filter(g=>g[0]==='rocket'),...arr.filter(g=>g[0]!=='rocket')];return arr}
-let page='home',filter='Все',query='',selectedCase=null,gameFilter='Все';const opts={};let demoCount=0,demoTimer=null;const svg=(emoji,color='#76e8ff')=>'<svg viewBox="0 0 200 200" role="img" aria-label="Иллюстрация"><defs><linearGradient id="l'+emoji.codePointAt(0)+'" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#f2ffff"/><stop offset=".35" stop-color="'+color+'"/><stop offset="1" stop-color="#143a77"/></linearGradient></defs><path d="M100 8L174 43 192 115 148 179 56 186 12 118 26 44Z" fill="url(#l'+emoji.codePointAt(0)+')" opacity=".25" stroke="'+color+'" stroke-width="2"/><path d="M100 8L100 40 158 70 174 43M12 118L45 105 56 186M192 115L156 110 148 179" fill="none" stroke="#e9ffff" opacity=".34" stroke-width="2"/><ellipse cx="100" cy="158" rx="66" ry="15" fill="#041a37" opacity=".47"/><text x="100" y="130" text-anchor="middle" font-size="89" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif">'+emoji+'</text><path d="M31 38L42 25M42 38L31 25M167 144l8 13m-13-6 15-2" stroke="#eaffff" stroke-width="2" opacity=".75"/></svg>';
-function art(name,cls=''){return '<img class="'+cls+'" src="media/'+name+'.webp'+(name.startsWith('tg-')?'':'?v=18')+'" alt="" decoding="async" loading="eager">'}
-
-// V12: a single, accessible vector icon language. All SVG markup is local and static.
-const UI_ICONS={"book":"<path d=\"M12 5c-2-2-5-3-9-2v16c4-1 7 0 9 2 2-2 5-3 9-2V3c-4-1-7 0-9 2Zm0 0v16\"/><path d=\"M6 7h3m-3 4h3m6-4h3m-3 4h3\"/>","heart":"<path d=\"M20.8 8.6c0 4.7-8.8 10-8.8 10S3.2 13.3 3.2 8.6a4.7 4.7 0 0 1 8.8-2.2 4.7 4.7 0 0 1 8.8 2.2Z\"/>","heartFilled":"<path fill=\"currentColor\" d=\"M20.8 8.6c0 4.7-8.8 10-8.8 10S3.2 13.3 3.2 8.6a4.7 4.7 0 0 1 8.8-2.2 4.7 4.7 0 0 1 8.8 2.2Z\"/>","shield":"<path d=\"M12 3 21 6v5c0 5.2-4 8.7-9 10-5-1.3-9-4.8-9-10V6l9-3Z\"/><path d=\"m8 12 3 3 5-6\"/>","eye":"<path d=\"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","info":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v5m0-8h.01\"/>","search":"<circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"/><path d=\"m16 16 4 4\"/>","close":"<path d=\"m6 6 12 12M18 6 6 18\"/>","right":"<path d=\"m9 6 6 6-6 6\"/>","left":"<path d=\"m15 6-6 6 6 6\"/>","down":"<path d=\"m6 9 6 6 6-6\"/>","up":"<path d=\"m6 15 6-6 6 6\"/>","plus":"<path d=\"M12 5v14M5 12h14\"/>","help":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9 9a3 3 0 1 1 4.3 2.7c-1.3.8-1.3 1.2-1.3 2.3m0 3h.01\"/>","history":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2M4 5v4h4\"/>","deposit":"<rect x=\"3\" y=\"12\" width=\"18\" height=\"9\" rx=\"2\"/><path d=\"M12 3v11m-4-4 4 4 4-4\"/>","withdraw":"<rect x=\"3\" y=\"12\" width=\"18\" height=\"9\" rx=\"2\"/><path d=\"M12 14V3m-4 4 4-4 4 4\"/>","wallet":"<rect x=\"3\" y=\"5\" width=\"18\" height=\"15\" rx=\"3\"/><path d=\"M3 9h18m-6 5h4v3h-4z\"/>","palette":"<path d=\"M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.5 2 2 0 0 1 1.4-3.5H18c2 0 3-1.4 3-3a9 9 0 0 0-9-8Z\"/><path d=\"M7.5 10h.01M10 6.5h.01m5 1h.01m3 3h.01\"/>","image":"<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><circle cx=\"8\" cy=\"9\" r=\"2\"/><path d=\"m3 17 6-5 4 4 3-3 5 4\"/>","cases":"<rect x=\"3\" y=\"8\" width=\"18\" height=\"13\" rx=\"2.5\"/><path d=\"M3 12h18M8 8V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3M10 12v3h4v-3\"/>","snow":"<path d=\"M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4.5l3 3 3-3M9 19.5l3-3 3 3M5 10l4.1-1.1L8 4.8M16 19.2l-1.1-4.1L19 14M5 14l4.1 1.1L8 19.2M16 4.8l-1.1 4.1L19 10\"/>","crystal":"<path d=\"m12 2 8 7-8 13L4 9l8-7Z M4 9h16M8 9l4 13 4-13M8 9l4-7 4 7\"/>","spark":"<path d=\"M12 2c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10Z\"/>","dot":"<circle cx=\"12\" cy=\"12\" r=\"1.8\" fill=\"currentColor\" stroke=\"none\"/>"};
-UI_ICONS.gram='<path d="M12 2.5 21 7.7v8.6L12 21.5 3 16.3V7.7l9-5.2Z"/><path d="m8 9 4 7 4-7H8Zm4 7v2"/>';
-UI_ICONS.star='<path d="m12 2.7 2.8 5.7 6.3.9-4.55 4.45 1.07 6.28L12 17.07l-5.62 2.96 1.07-6.28L2.9 9.3l6.3-.9 2.8-5.7Z" fill="currentColor" fill-opacity=".85"/><path d="m12 6 .8 2.1" stroke="#fff" stroke-opacity=".8"/>';
-const DISPLAY_CURRENCIES=Object.freeze({gram:Object.freeze({label:'GRAM',name:'GRAM',value:'0',icon:'gram'}),stars:Object.freeze({label:'Звёзды',name:'Звёзды',value:'0',icon:'star'})});
-let displayCurrency='gram';try{if(localStorage.getItem('chill-currency')==='stars')displayCurrency='stars'}catch{}
-function balanceToken(key,cls=''){const c=DISPLAY_CURRENCIES[key];return '<span class="currency-token currency-'+key+' '+cls+'">'+uiIcon(c.icon)+'<span class="currency-value">'+c.value+'</span><span class="currency-name">'+c.label+'</span></span>'}
-function currencyPicker(){return '<div class="currency-picker" aria-label="Валюта интерфейса">'+Object.keys(DISPLAY_CURRENCIES).map(key=>'<button class="currency-choice '+(displayCurrency===key?'active':'')+'" data-currency="'+key+'" aria-pressed="'+(displayCurrency===key)+'">'+balanceToken(key)+'<span class="currency-choice-sub">Макет баланса</span></button>').join('')+'</div>'}
-function updateHeaderBalance(){const b=document.querySelector('#headerBalance');if(b){b.innerHTML=balanceToken('gram')+balanceToken('stars');b.setAttribute('aria-label','Демо-кошелёк: 0 GRAM, 0 звёзд')}}
-const RASTER_ICONS=Object.freeze({gram:'gram',star:'star',book:'book',heart:'heart',heartFilled:'heart',shield:'shield',eye:'eye',info:'info',search:'search',history:'history',wallet:'wallet',palette:'palette',image:'image',cases:'cases',crystal:'crystal',spark:'crystal',help:'info',deposit:'wallet',withdraw:'wallet',profile:'profile'});
-function uiIcon(name){if(RASTER_ICONS[name])return '<img class="ui-icon ui-'+name+' icon-raster" src="media/icon-'+RASTER_ICONS[name]+'.webp?v=18" alt="" aria-hidden="true" decoding="async">';return '<svg class="ui-icon ui-'+name+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+UI_ICONS[name]+'</svg>'}
-function gameTile(g){return '<button class="tile '+(g[0]==='rocket'&&gameFilter==='Все'?'featured':'')+'" data-go="'+g[0]+'" aria-label="'+g[1]+'">'+art(g[0],'card-image')+'<small>'+g[2]+'</small><strong>'+g[1]+'</strong><div class="tile-desc">'+gameDescs[g[0]]+'</div><span class="go" aria-hidden="true">'+uiIcon('right')+'</span></button>'}
-function title(x){return '<div class="row"><h1 class="title">'+x+'</h1><button class="back" data-go="home">Назад</button></div>'}
-function featuredCases(){return '<div class="sectiontitle feature-section"><h2>Кейсы</h2><button class="back all-cases" data-go="cases">Все кейсы '+uiIcon('right')+'</button></div><div class="featured-cases">'+[9,10].map(i=>'<button class="collection-feature" data-case="'+i+'" aria-label="'+cases[i][0]+'">'+art(caseArt(i))+'<span class="collection-tag">'+(i===9?'Космос':'Промо-подборка')+'</span><strong>'+cases[i][0]+'</strong><span class="collection-feature-arrow">'+uiIcon('right')+'</span></button>').join('')+'</div>'}
-function home(){return '<section class="hero hero-compact"><div class="hero-copy"><h1>Зимняя<br><em>коллекция</em></h1><button class="primary" data-go="cases">Каталог NFT '+uiIcon('right')+'</button></div><div class="hero-art"><img src="media/hero.webp?v=18" alt="" fetchpriority="high"></div></section>'+featuredCases()+'<div class="sectiontitle"><h2>Игровая арена</h2><small aria-live="polite">'+visibleGames().length+' из 12 режимов</small></div><div class="strip game-filters" aria-label="Категории игр">'+['Все','Коллекция','Аркада','Поле','Карты','Символы','Приключение'].map(x=>'<button class="chip '+(gameFilter===x?'active':'')+'" data-game-filter="'+x+'" aria-pressed="'+(gameFilter===x)+'">'+x+'</button>').join('')+'</div><div class="grid">'+visibleGames().map(gameTile).join('')+'</div><p class="footnote">Chill UP • визуальный прототип. Все числа и предметы демонстрационные, без денежной стоимости. Реальные ставки, пополнение и вывод отключены.</p>'}
-function caseCatalog(){
- const categories=['Все','Зима','Подарки','Кристаллы','Космос','Промо'];
- const show=cases.filter(x=>(filter==='Все'||x[1]===filter)&&x[0].toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
- return title('Кейсы')+'<section class="case-banner"><div><span class="eyebrow">CHILL UP • ICE VAULT</span><h2>Мир NFT-подарков</h2><p>Одиннадцать тематических подборок. Состав виден заранее.</p></div>'+art('studio-crystal')+'</section><div class="search-wrap case-search"><span aria-hidden="true">'+uiIcon('search')+'</span><input id="caseSearch" class="search" aria-label="Поиск кейса" placeholder="Поиск кейса" value="'+esc(query)+'"><button class="search-clear" data-case-reset="search" aria-label="Очистить поиск" '+(query?'':'hidden')+'>'+uiIcon('close')+'</button></div><div class="strip filter-list" aria-label="Категории кейсов">'+categories.map(x=>'<button class="chip '+(filter===x?'active':'')+'" aria-pressed="'+(filter===x)+'" data-filter="'+x+'">'+x+'</button>').join('')+'</div><div class="sectiontitle"><h2>'+(filter==='Все'?'Все подборки':filter)+'</h2><small aria-live="polite">'+show.length+' из '+cases.length+' наборов</small></div><div class="casegrid case-catalog">'+show.map(x=>{let i=cases.indexOf(x),pool=CASE_POOLS[i];return '<button class="case case-collection" data-case="'+i+'" aria-label="'+x[0]+' · '+pool.length+' NFT-моделей"><div class="caseart">'+art(caseArt(i))+'<span class="case-tag">'+x[1]+'</span></div><footer><div class="case-title">'+x[0]+'<small>Коллекция NFT</small></div><span class="score">Подборка</span></footer><div class="case-samples"><div>'+pool.slice(0,3).map(n=>art(NFT[n][1])).join('')+'</div><span>'+pool.length+' моделей</span><span class="case-chevron">'+uiIcon('right')+'</span></div></button>'}).join('')+'</div>'+(!show.length?'<div class="panel empty catalog-empty"><span aria-hidden="true">'+uiIcon('search')+'</span><h3>Кейсы не найдены</h3><p>Измените запрос или категорию.</p><button class="opt" data-case-reset="all">Сбросить фильтры</button></div>':'')+'<p class="footnote">Подборки демонстрационные. Реальное открытие и списание средств не подключены.</p>';
-}
-function caseArt(i){return ['studio-crystal','storm','cases','studio-crown','studio-globe','rocket','studio-rose','studio-watch','studio-bear','galactic-case','aurora-promo-case'][i%11]}
-const CASE_POOLS=[[1,2,3,4,0],[4,6,7,10,11],[1,2,9,10,3],[11,7,8,6,5],[0,4,6,11,8],[7,8,1,3,0],[5,6,10,9,2],[4,11,0,8,6],[7,8,11,5,3],[3,4,11,7,8],[0,2,5,6,9]];
-function casePool(){return CASE_POOLS[selectedCase]??CASE_POOLS[0]}
-function reelHtml(){const pool=casePool(),n=pool.length,i=((casePreview%n)+n)%n;return [-2,-1,0,1,2].map((delta,j)=>{let item=NFT[pool[(i+delta+n)%n]];return art(item[1],'reel-item'+(j===2?' center':''))}).join('')}
-function caseIndex(){let pool=casePool();return ((casePreview%pool.length)+pool.length)%pool.length}function caseCurrent(){return NFT[casePool()[caseIndex()]]}function casePosition(){return (caseIndex()+1)+' / '+casePool().length}function caseDots(){return casePool().map((_,i)=>'<button class="reel-dot '+(i===caseIndex()?'active':'')+'" data-case-position="'+i+'" aria-label="Модель '+(i+1)+'" aria-pressed="'+(i===caseIndex())+'"></button>').join('')}
-function shiftPreview(delta){casePreview+=delta;const reel=document.querySelector('#caseReel');if(reel){reel.innerHTML=reelHtml();const x=reel.querySelector('.center');x?.classList.add('bounce');setTimeout(()=>x?.classList.remove('bounce'),650)}const model=document.querySelector('#caseModelLabel');if(model){const item=caseCurrent();model.textContent=item[0]+' · '+item[2]}const pos=document.querySelector('#casePosition');if(pos)pos.textContent=casePosition();const dots=document.querySelector('#caseDots');if(dots)dots.querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('active',i===caseIndex());b.setAttribute('aria-pressed',String(i===caseIndex()))});const detail=document.querySelector('#currentModel');if(detail)detail.dataset.nft=String(casePool()[caseIndex()])}
-function caseDetail(){let c=cases[selectedCase],pool=casePool(),item=caseCurrent();let cards=pool.map(i=>'<button class="case" data-nft="'+i+'"><div class="caseart">'+art(NFT[i][1])+'</div><footer><span>'+NFT[i][0]+'<small class="nft-model-label">'+NFT[i][2]+'</small></span><span class="score">Модель</span></footer></button>').join('');return '<div class="row"><h1 class="title">'+c[0]+'</h1><button class="back" data-go="cases">Назад</button></div><div class="gamegrid"><div class="gamevisual" id="gameVisual">'+art(caseArt(selectedCase),'scene-cover')+'<span class="game-badge">ПРЕДПРОСМОТР NFT</span><div class="stage-content"><div class="reel-marker" aria-hidden="true">'+uiIcon('down')+'</div><div class="case-reel" id="caseReel">'+reelHtml()+'</div><div class="reel-marker bottom" aria-hidden="true">'+uiIcon('up')+'</div><div class="stage-title" id="caseModelLabel" aria-live="polite">'+item[0]+' · '+item[2]+'</div><div class="row reel-controls"><button class="back" data-reel="-1" aria-label="Предыдущая модель">'+uiIcon('left')+'</button><span class="stage-sub" id="casePosition" aria-live="polite">'+casePosition()+'</span><button class="back" data-reel="1" aria-label="Следующая модель">'+uiIcon('right')+'</button></div><div class="reel-dots" id="caseDots" aria-label="Выбор модели">'+caseDots()+'</div><button class="back current-model" id="currentModel" data-nft="'+pool[caseIndex()]+'">Подробнее о модели '+uiIcon('right')+'</button></div><div class="caption">Просмотр моделей • без случайного открытия или списания</div></div><div class="panel controls"><h3>Состав кейса</h3><div>'+options('Макет количества',['×1','×2','×3','×5'])+'</div><span class="label" id="quantityNote">Выбран макет '+(opts['caseDetailМакет количества']??'×1')+'</span><button class="primary" data-case-preview>Посмотреть следующую модель</button><button class="opt purchase-preview" disabled aria-label="Покупка кейса недоступна">Покупка недоступна</button><small class="sub">Просмотр состава без оплаты</small><button class="opt" data-info="Состав кейса">Информация о наборе</button></div></div><div class="sectiontitle"><h2>Пример состава</h2><small>'+pool.length+' NFT-моделей</small></div><div class="casegrid">'+cards+'</div><p class="footnote">Состав — пример визуального каталога. Вероятности выпадения и реальная выдача NFT не подключены.</p>'}
-function options(name,arr){let sel=opts[page+name]??arr[0];return '<label class="label">'+name+'</label><div class="options">'+arr.map(x=>'<button class="opt '+(sel===x?'active':'')+'" aria-pressed="'+(sel===x?'true':'false')+'" data-opt="'+name+'" data-value="'+x+'">'+x+'</button>').join('')+'</div>'}
-function upgradeCard(side){let idx=upgradeSelection[side],item=idx===null?null:NFT[idx],name=side==='source'?'Первая модель':'Вторая модель';return '<div class="upgrade-choice"><button class="upgrade-select" data-picker="'+side+'" aria-label="Выбрать '+name+'">'+(item?art(item[1])+'<strong>'+item[0]+'</strong><small>'+item[2]+'</small>':'<span class="plus-nft">'+uiIcon('plus')+'</span><strong>'+name+'</strong><small>Выбрать модель</small>')+'</button>'+(item?'<button class="clear-nft" data-clear-nft="'+side+'" aria-label="Убрать выбранный NFT">'+uiIcon('close')+'</button>':'')+'</div>'}
-function upgradeControl(){let a=upgradeSelection.source,b=upgradeSelection.target,ready=a!==null&&b!==null;return '<div class="row"><h3>Пара NFT для апгрейда</h3><button class="back" data-info="Апгрейд" aria-label="Информация об апгрейде">'+uiIcon('help')+'</button></div><div class="selection-summary"><span class="label">Мой NFT</span><button class="opt '+(a!==null?'active':'')+'" data-picker="source">'+(a!==null?NFT[a][0]+' · '+NFT[a][2]:'Выбрать предмет')+'</button><span class="label">Целевой NFT</span><button class="opt '+(b!==null?'active':'')+'" data-picker="target">'+(b!==null?NFT[b][0]+' · '+NFT[b][2]:'Выбрать цель')+'</button></div><button class="opt" data-clear-upgrade>Сбросить выбор</button><p class="footnote" style="margin:0">Вероятность не рассчитана: серверная механика и реальные ставки отключены.</p>'}
-function visual(k,g){let body='';
- if(k==='upgrade'){const a=upgradeSelection.source,b=upgradeSelection.target,ready=a!==null&&b!==null;body='<div class="upgrade-studio"><div class="comparison-halo" aria-hidden="true"></div><div class="comparison-models">'+(ready?art(NFT[a][1],'comparison-source')+art(NFT[b][1],'comparison-target'):'<span class="comparison-placeholder">'+uiIcon('crystal')+'</span>')+'</div><div class="comparison-label">'+(ready?'Сравнение двух моделей':'Выберите две модели')+'</div><div class="comparison-progress" aria-hidden="true"><i></i></div></div><div class="upchoices">'+upgradeCard('source')+'<span class="upgrade-divider">'+uiIcon('right')+'</span>'+upgradeCard('target')+'</div>';}
- else if(k==='mines')body='<div id="minePreviewCount" class="stage-sub" aria-live="polite">Открыто для просмотра: 0 из 25</div><div class="rounds">'+Array.from({length:25},(_,i)=>'<button data-tile="'+i+'" aria-label="Клетка '+(i+1)+'" aria-pressed="false">'+uiIcon('dot')+'</button>').join('')+'</div>';
- else if(k==='plinko')body='<div class="plinko-demo" style="width:100%;max-width:390px"><span class="preview-ball" aria-hidden="true"></span><div class="pegs" id="plinkoPegs" style="--rows: 8">'+Array.from({length:Number(opts['plinkoРяды']??8)},(_,i)=>'<div class="pegrow">'+Array.from({length:i+2},()=>'<i></i>').join('')+'</div>').join('')+'</div><div class="bins">'+['3','2','1','0.5','1','2','3'].map(x=>'<span>'+x+'</span>').join('')+'</div></div>';
- else if(k==='arena')body='<div class="arena"><div>'+uiIcon('crystal')+'</div></div><div class="stage-title">Демонстрационная арена</div><div class="stage-sub">Сектора — визуальный пример</div>';
- else if(k==='blackjack')body='<div class="stage-sub">Пример игрового стола</div><div class="cards"><div class="playing">A<br>♠</div><div class="playing" style="color:#a02f58">K<br>'+uiIcon('heartFilled')+'</div></div><div class="demo-line"></div>';
- else if(k==='storm'||k==='merge')body='<div class="giftgrid">'+(k==='storm'?[0,2,3,7,9,0,11,2,3].map(i=>NFTMODELS[i]):[1,5,0,3,7,11,6,9,2].map(i=>NFTMODELS[i])).map(x=>'<button data-preview aria-pressed="false" aria-label="Демонстрационный предмет">'+art(x)+'</button>').join('')+'</div>';
- else if(k==='manor')body='<div class="stage-title">Выберите дверь</div><div style="display:flex;gap:8px;width:100%;max-width:360px;justify-content:center">'+[['I','Сумерки'],['II','Полночь'],['III','Кошмар']].map(x=>'<button class="mini-door" data-preview aria-pressed="false"><strong>'+x[0]+'</strong><small>'+x[1]+'</small></button>').join('')+'</div><div class="stage-sub">Три варианта оформления</div>';
- else if(['cow','rocket','flight'].includes(k))body=freeScene(k);
- else body=art(k,'scene-art')+'<div class="demo-line"></div><div class="stage-title">'+g[1]+'</div>';
- return art(k,'scene-cover')+'<span class="game-badge">ДЕМО-СЦЕНА</span><button class="back help-badge" data-info="Правила" aria-label="Правила визуального демо">'+uiIcon('help')+'</button><div class="stage-content">'+body+'<div class="stage-status" id="stageStatus" role="status">Готово к просмотру</div><button class="primary scene-action" data-demo '+(k==='upgrade'&&(upgradeSelection.source===null||upgradeSelection.target===null)?'disabled':'')+'>'+(k==='upgrade'?'Посмотреть модели':['cow','rocket','flight'].includes(k)?'Сбросить положение':'Показать демо')+'</button></div>';
-}
-const SCENE_CONFIG={cow:{name:'Коровка',label:'Зимняя трасса',x:18,y:72,maxX:82,minY:47,maxY:77},rocket:{name:'Ракетка',label:'Ледяное небо',x:50,y:75,maxX:82,minY:22,maxY:78},flight:{name:'Рейс',label:'Воздушный маршрут',x:27,y:51,maxX:73,minY:24,maxY:76}};
-let scenePosition=null,sceneFrame=null,round=null,roundTick=null,arrivalTimer=null;
-const ROUTE_POINTS=Object.freeze({cow:[[38,65],[60,51],[79,70]],rocket:[[47,56],[66,38],[77,23]],flight:[[42,36],[58,59],[71,31]]});
-const ROUND_SECONDS=18;
-function clearRoundClock(){if(roundTick!==null){clearInterval(roundTick);roundTick=null}}
-function clearRound(){clearRoundClock();if(arrivalTimer!==null){clearTimeout(arrivalTimer);arrivalTimer=null}round=null}
-function startRound(){if(!SCENE_CONFIG[page])return;clearRound();resetFreeScene(page);round={mode:page,step:0,state:'running',deadline:Date.now()+ROUND_SECONDS*1000};paintScene();paintRound();roundTick=setInterval(()=>{if(!round||round.state!=='running'){clearRoundClock();return}if(Date.now()>=round.deadline){finishRound(false);return}paintRound()},200)}
-function finishRound(won){if(!round||round.state!=='running')return;if(arrivalTimer!==null){clearTimeout(arrivalTimer);arrivalTimer=null}round.state=won?'won':'lost';clearRoundClock();paintRound()}
-function checkRound(){if(!round||round.state!=='running'||round.mode!==page)return;if(Date.now()>=round.deadline){finishRound(false);return}const pt=ROUTE_POINTS[page][round.step];if(Math.hypot(scenePosition.x-pt[0],scenePosition.y-pt[1])<=9){round.step++;if(round.step===ROUTE_POINTS[page].length){finishRound(true);return}paintRound()}}
-function paintRound(){const el=document.querySelector('.interactive-scene');if(!el)return;const marker=document.querySelector('#routeMarker'),hud=document.querySelector('#roundHud'),result=document.querySelector('#roundResult'),action=document.querySelector('[data-round-start]'),quit=document.querySelector('[data-round-end]');if(!marker||!hud||!result||!action||!quit)return;const active=round?.state==='running';marker.hidden=!active;quit.hidden=!active;action.hidden=active;result.hidden=!round||active;el.dataset.roundState=round?.state??'idle';hud.textContent=round?round.step+' / 3 · '+(active?Math.max(0,Math.ceil((round.deadline-Date.now())/1000))+' сек.':'Раунд завершён'):'3 точки маршрута';if(active){const [x,y]=ROUTE_POINTS[page][round.step];marker.style.left=x+'%';marker.style.top=y+'%';marker.textContent=String(round.step+1)}else if(round){const won=round.state==='won';result.className='round-result '+(won?'round-win':'round-loss');result.innerHTML='<img src="media/icon-'+(won?'crystal':'info')+'.webp?v=18" alt=""><strong>'+(won?'Победа!':'Поражение')+'</strong><span>'+(won?'Все три точки пройдены':'Пройдено точек: '+round.step+' из 3')+'</span><small>Без награды или списания</small>';action.textContent='Новый раунд'}else{action.textContent='Начать раунд'}}
-
-function resetFreeScene(k){let c=SCENE_CONFIG[k];scenePosition={x:c.x,y:c.y,heading:1,tilt:0};}
-function freeScene(k){const c=SCENE_CONFIG[k];resetFreeScene(k);return '<div class="motion-stage motion-'+k+' interactive-scene" data-scene="'+k+'" tabindex="0" aria-label="'+c.name+': управление стрелками или касанием"><div class="scene-landscape"></div><div class="scene-shadow"></div>'+art(k+'-sprite','moving-object')+'<div class="motion-label">'+c.label+'</div><span class="scene-coordinate" id="roundHud">3 точки маршрута</span><button id="routeMarker" class="route-marker" data-route-target hidden aria-label="Следующая точка маршрута"></button><div id="roundResult" class="round-result" role="status" hidden></div></div><div class="scene-pad" aria-label="Управление движением">'+[['left','Влево'],['up','Вверх'],['down','Вниз'],['right','Вправо']].map(([d,n])=>'<button class="opt motion-key" data-motion="'+d+'" aria-label="'+n+'">'+uiIcon(d)+'</button>').join('')+'</div><p class="scene-hint">Пройдите три отмеченные точки за 18 секунд. Управление стрелками или касанием.</p><div class="round-actions"><button class="primary" data-round-start>Начать раунд</button><button class="opt" data-round-end hidden>Закончить раунд</button></div>'}
-function paintScene(){const el=document.querySelector('.interactive-scene');if(!el||!scenePosition)return;const {x,y,heading,tilt}=scenePosition;el.style.setProperty('--pos-x',x+'%');el.style.setProperty('--pos-y',y+'%');el.style.setProperty('--heading',String(heading));el.style.setProperty('--tilt',tilt+'deg');const status=document.querySelector('#stageStatus');if(status)status.textContent='Свободное управление';}
-function moveScene(x,y,absolute=false){const c=SCENE_CONFIG[page];if(!c||!scenePosition||(round&&round.state!=='running'))return;let p=scenePosition;let step=({'Медленно':5,'Обычно':10,'Быстро':17})[opts[page+'Темп']??'Обычно'];let tx=absolute?x:p.x+x*step,ty=absolute?y:p.y+y*step;if(tx!==p.x)p.heading=tx>p.x?1:-1;p.tilt=page==='cow'?0:Math.max(-18,Math.min(18,(ty-p.y)*1.3));p.x=Math.max(100-c.maxX,Math.min(c.maxX,tx));p.y=Math.max(c.minY,Math.min(c.maxY,ty));paintScene();if(round?.state==='running'){if(arrivalTimer!==null)clearTimeout(arrivalTimer);arrivalTimer=setTimeout(()=>{arrivalTimer=null;checkRound()},320)}const el=document.querySelector('.interactive-scene');el?.classList.add('steering');if(sceneFrame)clearTimeout(sceneFrame);sceneFrame=setTimeout(()=>{el?.classList.remove('steering');if(scenePosition){scenePosition.tilt=0;paintScene()}},350)}
-function direction(d){const axis={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]}[d];if(axis)moveScene(...axis)}
-function game(k){let g=G.find(x=>x[0]===k);let extra=k==='plinko'?options('Ряды',['8','12','16']):SCENE_CONFIG[k]?options('Темп',['Обычно','Медленно','Быстро']):'';return title(g[1])+'<div class="gamegrid"><div class="gamevisual" id="gameVisual">'+visual(k,g)+'<div class="caption">'+(SCENE_CONFIG[k]?'Свободная сцена • без ставок и наград':'Визуальная демонстрация • без ставки')+'</div></div><section class="panel controls">'+(k==='upgrade'?upgradeControl():'<div class="row"><h3>'+(SCENE_CONFIG[k]?'Управление сценой':'Информация')+'</h3><button class="back" data-info="'+g[1]+'">'+uiIcon('help')+'</button></div>'+(extra?'<div>'+extra+'</div>':'')+(k==='mines'?'<button class="opt" data-clear-board>Очистить поле</button>':'')+'<button class="opt" data-info="Прозрачность">Правила и прозрачность</button>')+'</section></div>'}
-function themePicker(){return '<div class="panel theme-panel"><div class="row"><div><strong>Оформление</strong><p class="sub">Две темы Chill UP</p></div><span class="demo">UI</span></div><div class="theme-choices"><button class="theme-card aurora-sample '+(theme==='aurora'?'active':'')+'" data-theme-choice="aurora" aria-pressed="'+(theme==='aurora')+'"><span></span><strong>Aurora Glass</strong><small>Чёрное стекло</small></button><button class="theme-card frost-sample '+(theme==='frost'?'active':'')+'" data-theme-choice="frost" aria-pressed="'+(theme==='frost')+'"><span></span><strong>Frost</strong><small>Ледяная синяя</small></button></div></div>'}
-function market(inventory=false){
- const tab=inventory?'Демо-коллекция':marketTab, state=activeCatalog(), all=NFT.map((n,i)=>({n,i}));
- const source=inventory||tab==='Демо-коллекция'?all.filter(x=>demoInventory.includes(x.i)):tab==='Избранное'?all.filter(x=>favorites.has(x.i)):all;
- const collections=['Все',...new Set(source.map(({n})=>n[3]))];
- if(!collections.includes(state.filter))state.filter='Все';
- const filtered=source.filter(({n})=>(state.filter==='Все'||n[3]===state.filter)&&(n[0]+' '+n[2]).toLocaleLowerCase().includes(state.search.trim().toLocaleLowerCase()));
- if(state.sort==='az')filtered.sort((a,b)=>(a.n[0]+' '+a.n[2]).localeCompare(b.n[0]+' '+b.n[2]));
- if(state.sort==='favorites')filtered.sort((a,b)=>Number(favorites.has(b.i))-Number(favorites.has(a.i))||a.i-b.i);
- const counts={'Витрина':NFT.length,'Избранное':favorites.size,'Демо-коллекция':demoInventory.length};
- return title(inventory?'Моя коллекция':'Маркет NFT')+
- '<section class="catalog-banner"><span class="eyebrow">CHILL UP • NFT GALLERY</span><strong>'+ (inventory?'Моя демо-коллекция':'Коллекция Telegram')+'</strong><p>Публичные модели NFT-подарков. Без торговли и передачи.</p><div class="catalog-samples">'+[0,1,5].map(i=>art(NFT[i][1])).join('')+'</div><span class="catalog-total">'+source.length+' моделей</span></section>'+
- (!inventory?'<div class="strip market-tabs" aria-label="Разделы каталога">'+Object.keys(counts).map(x=>'<button class="chip '+(tab===x?'active':'')+'" aria-pressed="'+(tab===x)+'" data-market-tab="'+x+'">'+x+' <span class="catalog-count">'+counts[x]+'</span></button>').join('')+'</div>':'')+
- '<div class="catalog-toolbar"><div class="search-wrap"><span aria-hidden="true">'+uiIcon('search')+'</span><input id="marketSearch" class="search" aria-label="Поиск NFT-подарка" placeholder="Поиск NFT-подарка" value="'+esc(state.search)+'"><button class="search-clear" data-market-reset="search" aria-label="Очистить поиск" '+(state.search?'':'hidden')+'>'+uiIcon('close')+'</button></div><label class="catalog-sort"><span class="sr-only">Сортировка</span><select id="marketSort" aria-label="Сортировка"><option value="collection" '+(state.sort==='collection'?'selected':'')+'>По коллекции</option><option value="az" '+(state.sort==='az'?'selected':'')+'>А–Я / A–Z</option><option value="favorites" '+(state.sort==='favorites'?'selected':'')+'>Избранные сначала</option></select></label></div>'+
- '<div class="strip filter-list" aria-label="Коллекции">'+collections.map(x=>'<button class="chip '+(state.filter===x?'active':'')+'" aria-pressed="'+(state.filter===x)+'" data-market-filter="'+esc(x)+'">'+x+'</button>').join('')+'</div>'+
- '<div class="sectiontitle"><h2>'+tab+'</h2><small aria-live="polite">'+filtered.length+' из '+source.length+' моделей</small></div><div class="nftgrid catalog-grid">'+filtered.map(({n,i})=>'<article class="nft-card-shell"><button class="nftcard nft-reference" data-nft="'+i+'" aria-label="'+esc(n[0]+' · '+n[2])+'"><div class="nft-art">'+art(n[1])+'</div><div class="nft-info"><strong>'+n[0]+'</strong><small>'+n[2]+'</small></div></button><span class="nft-badge">Модель</span><button class="nft-heart" data-favorite="'+i+'" aria-label="'+(favorites.has(i)?'Убрать из избранного: ':'Добавить в избранное: ')+esc(n[0]+' · '+n[2])+'" aria-pressed="'+favorites.has(i)+'">'+(favorites.has(i)?uiIcon('heartFilled'):uiIcon('heart'))+'</button></article>').join('')+'</div>'+
- (!filtered.length?'<div class="panel empty catalog-empty"><span aria-hidden="true">'+(source.length?uiIcon('search'):uiIcon('heart'))+'</span><h3>'+ (source.length?'Ничего не найдено':'Здесь пока пусто')+'</h3><p>'+ (source.length?'Попробуйте другую коллекцию или запрос.':'Отмечайте интересные модели сердцем в витрине.')+'</p><button class="opt" '+(source.length?'data-market-reset="all"':'data-market-tab="Витрина"')+'>'+(source.length?'Сбросить фильтры':'Перейти к витрине')+'</button></div>':'')+
- '<p class="footnote">Маркет и инвентарь доступны только для просмотра. Купля-продажа, перевод или выпуск NFT не подключены.</p>';
-}
-function nftDetail(){let n=NFT[selectedNft];return '<div class="row"><h1 class="title">'+n[0]+'</h1><button class="back" data-nft-back>Назад</button></div><div class="gamegrid"><div class="gamevisual nftdetail">'+art(n[1],'scene-cover')+'<div class="stage-content">'+art(n[1],'scene-art')+'</div><span class="game-badge">ПУБЛИЧНАЯ МОДЕЛЬ</span><div class="caption">Публичная модель Telegram • не предложение о продаже</div></div><div class="panel controls"><span class="eyebrow">'+n[3]+'</span><h2 style="margin:0">'+n[0]+'</h2><div class="row"><span class="label">Модель</span><strong>'+n[2]+'</strong></div><div class="row"><span class="label">Доля этой модели в коллекции</span><strong>'+n[4]+'</strong></div><div class="row"><span class="label">Статус</span><span class="demo">ДЕМО</span></div><button class="primary" data-favorite="'+selectedNft+'" aria-pressed="'+favorites.has(selectedNft)+'">'+(favorites.has(selectedNft)?uiIcon('heartFilled')+' В избранном':uiIcon('heart')+' В избранное')+'</button><button class="opt" data-go="inventory">Демо-коллекция</button><button class="opt" disabled>Обмен и продажа недоступны</button><p class="footnote">Ссылка на публичный пример: <a class="source-link" href="'+n[6]+'" target="_blank" rel="noopener noreferrer">Telegram NFT</a>. Этот токен не принадлежит Chill UP, не продаётся и не является наградой.</p></div></div>'}
-function subnavTitle(label,route='home'){return '<div class="row"><h1 class="title">'+label+'</h1><button class="back" data-go="'+route+'">Назад</button></div>'}
-function shortcut(icon,title,subtitle,attrs){return '<button class="panel shortcut" '+attrs+'><span class="shortcut-icon" aria-hidden="true">'+uiIcon(icon)+'</span><span class="shortcut-text"><strong>'+title+'</strong><small>'+subtitle+'</small></span><span class="shortcut-arrow" aria-hidden="true">'+uiIcon('right')+'</span></button>'}
-function account(){
- return title('Мой профиль')+
- '<section class="account-banner"><div class="profile-avatar" aria-hidden="true">'+uiIcon('profile')+'<span>'+uiIcon('spark')+'</span></div><div class="account-name"><span class="eyebrow">CHILL UP • PROFILE</span><h2>Демо-профиль</h2><p>Локальный прототип · без регистрации</p></div><span class="account-status">ДЕМО</span></section>'+
- '<div class="sectiontitle"><h2>Моя коллекция</h2><small>Без владения</small></div><div class="profilegrid overview-grid"><div class="panel balance-panel"><span class="label">Демо-балансы</span><div class="profile-balances">'+balanceToken('gram')+balanceToken('stars')+'</div><p class="sub">Реальные средства не подключены</p><button class="opt" data-go="wallet">Кошелёк '+uiIcon('right')+'</button></div><div class="panel inventory-panel"><div class="row"><span class="label">Предметы</span><strong class="metric">'+demoInventory.length+'</strong></div><div class="profile-nfts">'+demoInventory.map(i=>'<button data-nft="'+i+'" aria-label="'+esc(NFT[i][0]+' · '+NFT[i][2])+'">'+art(NFT[i][1])+'</button>').join('')+'</div><button class="opt" data-go="inventory">Вся коллекция '+uiIcon('right')+'</button></div></div>'+
- '<div class="sectiontitle"><h2>Настройки</h2></div>'+themePicker()+'<div class="sectiontitle"><h2>Информация</h2></div><div class="list">'+
- shortcut('book','Гид по интерфейсу','Раздел «Задания» · без наград','data-go="tasks"')+
- shortcut('heart','Избранное','Сохранено локально: '+favorites.size+' моделей','data-open-favorites')+
- shortcut('shield','Правила и ответственность','Что работает в демонстрации','data-info="Правила"')+
- shortcut('eye','Прозрачность','Реальные операции отключены','data-info="Прозрачность"')+
- shortcut('info','О прототипе','Версия и ограничения','data-info="Версия"')+
- '</div>';
-}
-const guideEntries=[
- ['01','palette','Оформление','Посмотреть две темы и изменить внешний вид.','profile'],
- ['02','image','Модели Telegram','Просмотреть реальные публичные изображения NFT.','market'],
- ['03','cases','Подборки','Изучить заранее раскрытый состав кейсов.','cases'],
- ['04','wallet','Демо-коллекция','Посмотреть три иллюстративных предмета.','inventory']
+"use strict";
+const cases = [
+  ["Ледяной сундук", "Зима"],
+  ["Северное сияние", "Зима"],
+  ["Полярный подарок", "Подарки"],
+  ["Хладный кристалл", "Кристаллы"],
+  ["Лунная станция", "Космос"],
+  ["Арктический экспресс", "Зима"],
+  ["Снежное сердце", "Подарки"],
+  ["Звёздная пыль", "Космос"],
+  ["Аквамарин", "Кристаллы"],
+  ["Галактика", "Космос"],
+  ["Aurora Promo", "Промо"],
 ];
-function misc(p){
- if(p==='wallet')return subnavTitle('Кошелёк','profile')+
- '<section class="wallet-card wallet-currencies currency-'+displayCurrency+'"><div class="wallet-card-top"><span class="eyebrow">CHILL UP • КОШЕЛЁК</span><span class="demo">ДЕМО</span></div><span class="wallet-label">Демонстрационный баланс</span><div class="wallet-amount">'+balanceToken(displayCurrency)+'</div><div class="wallet-card-bottom"><span>Реальные операции отключены</span>'+uiIcon('shield')+'</div></section><div class="sectiontitle"><h2>Валюты</h2><small>Визуальный выбор</small></div>'+currencyPicker()+''+
- '<div class="sectiontitle"><h2>Операции</h2><small>Недоступны</small></div><div class="profilegrid wallet-operations"><button class="panel" disabled><span class="operation-icon" aria-hidden="true">'+uiIcon('deposit')+'</span>Пополнение<br><small>Отключено в прототипе</small></button><button class="panel" disabled><span class="operation-icon" aria-hidden="true">'+uiIcon('withdraw')+'</span>Вывод<br><small>Отключено в прототипе</small></button></div>'+
- '<div class="sectiontitle"><h2>История</h2></div><div class="panel catalog-empty wallet-empty"><span aria-hidden="true">'+uiIcon('history')+'</span><h3>Операций нет</h3><p>Демонстрационные экраны не списывают и не начисляют средства.</p></div><p class="footnote">Подключение платежей не входит в текущий этап.</p>';
- if(p==='tasks')return subnavTitle('Задания','profile')+
- '<section class="guide-banner"><div><span class="eyebrow">CHILL UP • GUIDE</span><h2>Знакомство с приложением</h2><p>Навигационный гид, без заданий за вознаграждение.</p></div>'+art('hero')+'</section><div class="sectiontitle"><h2>Что посмотреть</h2><small>4 раздела</small></div>'+
- '<div class="guide-list">'+guideEntries.map(([num,icon,label,desc,route])=>'<button class="panel guide-row" data-go="'+route+'"><span class="guide-num" aria-hidden="true">'+uiIcon(icon)+'</span><span class="guide-text"><strong>'+label+'</strong><small>'+desc+'</small></span><span class="shortcut-arrow" aria-hidden="true">'+uiIcon('right')+'</span></button>').join('')+'</div>'+
- '<div class="panel safe-note"><strong>Информационный раздел</strong><p>Нет целей по ставкам, сериям раундов или платежам. Все кнопки ведут к обзору интерфейса.</p></div>';
- return title('Бонусы')+
- '<section class="season-banner"><div><span class="eyebrow">CHILL UP • WINTER GALLERY</span><h2>Северная коллекция</h2><p>Витрина зимних моделей Telegram NFT.</p><button class="opt" data-go="market">Вся витрина '+uiIcon('right')+'</button></div>'+art('studio-globe')+'</section>'+
- '<div class="sectiontitle"><h2>Зимняя витрина</h2><small>4 модели</small></div><div class="nftgrid seasonal-grid">'+[1,2,3,4].map(i=>'<button class="nftcard nft-reference" data-nft="'+i+'" aria-label="'+esc(NFT[i][0]+' · '+NFT[i][2])+'"><div class="nft-art">'+art(NFT[i][1])+'</div><div class="nft-info"><strong>'+NFT[i][0]+'</strong><small>'+NFT[i][2]+'</small></div></button>').join('')+'</div>'+
- '<div class="sectiontitle"><h2>Полезная информация</h2></div><div class="list">'+shortcut('cases','Тематические кейсы','Просмотреть состав коллекций','data-go="cases"')+shortcut('info','Бонусная механика','Реальные бонусы и награды отключены','data-info="Бонусы"')+'</div><p class="footnote">Раздел представляет публичные модели. Награды, бонусные балансы, акции и денежные операции не подключены.</p>';
+const NFT = [
+  ["Plush Pepe", "tg-plush-pepe-christmas", "Christmas", "Plush Pepe"],
+  ["Toy Bear", "tg-toy-bear-snowman", "Snowman", "Toy Bear"],
+  ["Toy Bear", "tg-toy-bear-polar", "Polar Bear", "Toy Bear"],
+  ["Snow Globe", "tg-snow-globe-winter", "Winter", "Snow Globe"],
+  ["Snow Globe", "tg-snow-globe-night", "Night Snow", "Snow Globe"],
+  ["Eternal Rose", "tg-eternal-rose-opal", "Opal Dream", "Eternal Rose"],
+  ["Eternal Rose", "tg-eternal-rose-celestial", "Celestial Bud", "Eternal Rose"],
+  ["Durov’s Cap", "tg-durovs-cap-jade", "Jade", "Durov’s Cap"],
+  ["Durov’s Cap", "tg-durovs-cap-ivory", "Ivory", "Durov’s Cap"],
+  ["Jelly Bunny", "tg-jelly-bunny-meat", "Meat Jelly", "Jelly Bunny"],
+  ["Jelly Bunny", "tg-jelly-bunny-pinkie", "Pinkie Pie", "Jelly Bunny"],
+  ["Crystal Ball", "tg-crystal-ball-bear", "Teddy Bear", "Crystal Ball"],
+];
+const credits = [
+  "plush_pepe/christmas.webp",
+  "toy_bear/snowman.webp",
+  "toy_bear/polar_bear.webp",
+  "snow_globe/winter.webp",
+  "snow_globe/night_snow.webp",
+  "eternal_rose/opal_dream.webp",
+  "eternal_rose/celestial_bud.webp",
+  "durovs_cap/jade.webp",
+  "durovs_cap/ivory.webp",
+  "jelly_bunny/meat_jelly.webp",
+  "jelly_bunny/pinkie_pie.webp",
+  "crystal_ball/teddy_bear.webp",
+];
+// State inherited from V20. Catalog filters remain local to each tab.
+let selectedNft = 0,
+  marketTab = "Витрина";
+const catalogState = {};
+function activeCatalog() {
+  const key = page === "inventory" ? "inventory" : marketTab;
+  return (catalogState[key] ??= { filter: "Все", search: "", sort: "collection" });
 }
-function render(scroll=true){updateHeaderBalance();if(demoTimer){clearTimeout(demoTimer);demoTimer=null}clearRound();if(sceneFrame){clearTimeout(sceneFrame);sceneFrame=null}document.querySelectorAll('.nav button').forEach(b=>{const active=b.dataset.go===page||(page==='caseDetail'&&b.dataset.go==='cases')||(G.some(g=>g[0]===page)&&page!=='cases'&&b.dataset.go==='home')||(['wallet','inventory','tasks'].includes(page)&&b.dataset.go==='profile')||(page==='nftDetail'&&b.dataset.go==='market');b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});let html=page==='home'?home():page==='cases'?caseCatalog():page==='caseDetail'?caseDetail():page==='profile'?account():page==='market'?market(false):page==='inventory'?market(true):page==='nftDetail'?nftDetail():['wallet','tasks','bonuses'].includes(page)?misc(page):game(page);app.innerHTML='<section class="screen">'+html+'</section>';if(SCENE_CONFIG[page]){paintScene();paintRound()}if(scroll)window.scrollTo({top:0,behavior:'instant'})}
-function routeFor(p){return p==='caseDetail'?'case/'+selectedCase:p==='nftDetail'?'nft/'+selectedNft:p}
-function go(p,write=true){if(write){document.querySelector('#toast').hidden=true;clearTimeout(timer)}page=p;render();if(write){const h='#'+routeFor(p);if(location.hash!==h)history.pushState(p==='nftDetail'?{nftReturn,selectedCase}:null,'',h)}}
-function applyRoute(){let h=location.hash.slice(1),m=h.match(/^case\/(\d+)$/);if(m&&Number(m[1])<cases.length){if(selectedCase!==Number(m[1]))casePreview=0;selectedCase=Number(m[1]);go('caseDetail',false);return}let nm=h.match(/^nft\/(\d+)$/);if(nm&&Number(nm[1])<NFT.length){selectedNft=Number(nm[1]);const origin=history.state?.nftReturn;if(['caseDetail','inventory','profile','market','bonuses'].includes(origin)){nftReturn=origin;if(origin==='caseDetail'&&Number.isInteger(history.state.selectedCase))selectedCase=history.state.selectedCase}else nftReturn='market';go('nftDetail',false);return}let valid=['home','cases','tasks','bonuses','profile','wallet','market','inventory',...G.map(x=>x[0])];go(valid.includes(h)?h:'home',false)}
+const esc = (s) =>
+  String(s ?? "").replace(
+    /[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+  );
+let casePreview = 0;
+const upgradeSelection = { source: null, target: null };
+let pickerMode = "source",
+  pickerQuery = "",
+  pickerCollection = "Все";
+const demoInventory = [1, 2, 5];
+let favorites = new Set();
+try {
+  const saved = JSON.parse(localStorage.getItem("chill-favorites") || "[]");
+  if (Array.isArray(saved))
+    favorites = new Set(saved.filter((i) => Number.isInteger(i) && i >= 0 && i < NFT.length));
+} catch {}
+const DISPLAY_CURRENCIES = Object.freeze({
+  gram: Object.freeze({ label: "GRAM", name: "GRAM", value: "0", icon: "gram" }),
+  stars: Object.freeze({ label: "Stars", name: "Telegram Stars", value: "0", icon: "star" }),
+});
+const CASE_POOLS = [
+  [1, 2, 3, 4, 0],
+  [4, 6, 7, 10, 11],
+  [1, 2, 9, 10, 3],
+  [11, 7, 8, 6, 5],
+  [0, 4, 6, 11, 8],
+  [7, 8, 1, 3, 0],
+  [5, 6, 10, 9, 2],
+  [4, 11, 0, 8, 6],
+  [7, 8, 11, 5, 3],
+  [3, 4, 11, 7, 8],
+  [0, 2, 5, 6, 9],
+];
+const G = [
+  ["cow", "Коровка", "Аркады"],
+  ["rocket", "Ракетка", "Аркады"],
+  ["flight", "Рейс", "Аркады"],
+  ["upgrade", "Апгрейд", "Коллекции"],
+  ["cases", "Кейсы", "Коллекции"],
+  ["storm", "Шторм", "Аркады"],
+  ["manor", "Особняк", "Логика"],
+  ["mines", "Мины", "Логика"],
+  ["blackjack", "Блэкджек", "Логика"],
+  ["plinko", "Plinko", "Аркады"],
+  ["merge", "Gift Merge", "Коллекции"],
+  ["arena", "Арена", "Аркады"],
+];
+let page = "home",
+  filter = "Все",
+  query = "",
+  selectedCase = 0,
+  gameFilter = "Все",
+  displayCurrency = "gram";
 
-const rules={
-'Апгрейд':'Сравните внешний вид двух публичных NFT-моделей. Выбор не передаёт предметы и не создаёт денежный раунд.',
-'Коровка':'Свободно перемещайте персонажа стрелками или касанием. В настройках можно выбрать темп.',
-'Ракетка':'Управляйте движением ракеты стрелками или касанием. Нет ставок или наград.',
-'Шторм':'Сетка коллекционных символов. Можно изучить оформление элементов; реальная случайная механика отсутствует.',
-'Рейс':'Свободный полёт: управляйте самолётом стрелками или касанием.',
-'Особняк':'Три двери с разным оформлением, каждая реагирует на нажатие.',
-'Мины':'Сетка 5×5; клетки можно открыть и закрыть для просмотра состояний. Реальные мины и ставки не определяются.',
-'Блэкджек':'Визуальный макет карточного стола и фишек; раздача и денежные операции отключены.',
-'Plinko':'Поле со штырьками; число рядов можно менять. Выплаты и расчёт результата не реализованы.',
-'Gift Merge':'Коллекция предметов с визуальной реакцией на нажатие. Предметы виртуальные и не имеют стоимости.',
-'Арена':'Демонстрационная диаграмма секторов для будущего интерфейса. Нет других реальных участников и ставок.',
-'Бонусы':'Эта витрина показывает публичные NFT-модели. Бонусные балансы, промокоды, награды, платежи и реальные акции не подключены.',
-'Состав кейса':'Показаны только публичные модели Telegram из выбранной тематической подборки. Листайте их по порядку, без случайного выпадения и без изменения баланса. Макет количества не является покупкой.',
-'Прозрачность':'Здесь нет серверных раундов, платежей, выигрышей или вывода. Демонстрационные числа и предметы не обладают денежной стоимостью. При подключении реальной игры правила и шансы должны быть понятны до участия.',
-'Правила':'Перед вами визуальный прототип Chill UP. Платежи, ставки, вывод и покупка предметов отключены.',
-'Версия':'Chill UP, frontend V20. Оригинальные иллюстрации; свободное управление сценами. Серверная часть не подключена.'};
-const picker=document.querySelector('#nftPicker');function renderPicker(){let source=pickerMode==='source'?demoInventory:NFT.map((_,i)=>i).filter(i=>i!==upgradeSelection.source),matches=source.filter(i=>(pickerCollection==='Все'||NFT[i][3]===pickerCollection)&&(NFT[i][0]+' '+NFT[i][2]).toLowerCase().includes(pickerQuery.toLowerCase()));document.querySelector('#pickerHeading').textContent=pickerMode==='source'?'Выберите NFT из демо-инвентаря':'Выберите модель цели';document.querySelector('#pickerFilters').innerHTML=['Все',...new Set(source.map(i=>NFT[i][3]))].map(x=>'<button class="chip '+(pickerCollection===x?'active':'')+'" data-picker-filter="'+x+'" aria-pressed="'+(pickerCollection===x)+'">'+x+'</button>').join('');document.querySelector('#pickerList').innerHTML=matches.map(i=>'<button class="nftcard picker-item" data-picker-item="'+i+'" aria-label="Выбрать '+NFT[i][0]+' · '+NFT[i][2]+'"><div class="nft-art">'+art(NFT[i][1])+'</div><div class="nft-info"><strong>'+NFT[i][0]+'</strong><small>'+NFT[i][2]+'</small></div></button>').join('')||'<p class="footnote">Ничего не найдено</p>'}
-function openPicker(side){pickerMode=side;pickerQuery='';pickerCollection='Все';document.querySelector('#pickerSearch').value='';renderPicker();picker.showModal()}
-const dialog=document.querySelector('#dialog');function info(t,body){document.querySelector('#dialogTitle').textContent=t;document.querySelector('#dialogText').textContent=body;dialog.showModal()}let timer;function toast(t){let x=document.querySelector('#toast');x.textContent=t;x.hidden=false;clearTimeout(timer);timer=setTimeout(()=>x.hidden=true,2400)}
-document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.roundStart!==undefined){startRound();return}if(b.dataset.roundEnd!==undefined){finishRound(false);return}if(b.dataset.routeTarget!==undefined){if(round?.state==='running'){const point=ROUTE_POINTS[page][round.step];moveScene(...point,true)}return}if(b.dataset.motion){direction(b.dataset.motion);return}if(b.dataset.go){go(b.dataset.go);return}if(b.dataset.currency&&Object.hasOwn(DISPLAY_CURRENCIES,b.dataset.currency)){displayCurrency=b.dataset.currency;try{localStorage.setItem('chill-currency',displayCurrency)}catch{}render(false);document.querySelector('[data-currency="'+displayCurrency+'"]')?.focus({preventScroll:true});return}if(b.dataset.themeChoice){theme=b.dataset.themeChoice==='frost'?'frost':'aurora';document.documentElement.dataset.theme=theme;try{localStorage.setItem('chill-theme',theme)}catch{}render(false);return}if(b.dataset.favorite!==undefined){const i=Number(b.dataset.favorite);if(favorites.has(i))favorites.delete(i);else favorites.add(i);try{localStorage.setItem('chill-favorites',JSON.stringify([...favorites]))}catch{}render(false);document.querySelector('[data-favorite="'+i+'"]')?.focus({preventScroll:true});toast(favorites.has(i)?'Модель добавлена в избранное':'Модель убрана из избранного');return}if(b.hasAttribute('data-open-favorites')){marketTab='Избранное';go('market');return}if(b.dataset.marketTab){marketTab=b.dataset.marketTab;render(false);document.querySelector('[data-market-tab="'+marketTab+'"]')?.focus();return}if(b.dataset.marketReset){const state=activeCatalog();state.search='';if(b.dataset.marketReset==='all'){state.filter='Все';state.sort='collection'}render(false);document.querySelector('#marketSearch')?.focus();return}if(b.dataset.marketFilter){activeCatalog().filter=b.dataset.marketFilter;render(false);document.querySelector('[data-market-filter="'+b.dataset.marketFilter+'"]')?.focus();return}if(b.dataset.nft!==undefined){nftReturn=page;selectedNft=Number(b.dataset.nft);go('nftDetail');return}if(b.dataset.nftBack!==undefined){go(['caseDetail','inventory','profile','market','bonuses'].includes(nftReturn)?nftReturn:'market');return}if(b.dataset.picker){openPicker(b.dataset.picker);return}if(b.dataset.pickerClose!==undefined){picker.close();return}if(b.dataset.pickerFilter){pickerCollection=b.dataset.pickerFilter;renderPicker();return}if(b.dataset.pickerItem!==undefined){upgradeSelection[pickerMode]=Number(b.dataset.pickerItem);if(pickerMode==='source'&&upgradeSelection.source===upgradeSelection.target)upgradeSelection.target=null;picker.close();render(false);document.querySelector('[data-picker='+pickerMode+']')?.focus();return}if(b.dataset.clearNft){upgradeSelection[b.dataset.clearNft]=null;render(false);return}if(b.dataset.clearUpgrade!==undefined){upgradeSelection.source=null;upgradeSelection.target=null;render(false);return}if(b.dataset.casePosition!==undefined){shiftPreview(Number(b.dataset.casePosition)-caseIndex());return}if(b.dataset.reel){shiftPreview(Number(b.dataset.reel));return}if(b.dataset.casePreview!==undefined){shiftPreview(1);return}if(b.dataset.close!==undefined){dialog.close();return}if(b.dataset.gameFilter){gameFilter=b.dataset.gameFilter;render(false);return}if(b.dataset.caseReset){query='';if(b.dataset.caseReset==='all')filter='Все';render(false);document.querySelector('#caseSearch')?.focus();return}if(b.dataset.filter){filter=b.dataset.filter;render(false);[...document.querySelectorAll('[data-filter]')].find(x=>x.dataset.filter===filter)?.focus();return}if(b.dataset.case!==undefined){selectedCase=Number(b.dataset.case);casePreview=0;go('caseDetail');return}if(b.dataset.opt){opts[page+b.dataset.opt]=b.dataset.value;const group=b.parentElement;group.querySelectorAll('button').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))});if(page==='caseDetail'&&b.dataset.opt==='Макет количества'){const note=document.querySelector('#quantityNote');if(note)note.textContent='Выбран макет '+b.dataset.value}if(page==='plinko'&&b.dataset.opt==='Ряды'){const pegs=document.querySelector('#plinkoPegs');const n=Number(b.dataset.value);if(pegs){pegs.style.setProperty('--rows',String(n));pegs.innerHTML=Array.from({length:n},(_,i)=>'<div class="pegrow">'+Array.from({length:i+2},()=>'<i></i>').join('')+'</div>').join('')}}return}if(b.dataset.info){info(b.dataset.info,rules[b.dataset.info]??'Демонстрационный интерфейс. Настоящие денежные операции отключены.');return}if(b.dataset.clearBoard!==undefined){document.querySelectorAll('[data-tile]').forEach(x=>{x.classList.remove('open');x.setAttribute('aria-pressed','false');x.innerHTML=uiIcon('dot')});let n=document.querySelector('#minePreviewCount');if(n)n.textContent='Открыто для просмотра: 0 из 25';return}if(b.dataset.tile!==undefined){b.classList.toggle('open');b.setAttribute('aria-pressed',String(b.classList.contains('open')));b.innerHTML=uiIcon(b.classList.contains('open')?'snow':'dot');let n=document.querySelector('#minePreviewCount');if(n)n.textContent='Открыто для просмотра: '+document.querySelectorAll('[data-tile].open').length+' из 25';return}if(b.dataset.preview!==undefined){if(page==='manor'){b.parentElement.querySelectorAll('[data-preview]').forEach(x=>{x.classList.remove('picked');x.setAttribute('aria-pressed','false')});b.classList.add('picked')}else b.classList.toggle('picked');b.setAttribute('aria-pressed',String(b.classList.contains('picked')));const status=document.querySelector('#stageStatus');if(status)status.textContent=page==='manor'?'Выбрана дверь · демо':'Состояние предмета изменено · демо';b.classList.add('animateDemo');if(b.dataset.pick){b.style.borderColor='#7ceaff';let w=document.querySelector('#wheelText');if(w)w.innerHTML='ДЕМО<small>Предмет выбран</small>'}setTimeout(()=>b.classList.remove('animateDemo'),650);return}if(b.dataset.demo!==undefined){if(SCENE_CONFIG[page]){clearRound();resetFreeScene(page);paintScene();paintRound();return}const vis=document.querySelector('#gameVisual');if(!vis||vis.classList.contains('running'))return;const status=document.querySelector('#stageStatus'),duration=matchMedia('(prefers-reduced-motion: reduce)').matches?120:({rocket:2800,flight:2900,cow:3100,upgrade:2700,plinko:1350,arena:1150,blackjack:1000,storm:900,merge:900}[page]??850);vis.classList.add('running');vis.style.setProperty('--demo-duration',duration+'ms');vis.setAttribute('aria-busy','true');b.disabled=true;if(status)status.textContent=page==='upgrade'?'Просмотр двух моделей…':page==='cow'?'Коровка движется по трассе…':'Воспроизводится визуальная сцена…';demoCount++;demoTimer=setTimeout(()=>{demoTimer=null;vis.classList.remove('running');vis.removeAttribute('aria-busy');if(b.isConnected)b.disabled=false;if(status?.isConnected)status.textContent='Просмотр завершён';if(b.isConnected)b.textContent='Повторить просмотр'},duration)}});
-function scenePointer(e){if(e.target.closest('button'))return;const el=e.target.closest('.interactive-scene');if(!el)return;const r=el.getBoundingClientRect();moveScene((e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100,true)}
-document.addEventListener('pointerdown',scenePointer);document.addEventListener('pointermove',e=>{if(e.buttons===1&&e.pointerType==='mouse')scenePointer(e)});
-document.addEventListener('keydown',e=>{if(!SCENE_CONFIG[page]||!/^(ArrowLeft|ArrowRight|ArrowUp|ArrowDown)$/.test(e.key)||['INPUT','TEXTAREA'].includes(e.target?.tagName)||document.querySelector('#dialog').open||document.querySelector('#nftPicker').open)return;e.preventDefault();direction(e.key.slice(5).toLowerCase())});
-document.addEventListener('input',e=>{if(e.target.id==='pickerSearch'){pickerQuery=e.target.value;renderPicker();return}if(e.target.id==='marketSearch'){activeCatalog().search=e.target.value;let pos=e.target.selectionStart;render(false);let field=document.querySelector('#marketSearch');field.focus();field.setSelectionRange(pos,pos);return}if(e.target.id==='caseSearch'){query=e.target.value;let pos=e.target.selectionStart;render(false);let field=document.querySelector('#caseSearch');field.focus();field.setSelectionRange(pos,pos)}});
-document.addEventListener('change',e=>{if(e.target.id==='marketSort'){activeCatalog().sort=e.target.value;render(false);document.querySelector('#marketSort')?.focus()}});
-document.querySelector('.skip-link')?.addEventListener('click',e=>{e.preventDefault();app.focus({preventScroll:true});app.scrollIntoView({block:'start'})});window.addEventListener('popstate',applyRoute);applyRoute();
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+/* ───────── эффекты и анимации ───────── */
+
+const EASE = {
+  lin: (t) => t,
+  out3: (t) => 1 - Math.pow(1 - t, 3),
+  out5: (t) => 1 - Math.pow(1 - t, 5),
+  io: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
+  back: (t) => {
+    const c = 1.70158;
+    return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2);
+  },
+  el: (t) => (t === 0 || t === 1 ? t : Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * 2.0944) + 1),
+};
+// анимация по кадрам; возвращает функцию остановки. Игровые твины гасятся при выходе из игры.
+function tween(o) {
+  if (reduceMotion.matches) {
+    o.step(1, 1);
+    o.done && o.done();
+    return () => {};
+  }
+  const t0 = performance.now();
+  let id = 0,
+    off = false;
+  const f = (now) => {
+    if (off) return;
+    const t = Math.min(1, (now - t0) / o.dur);
+    o.step((o.ease || EASE.out3)(t), t);
+    if (t < 1) id = requestAnimationFrame(f);
+    else o.done && o.done();
+  };
+  id = requestAnimationFrame(f);
+  return () => {
+    off = true;
+    cancelAnimationFrame(id);
+  };
+}
+
+let stopReel = null;
+function enterModel(el, direction) {
+  stopReel?.();
+  if (!el || reduceMotion.matches) return;
+  stopReel = tween({
+    dur: 325,
+    ease: EASE.out3,
+    step(f) {
+      el.style.transform =
+        "translateX(" + Math.sign(direction) * (1 - f) * 49 + "px) scale(" + (0.72 + 0.28 * f) + ")";
+      el.style.opacity = String(0.3 + 0.7 * f);
+    },
+    done() {
+      el.removeAttribute("style");
+      stopReel = null;
+    },
+  });
+}
+
+const UI_ICONS = {
+  book: '<path d="M12 5c-2-2-5-3-9-2v16c4-1 7 0 9 2 2-2 5-3 9-2V3c-4-1-7 0-9 2Zm0 0v16"/><path d="M6 7h3m-3 4h3m6-4h3m-3 4h3"/>',
+  heart:
+    '<path d="M20.8 8.6c0 4.7-8.8 10-8.8 10S3.2 13.3 3.2 8.6a4.7 4.7 0 0 1 8.8-2.2 4.7 4.7 0 0 1 8.8 2.2Z"/>',
+  heartFilled:
+    '<path fill="currentColor" d="M20.8 8.6c0 4.7-8.8 10-8.8 10S3.2 13.3 3.2 8.6a4.7 4.7 0 0 1 8.8-2.2 4.7 4.7 0 0 1 8.8 2.2Z"/>',
+  shield: '<path d="M12 3 21 6v5c0 5.2-4 8.7-9 10-5-1.3-9-4.8-9-10V6l9-3Z"/><path d="m8 12 3 3 5-6"/>',
+  eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
+  search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',
+  close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  right: '<path d="m9 6 6 6-6 6"/>',
+  left: '<path d="m15 6-6 6 6 6"/>',
+  down: '<path d="m6 9 6 6 6-6"/>',
+  up: '<path d="m6 15 6-6 6 6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.3 2.7c-1.3.8-1.3 1.2-1.3 2.3m0 3h.01"/>',
+  history: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2M4 5v4h4"/>',
+  deposit: '<rect x="3" y="12" width="18" height="9" rx="2"/><path d="M12 3v11m-4-4 4 4 4-4"/>',
+  withdraw: '<rect x="3" y="12" width="18" height="9" rx="2"/><path d="M12 14V3m-4 4 4-4 4 4"/>',
+  wallet: '<rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 9h18m-6 5h4v3h-4z"/>',
+  palette:
+    '<path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.5 2 2 0 0 1 1.4-3.5H18c2 0 3-1.4 3-3a9 9 0 0 0-9-8Z"/><path d="M7.5 10h.01M10 6.5h.01m5 1h.01m3 3h.01"/>',
+  image:
+    '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="2"/><path d="m3 17 6-5 4 4 3-3 5 4"/>',
+  cases:
+    '<rect x="3" y="8" width="18" height="13" rx="2.5"/><path d="M3 12h18M8 8V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3M10 12v3h4v-3"/>',
+  snow: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4.5l3 3 3-3M9 19.5l3-3 3 3M5 10l4.1-1.1L8 4.8M16 19.2l-1.1-4.1L19 14M5 14l4.1 1.1L8 19.2M16 4.8l-1.1 4.1L19 10"/>',
+  crystal: '<path d="m12 2 8 7-8 13L4 9l8-7Z M4 9h16M8 9l4 13 4-13M8 9l4-7 4 7"/>',
+  spark: '<path d="M12 2c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10Z"/>',
+  dot: '<circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/>',
+};
+function uiIcon(name) {
+  if (RASTER_ICONS[name])
+    return (
+      '<img class="ui-icon ui-' +
+      name +
+      ' icon-raster" src="media/icon-' +
+      RASTER_ICONS[name] +
+      '.webp?v=21" alt="" aria-hidden="true" decoding="async">'
+    );
+  return (
+    '<svg class="ui-icon ui-' +
+    name +
+    '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+    UI_ICONS[name] +
+    "</svg>"
+  );
+}
+const RASTER_ICONS = { gram: "gram", star: "star" };
+Object.assign(UI_ICONS, {
+  game: '<path d="M7 6h10c3 0 4 3 5 10 0 3-2.6 4-4.5 2l-2.3-2.5H8.8L6.5 18C4.6 20 2 19 2 16 3 9 4 6 7 6Z"/><path d="M6 11h4m-2-2v4m7-1h.1m2.4-2h.1"/>',
+  profile: '<circle cx="12" cy="8" r="4.25"/><path d="M4 21a8 7 0 0 1 16 0"/>',
+  grid: '<rect x="3" y="3" width="8" height="8" rx="2.4"/><rect x="13" y="13" width="8" height="8" rx="2.4"/><rect x="3" y="13" width="8" height="8" rx="2.4"/><path d="M17 2q.6 4.5 5 5-4.4.5-5 5-.6-4.5-5-5 4.4-.5 5-5Z"/>',
+  moon: '<path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/><path d="M17 3v6m-3-3h6"/>',
+  check: '<path d="m5 12 4 4 10-10"/>',
+  pause: '<path stroke-width="4" d="M8 5v14m8-14v14"/>',
+  play: '<path fill="currentColor" d="M6 4v16l14-8Z"/>',
+  external: '<path d="M6 18 18 6M7 6h11v11"/>',
+  refresh: '<path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/>',
+  telegram:
+    '<path fill="currentColor" stroke="none" d="M21.9 4.8 19 19.2c-.2 1.1-.9 1.5-2 1l-6-4.4 6.1-7.1c.3-.4 0-.6-.4-.3l-9.2 6-5.2-1.6c-1.1-.3-1.2-1 .2-1.6l18-7c.9-.4 1.6-.1 1.4.6Z"/>',
+});
+
+const IP = {
+  gift: '<rect x="3.5" y="8.5" width="17" height="4" rx="1.2"/><path d="M5 12.5v8h14v-8M12 8.5v12"/><path d="M12 8.5c-1-2.8-4.6-4.4-5.3-2.3-.6 1.8 2.6 2.3 5.3 2.3zM12 8.5c1-2.8 4.6-4.4 5.3-2.3.6 1.8-2.6 2.3-5.3 2.3z"/>',
+  check: '<circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.7 2.7L16 9.6"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  heart:
+    '<path d="M12 20s-7.5-4.6-7.5-10A4.5 4.5 0 0 1 12 7.4 4.5 4.5 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
+  gem: '<path d="M7 4h10l4 5-9 11L3 9z"/><path d="M3 9h18M9.6 4 8.2 9 12 20l3.8-11-1.4-5"/>',
+  snow: '<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/><path d="M9.8 4.8 12 7l2.2-2.2M9.8 19.2 12 17l2.2 2.2"/>',
+  wallet:
+    '<path d="M4 7.5h14.5a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5.5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2H16"/><circle cx="16.5" cy="13.5" r="1.2"/>',
+};
+Object.assign(UI_ICONS, {
+  cases: IP.gift,
+  wallet: IP.wallet,
+  snow: IP.snow,
+  heart: IP.heart,
+  history: IP.clock,
+  game: '<path d="M7 9h10a5 5 0 0 1 4.9 6l-.6 2.6a2.4 2.4 0 0 1-4.2 1L15.5 17h-7l-1.6 1.6a2.4 2.4 0 0 1-4.2-1L2.1 15A5 5 0 0 1 7 9Z"/><path d="M8 12v3M6.5 13.5h3M15.6 12.6h.01M17.6 14.6h.01"/>',
+  profile: '<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
+});
+
+const app = document.querySelector("#view");
+let theme = "aurora";
+try {
+  theme = localStorage.getItem("chill-theme") === "frost" ? "frost" : "aurora";
+} catch {}
+document.documentElement.dataset.theme = theme;
+function art(name, cls = "") {
+  return (
+    '<img class="' +
+    cls +
+    '" src="media/' +
+    name +
+    ".webp" +
+    (name.startsWith("tg-") ? "" : "?v=21") +
+    '" alt="" decoding="async" loading="eager">'
+  );
+}
+function balanceToken(key, cls = "") {
+  const c = DISPLAY_CURRENCIES[key];
+  return (
+    '<span class="currency-token currency-' +
+    key +
+    " " +
+    cls +
+    '">' +
+    uiIcon(c.icon) +
+    '<span class="currency-value">' +
+    c.value +
+    '</span><span class="currency-name">' +
+    c.label +
+    "</span></span>"
+  );
+}
+function shortcut(icon, title, subtitle, attrs) {
+  return (
+    '<button class="panel shortcut" ' +
+    attrs +
+    '><span class="shortcut-icon" aria-hidden="true">' +
+    uiIcon(icon) +
+    '</span><span class="shortcut-text"><strong>' +
+    title +
+    "</strong><small>" +
+    subtitle +
+    '</small></span><span class="shortcut-arrow" aria-hidden="true">' +
+    uiIcon("right") +
+    "</span></button>"
+  );
+}
+const dialog = document.querySelector("#dialog");
+function info(t, body) {
+  document.querySelector("#dialogTitle").textContent = t;
+  document.querySelector("#dialogText").textContent = body;
+  showDialog(dialog);
+}
+let timer;
+function toast(t) {
+  let x = document.querySelector("#toast");
+  x.textContent = t;
+  x.hidden = false;
+  clearTimeout(timer);
+  timer = setTimeout(() => (x.hidden = true), 2400);
+}
+
+const $ = (s, r = document) => r.querySelector(s);
+const nav = [
+  ["home", "Игры", "game"],
+  ["cases", "Кейсы", "cases"],
+  ["market", "NFT", "grid"],
+  ["wallet", "Кошелёк", "wallet"],
+  ["profile", "Профиль", "profile"],
+];
+$(".nav").innerHTML = nav
+  .map(
+    ([route, label, icon]) =>
+      `<button data-go="${route}" data-act="tab" data-id="${route === "home" ? "games" : route}">${uiIcon(icon)}${label}</button>`,
+  )
+  .join("");
+
+function updateHeaderBalance() {
+  const el = $("#headerBalance");
+  el.innerHTML = [displayCurrency, displayCurrency === "gram" ? "stars" : "gram"]
+    .map((k) => balanceToken(k))
+    .join("");
+  el.setAttribute("aria-label", "Кошелёк, 0 GRAM, 0 Telegram Stars");
+}
+function paintTheme() {
+  document.documentElement.dataset.theme = theme;
+  $("#switchTheme").innerHTML = uiIcon(theme === "aurora" ? "snow" : "moon");
+  $("#switchTheme").setAttribute(
+    "aria-label",
+    "Включить " + (theme === "aurora" ? "Frost" : "Aurora Glass"),
+  );
+  $("meta[name=theme-color]").content = theme === "aurora" ? "#0c1327" : "#edf6ff";
+  document
+    .querySelectorAll("[data-theme-choice]")
+    .forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.themeChoice === theme)));
+}
+function title(name, extra = "") {
+  return `<div class="page-title"><button class="icon-btn" data-back aria-label="Назад">${uiIcon("left")}</button><h1>${name}</h1>${extra}</div>`;
+}
+const section = (label, aside = "") => `<div class="sectiontitle"><h2>${label}</h2>${aside}</div>`;
+function gameTile(g) {
+  return `<button class="tile" data-go="${g[0]}" aria-label="${g[1]}">${art(g[0], "card-image")}<strong>${g[1]}</strong></button>`;
+}
+function visibleGames() {
+  return G.filter((g) => gameFilter === "Все" || gameFilter === g[2]);
+}
+const tabs = (items, key, active) =>
+  `<div class="strip">${items.map(([id, label]) => `<button class="chip" data-${key}="${id}" aria-pressed="${active === id}">${label}</button>`).join("")}</div>`;
+function home() {
+  return `<button class="hero" data-case="0"><img src="media/winter.webp" fetchpriority="high" alt=""><span class="hero-copy"><span class="kicker">СЕЗОННАЯ ПОДБОРКА</span><strong>Зимние NFT</strong><span class="white-btn">Смотреть ${uiIcon("right")}</span></span></button>
+${section("Игры", '<span class="free">' + uiIcon("game") + " Бесплатно</span>")}
+${tabs(
+  ["Все", "Аркады", "Логика", "Коллекции"].map((x) => [x, x]),
+  "game-filter",
+  gameFilter,
+)}
+<div class="grid">${visibleGames().map(gameTile).join("")}</div>`;
+}
+const empty = (msg, attrs, cta) =>
+  `<div class="panel empty">${uiIcon("search")}<h3>${msg}</h3><button class="opt" ${attrs}>${cta}</button></div>`;
+function searchBar(id, label, value, key) {
+  return `<div class="search-wrap">${uiIcon("search")}<input autocomplete="off" class="search" id="${id}" placeholder="${label}" aria-label="${label}" value="${esc(value)}"><button data-${key}="search" class="icon-btn" aria-label="Очистить поиск" ${value ? "" : "hidden"}>${uiIcon("close")}</button></div>`;
+}
+const select = (id, label, choices, value) =>
+  `<select id="${id}" aria-label="${label}">${choices.map(([v, t]) => `<option value="${v}" ${value === v ? "selected" : ""}>${t}</option>`).join("")}</select>`;
+
+function caseArt(i) {
+  return [
+    "icebox",
+    "case-aurora",
+    "case-polar",
+    "case-amethyst",
+    "saturn",
+    "case-express",
+    "case-heart",
+    "case-sky",
+    "case-aqua",
+    "case-moon",
+    "bow",
+  ][i % 11];
+}
+function casePool() {
+  return CASE_POOLS[selectedCase] ?? CASE_POOLS[0];
+}
+function caseIndex() {
+  let pool = casePool();
+  return ((casePreview % pool.length) + pool.length) % pool.length;
+}
+function caseCurrent() {
+  return NFT[casePool()[caseIndex()]];
+}
+function casePosition() {
+  return caseIndex() + 1 + " / " + casePool().length;
+}
+function shiftPreview(delta) {
+  if (!delta) return;
+  casePreview += delta;
+  const reel = document.querySelector("#caseReel");
+  if (reel) {
+    reel.innerHTML = reelHtml();
+    const x = reel.querySelector(".center");
+    enterModel(x, delta);
+  }
+  const model = document.querySelector("#caseModelLabel");
+  if (model) {
+    const item = caseCurrent();
+    model.textContent = item[0] + " · " + item[2];
+  }
+  const pos = document.querySelector("#casePosition");
+  if (pos) pos.textContent = casePosition();
+  const detail = document.querySelector("#currentModel");
+  if (detail) detail.dataset.nft = String(casePool()[caseIndex()]);
+  document
+    .querySelectorAll("[data-case-position]")
+    .forEach((el, i) => el.setAttribute("aria-pressed", String(i === caseIndex())));
+}
+function upgradeCard(side) {
+  let idx = upgradeSelection[side],
+    item = idx === null ? null : NFT[idx],
+    name = side === "source" ? "Из коллекции" : "Цель";
+  return (
+    '<div class="upgrade-choice"><button class="upgrade-select" data-picker="' +
+    side +
+    '" aria-label="Выбор модели. ' +
+    name +
+    '">' +
+    (item
+      ? art(item[1]) + "<strong>" + item[0] + "</strong><small>" + item[2] + "</small>"
+      : '<span class="plus-nft">' +
+        uiIcon("plus") +
+        "</span><strong>" +
+        name +
+        "</strong><small>Выбрать</small>") +
+    "</button>" +
+    (item
+      ? '<button class="clear-nft" data-clear-nft="' +
+        side +
+        '" aria-label="Убрать выбранный NFT">' +
+        uiIcon("close") +
+        "</button>"
+      : "") +
+    "</div>"
+  );
+}
+const picker = document.querySelector("#nftPicker");
+function renderPicker() {
+  let source =
+      pickerMode === "source"
+        ? demoInventory
+        : NFT.map((_, i) => i).filter((i) => i !== upgradeSelection.source),
+    matches = source.filter(
+      (i) =>
+        (pickerCollection === "Все" || NFT[i][3] === pickerCollection) &&
+        (NFT[i][0] + " " + NFT[i][2]).toLowerCase().includes(pickerQuery.toLowerCase()),
+    );
+  document.querySelector("#pickerHeading").textContent =
+    pickerMode === "source" ? "Демо-коллекция" : "Выберите модель цели";
+  document.querySelector("#pickerFilters").innerHTML = ["Все", ...new Set(source.map((i) => NFT[i][3]))]
+    .map(
+      (x) =>
+        '<button class="chip ' +
+        (pickerCollection === x ? "active" : "") +
+        '" data-picker-filter="' +
+        x +
+        '" aria-pressed="' +
+        (pickerCollection === x) +
+        '">' +
+        x +
+        "</button>",
+    )
+    .join("");
+  document.querySelector("#pickerList").innerHTML =
+    matches
+      .map(
+        (i) =>
+          '<button class="nftcard picker-item" data-picker-item="' +
+          i +
+          '" aria-label="Выбрать ' +
+          NFT[i][0] +
+          " · " +
+          NFT[i][2] +
+          '"><div class="nft-art">' +
+          art(NFT[i][1]) +
+          '</div><div class="nft-info"><strong>' +
+          NFT[i][0] +
+          "</strong><small>" +
+          NFT[i][2] +
+          "</small></div></button>",
+      )
+      .join("") || '<p class="footnote">Ничего не найдено</p>';
+}
+function openPicker(side) {
+  pickerMode = side;
+  pickerQuery = "";
+  pickerCollection = "Все";
+  document.querySelector("#pickerSearch").value = "";
+  renderPicker();
+  showDialog(picker);
+  picker.scrollTop = 0;
+}
+function caseCatalog() {
+  const groups = ["Все", ...new Set(cases.map((c) => c[1]))];
+  const shown = [0, 4, 9, 10, 1, 2, 3, 5, 6, 7, 8].filter(
+    (i) =>
+      (filter === "Все" || cases[i][1] === filter) &&
+      cases[i].join(" ").toLowerCase().includes(query.trim().toLowerCase()),
+  );
+  return (
+    title("Кейсы", help("О кейсах")) +
+    `<div class="toolbar">${searchBar("caseSearch", "Поиск кейса", query, "case-reset")}${select(
+      "caseFilter",
+      "Тема кейса",
+      groups.map((x) => [x, x === "Все" ? "Все темы" : x]),
+      filter,
+    )}</div>
+ <div class="casegrid">${shown.map((i) => `<button class="case" data-case="${i}"><span class="caseart style-${i}">${art(caseArt(i))}</span><strong>${cases[i][0]}</strong><small>${cases[i][1]} · ${CASE_POOLS[i].length} моделей</small></button>`).join("")}</div>
+ ${shown.length ? "" : empty("Подборок не найдено", 'data-case-reset="all"', "Сбросить фильтры")}`
+  );
+}
+function reelHtml() {
+  const pool = casePool(),
+    i = caseIndex();
+  return [-1, 0, 1]
+    .map((delta) =>
+      art(
+        NFT[pool[(i + delta + pool.length) % pool.length]][1],
+        "reel-item" + (!delta ? " center" : ""),
+      ),
+    )
+    .join("");
+}
+function caseDetail() {
+  let c = cases[selectedCase],
+    pool = casePool(),
+    item = caseCurrent();
+  return (
+    title(c[0], help("О кейсах")) +
+    `<div class="showroom"><div class="reel-wrap">
+ <div class="reel-frame">
+ <button class="icon-btn" data-reel="-1" aria-label="Предыдущая модель">${uiIcon("left")}</button>
+ <div class="case-reel" id="caseReel">${reelHtml()}</div>
+ <button class="icon-btn" data-reel="1" aria-label="Следующая модель">${uiIcon("right")}</button></div>
+ <button id="currentModel" data-nft="${pool[caseIndex()]}"><span id="caseModelLabel" aria-live="polite">${item[0]} · ${item[2]}</span>${uiIcon("right")}</button>
+ <small id="casePosition">${casePosition()}</small></div>
+ <section>${section("Состав кейса")}<div class="list pool">${pool.map((n, j) => `<button data-case-position="${j}" aria-pressed="${j === caseIndex()}">${art(NFT[n][1])}<strong>${NFT[n][0]}</strong><small>${NFT[n][2]}</small>${uiIcon("eye")}</button>`).join("")}</div><p class="footnote">Только просмотр. Покупки и выдача NFT отключены.</p></section></div>`
+  );
+}
+function bindReel() {
+  const reel = $("#caseReel");
+  let start;
+  reel.onpointerdown = (e) => {
+    start = e.clientX;
+    reel.setPointerCapture(e.pointerId);
+  };
+  reel.onpointermove = (e) => {
+    if (!reel.hasPointerCapture(e.pointerId) || reduceMotion.matches) return;
+    reel.style.transform = "translateX(" + clamp((e.clientX - start) * 0.28, -25, 25) + "px)";
+  };
+  reel.onlostpointercapture = () => {
+    reel.style.transform = "";
+  };
+  reel.onpointerup = (e) => {
+    const d = e.clientX - start;
+    if (Math.abs(d) > 24) shiftPreview(d > 0 ? -1 : 1);
+  };
+}
+
+function nftCard(i) {
+  const n = NFT[i];
+  return `<article class="nft-card-shell"><button class="nftcard" data-nft="${i}" aria-label="${esc(n[0] + " · " + n[2])}"><div class="nft-art">${art(n[1])}</div><div class="nft-info"><strong>${n[0]}</strong><small>${n[2]}</small></div></button><button class="nft-heart icon-btn" data-favorite="${i}" aria-label="${favorites.has(i) ? "Убрать из избранного" : "В избранное"} · ${n[2]}" aria-pressed="${favorites.has(i)}">${uiIcon(favorites.has(i) ? "heartFilled" : "heart")}</button></article>`;
+}
+
+function market(inventory = false) {
+  const tab = inventory ? "Демо-коллекция" : marketTab,
+    state = activeCatalog(),
+    all = NFT.map((n, i) => ({ n, i }));
+  const source =
+    inventory || tab === "Демо-коллекция"
+      ? all.filter((x) => demoInventory.includes(x.i))
+      : tab === "Избранное"
+        ? all.filter((x) => favorites.has(x.i))
+        : all;
+  const collections = ["Все", ...new Set(source.map(({ n }) => n[3]))];
+  if (!collections.includes(state.filter)) state.filter = "Все";
+  const filtered = source.filter(
+    ({ n }) =>
+      (state.filter === "Все" || n[3] === state.filter) &&
+      (n[0] + " " + n[2]).toLocaleLowerCase().includes(state.search.trim().toLocaleLowerCase()),
+  );
+  if (state.sort === "az")
+    filtered.sort((a, b) => (a.n[0] + " " + a.n[2]).localeCompare(b.n[0] + " " + b.n[2]));
+  if (state.sort === "favorites")
+    filtered.sort((a, b) => Number(favorites.has(b.i)) - Number(favorites.has(a.i)) || a.i - b.i);
+
+  return (
+    title(inventory ? "Демо-коллекция" : "Каталог NFT", help("О моделях")) +
+    (!inventory
+      ? tabs(
+          [
+            ["Витрина", "Все"],
+            ["Избранное", "Избранное"],
+            ["Демо-коллекция", "Демо"],
+          ],
+          "market-tab",
+          tab,
+        )
+      : "") +
+    `<div class="catalog-toolbar">${searchBar("marketSearch", "Найти подарок или модель", state.search, "market-reset")}<div class="pair">
+ ${select(
+   "marketFilter",
+   "Коллекция",
+   collections.map((x) => [x, x === "Все" ? "Все коллекции" : x]),
+   state.filter,
+ )}
+ ${select(
+   "marketSort",
+   "Сортировка",
+   [
+     ["collection", "По коллекции"],
+     ["az", "По алфавиту"],
+     ["favorites", "Избранные выше"],
+   ],
+   state.sort,
+ )}
+ </div></div>${tab === "Демо-коллекция" ? '<p class="footnote">Примеры для просмотра. Владение не подтверждено.</p>' : ""}
+ <div class="nftgrid">${filtered.map(({ i }) => nftCard(i)).join("")}</div>
+ ${filtered.length ? "" : source.length ? empty("Ничего не найдено", 'data-market-reset="all"', "Сбросить фильтры") : empty("В избранном пока пусто", 'data-market-tab="Витрина"', "К моделям")}
+ <p class="footnote">Графика авторов Telegram Gifts · <a target="_blank" rel="noopener noreferrer" href="https://github.com/ssamy2/TelegramGiftsAssests">ssamy2 / TelegramGiftsAssests</a></p>`
+  );
+}
+function nftDetail() {
+  const n = NFT[selectedNft],
+    liked = favorites.has(selectedNft);
+  return (
+    title(n[0]) +
+    `<div class="showroom"><div class="exhibit">${art(n[1])}</div><section class="detail">
+ <small>Telegram Gift</small><h2>${n[2]}</h2>
+ <button class="primary" data-favorite="${selectedNft}" aria-pressed="${liked}">${uiIcon(liked ? "heartFilled" : "heart")}${liked ? "В избранном" : "В избранное"}</button>
+ <p class="footnote">Публичная модель. Права на изображение принадлежат авторам подарка. Торговля отключена.</p>
+ <a class="source" href="https://github.com/ssamy2/TelegramGiftsAssests/blob/main/models/${credits[selectedNft]}" target="_blank" rel="noopener noreferrer">ssamy2 / TelegramGiftsAssests ${uiIcon("external")}</a></section></div>`
+  );
+}
+
+const rules = {
+  "О кейсах":
+    "В каждом кейсе пять моделей Telegram. Листайте их свайпом, стрелками или выберите модель из списка. Нажмите на название под изображением, чтобы открыть карточку. Кейсы нельзя купить или выиграть.",
+  "О моделях":
+    "Здесь собраны публичные изображения Telegram Gifts. Во вкладке «Демо» лежат три примера для Апгрейда. Избранное хранится на этом устройстве. Торговля и передача подарков отключены.",
+  "Гостевой доступ":
+    "Это макет входа через Telegram. Проверка аккаунта и подключение кошелька недоступны. На устройстве сохраняются только выбранная тема и избранное.",
+  "О Chill UP":
+    "Версия 21. Бесплатные игры и просмотр коллекций. Здесь нет ставок, списаний, пополнения и вывода средств. Результаты игр не меняют баланс.",
+};
+function help(t) {
+  return `<button class="icon-btn" data-info="${t}" aria-label="${t}">${uiIcon("info")}</button>`;
+}
+function themePicker() {
+  return `<div class="pair theme-choices">${[
+    ["aurora", "Aurora Glass"],
+    ["frost", "Frost"],
+  ]
+    .map(
+      ([key, name]) =>
+        `<button data-theme-choice="${key}" aria-pressed="${key === theme}"><span></span>${name}${uiIcon("check")}</button>`,
+    )
+    .join("")}</div>`;
+}
+function account() {
+  return (
+    title("Профиль", help("О Chill UP")) +
+    `<div class="account-grid"><section>
+ <div class="account-banner">${art("fox")}<div><h2>Гость</h2><small>Без авторизации</small></div><button class="icon-btn" data-info="Гостевой доступ" aria-label="Гостевой доступ">${uiIcon("info")}</button></div>
+ ${shortcut("telegram", "Вход через Telegram", "Макет авторизации", 'data-go="auth"')}
+ ${section("Оформление")}${themePicker()}</section><section>
+ ${section("Коллекция")}<div class="list">${shortcut("heart", "Избранное", String(favorites.size), "data-open-favorites")}${shortcut("grid", "Демо-коллекция", "3 модели", 'data-go="inventory"')}</div>
+ ${section("Аккаунт")}<div class="list">${shortcut("wallet", "Кошелёк", "", 'data-go="wallet"')}${shortcut("history", "История операций", "", 'data-go="history"')}</div></section></div>`
+  );
+}
+function currencyPicker() {
+  return `<div class="pair currency-picker">${Object.keys(DISPLAY_CURRENCIES)
+    .map(
+      (key) =>
+        `<button data-currency="${key}" aria-pressed="${key === displayCurrency}">${balanceToken(key)}${uiIcon("check")}</button>`,
+    )
+    .join("")}</div>`;
+}
+function misc(p) {
+  if (p === "wallet")
+    return (
+      title("Кошелёк", help("О Chill UP")) +
+      `<div class="narrow"><section class="wallet-card ${displayCurrency}"><small>Демо-баланс</small><strong>0</strong><b>${DISPLAY_CURRENCIES[displayCurrency].name}</b>${art("icon-" + DISPLAY_CURRENCIES[displayCurrency].icon)}</section>
+ ${currencyPicker()}${shortcut("history", "История операций", "", 'data-go="history"')}<p class="footnote">Пополнение, вывод и переводы отключены.</p></div>`
+    );
+  if (p === "history")
+    return (
+      title("История операций") +
+      `<div class="narrow"><div class="panel empty">${art("icon-history")}<h2>Операций нет</h2><p>Игры и просмотр коллекций не меняют баланс.</p></div></div>`
+    );
+  if (p === "auth")
+    return (
+      title("Вход через Telegram") +
+      `<div class="narrow"><div class="panel empty">${art("fox")}<h2>Гостевой доступ</h2><p>${rules["Гостевой доступ"]}</p><button disabled class="opt">${uiIcon("telegram")}Вход недоступен</button><button class="primary" data-back>Продолжить как гость</button></div></div>`
+    );
+  if (p === "tasks")
+    return (
+      title("Гид") +
+      `<div class="list">${shortcut("game", "Игры", "", 'data-go="home"')}${shortcut("cases", "Кейсы", "", 'data-go="cases"')}${shortcut("grid", "Модели Telegram", "", 'data-go="market"')}</div>`
+    );
+  return (
+    title("Зимняя витрина") + '<div class="nftgrid">' + [1, 2, 3, 4].map(nftCard).join("") + "</div>"
+  );
+}
+
+// Route and dialog entries share browser history, including Telegram's BackButton.
+let stopScene = null;
+function render(scroll = true) {
+  stopScene?.();
+  stopReel?.();
+  stopReel = null;
+  stopScene = null;
+  updateHeaderBalance();
+  const active =
+    page === "caseDetail"
+      ? "cases"
+      : page === "nftDetail"
+        ? "market"
+        : page === "history"
+          ? "wallet"
+          : ["inventory", "auth", "tasks", "bonuses"].includes(page)
+            ? "profile"
+            : nav.some((x) => x[0] === page)
+              ? page
+              : "home";
+  document.querySelectorAll(".nav button").forEach((b, index) => {
+    if (b.dataset.go === active) $("#nav").style.setProperty("--i", String(index));
+    if (b.dataset.go === active) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  });
+  const html =
+    page === "home"
+      ? home()
+      : page === "cases"
+        ? caseCatalog()
+        : page === "caseDetail"
+          ? caseDetail()
+          : page === "profile"
+            ? account()
+            : page === "market"
+              ? market(false)
+              : page === "inventory"
+                ? market(true)
+                : page === "nftDetail"
+                  ? nftDetail()
+                  : ["wallet", "history", "auth", "tasks", "bonuses"].includes(page)
+                    ? misc(page)
+                    : game(page);
+  app.innerHTML = '<section class="screen">' + html + "</section>";
+  document.body.dataset.page = page;
+  if (page === "caseDetail") bindReel();
+  if (typeof mountGame === "function" && G.some((g) => g[0] === page) && page !== "cases")
+    stopScene = mountGame(page);
+  if (scroll) {
+    window.scrollTo(0, 0);
+    app.focus({ preventScroll: true });
+  }
+  syncBack();
+}
+// An optional host bridge only. Guest mode never reads credentials or initData.
+const tg = window.Telegram?.WebApp;
+function syncBack() {
+  const back = tg?.BackButton;
+  if (back) {
+    if (page === "home" && !$("dialog[open]")) back.hide();
+    else back.show();
+  }
+}
+function showDialog(d) {
+  history.pushState({ ...history.state, modal: d.id }, "", location.href);
+  d.showModal();
+  syncBack();
+}
+function closeDialog() {
+  const d = $("dialog[open]");
+  if (!d) return;
+  d.close();
+  if (history.state?.modal) history.back();
+  syncBack();
+}
+for (const d of [dialog, picker]) {
+  d.addEventListener("cancel", (e) => {
+    e.preventDefault();
+    closeDialog();
+  });
+  d.addEventListener("click", (e) => {
+    if (e.target === d && e.clientX !== 0) {
+      let r = d.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
+        closeDialog();
+    }
+  });
+}
+function routeFor(p) {
+  return p === "caseDetail" ? "case/" + selectedCase : p === "nftDetail" ? "nft/" + selectedNft : p;
+}
+function go(p, write = true) {
+  $("#toast").hidden = true;
+  clearTimeout(timer);
+  if (write) {
+    const h = "#" + routeFor(p);
+    if (location.hash !== h) {
+      history.replaceState({ ...history.state, y: scrollY, preview: casePreview }, "", location.href);
+      history.pushState({ chill: true, previous: page }, "", h);
+    }
+  }
+  page = p;
+  render();
+}
+function back() {
+  if ($("dialog[open]")) {
+    closeDialog();
+    return;
+  }
+  if (history.state?.chill && history.state.previous) {
+    history.back();
+    return;
+  }
+  const parent =
+    {
+      caseDetail: "cases",
+      nftDetail: "market",
+      inventory: "profile",
+      auth: "profile",
+      history: "wallet",
+      tasks: "profile",
+    }[page] || "home";
+  history.replaceState({ chill: true }, "", "#" + parent);
+  go(parent, false);
+}
+function applyRoute() {
+  let h = location.hash.slice(1),
+    m = h.match(/^case\/(\d+)$/),
+    n = h.match(/^nft\/(\d+)$/);
+  if (m && Number(m[1]) < cases.length) {
+    selectedCase = Number(m[1]);
+    casePreview = history.state?.preview || 0;
+    go("caseDetail", false);
+  } else if (n && Number(n[1]) < NFT.length) {
+    selectedNft = Number(n[1]);
+    go("nftDetail", false);
+  } else {
+    const valid = [
+      "home",
+      "cases",
+      "tasks",
+      "bonuses",
+      "profile",
+      "wallet",
+      "history",
+      "auth",
+      "market",
+      "inventory",
+      ...G.map((x) => x[0]),
+    ];
+    go(valid.includes(h) ? h : "home", false);
+  }
+  if (history.state?.y) window.scrollTo(0, history.state.y);
+}
+document.addEventListener("keydown", (e) => {
+  if (page === "caseDetail" && !$("dialog[open]") && ["ArrowLeft", "ArrowRight"].includes(e.key)) {
+    e.preventDefault();
+    shiftPreview(e.key === "ArrowRight" ? 1 : -1);
+  }
+});
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button, #logo");
+  if (b?.id === "logo") e.preventDefault();
+  if (!b || b.disabled) return;
+  const d = b.dataset;
+  if (d.back !== undefined) {
+    back();
+    return;
+  }
+  if (d.go) {
+    go(d.go);
+    return;
+  }
+  if (d.currency && Object.hasOwn(DISPLAY_CURRENCIES, d.currency)) {
+    displayCurrency = d.currency;
+    render(false);
+    $('[data-currency="' + displayCurrency + '"]').focus({ preventScroll: true });
+    return;
+  }
+  if (d.themeChoice || d.switchTheme !== undefined) {
+    theme = d.themeChoice || (theme === "aurora" ? "frost" : "aurora");
+    try {
+      localStorage.setItem("chill-theme", theme);
+    } catch {}
+    paintTheme();
+    return;
+  }
+  if (d.nft !== undefined) {
+    selectedNft = Number(d.nft);
+    go("nftDetail");
+    return;
+  }
+  if (d.close !== undefined) {
+    closeDialog();
+    return;
+  }
+  if (d.info) {
+    info(d.info, rules[d.info]);
+    return;
+  }
+
+  if (b.dataset.favorite !== undefined) {
+    const i = Number(b.dataset.favorite);
+    if (favorites.has(i)) favorites.delete(i);
+    else favorites.add(i);
+    try {
+      localStorage.setItem("chill-favorites", JSON.stringify([...favorites]));
+    } catch {}
+    render(false);
+    document.querySelector('[data-favorite="' + i + '"]')?.focus({ preventScroll: true });
+    toast(favorites.has(i) ? "Модель добавлена в избранное" : "Модель убрана из избранного");
+    return;
+  }
+  if (b.hasAttribute("data-open-favorites")) {
+    marketTab = "Избранное";
+    delete catalogState[marketTab];
+    go("market");
+    return;
+  }
+  if (b.dataset.marketTab) {
+    marketTab = b.dataset.marketTab;
+    render(false);
+    document.querySelector('[data-market-tab="' + marketTab + '"]')?.focus();
+    return;
+  }
+  if (b.dataset.marketReset) {
+    const state = activeCatalog();
+    state.search = "";
+    if (b.dataset.marketReset === "all") {
+      state.filter = "Все";
+      state.sort = "collection";
+    }
+    render(false);
+    document.querySelector("#marketSearch")?.focus();
+    return;
+  }
+  if (b.dataset.picker) {
+    openPicker(b.dataset.picker);
+    return;
+  }
+  if (b.dataset.pickerClose !== undefined) {
+    closeDialog();
+    return;
+  }
+  if (b.dataset.pickerFilter) {
+    pickerCollection = b.dataset.pickerFilter;
+    renderPicker();
+    return;
+  }
+  if (b.dataset.pickerItem !== undefined) {
+    upgradeSelection[pickerMode] = Number(b.dataset.pickerItem);
+    if (pickerMode === "source" && upgradeSelection.source === upgradeSelection.target)
+      upgradeSelection.target = null;
+    closeDialog();
+    render(false);
+    document.querySelector("[data-picker=" + pickerMode + "]")?.focus();
+    return;
+  }
+  if (b.dataset.clearNft) {
+    upgradeSelection[b.dataset.clearNft] = null;
+    render(false);
+    return;
+  }
+  if (b.dataset.clearUpgrade !== undefined) {
+    upgradeSelection.source = null;
+    upgradeSelection.target = null;
+    render(false);
+    return;
+  }
+  if (b.dataset.casePosition !== undefined) {
+    shiftPreview(Number(b.dataset.casePosition) - caseIndex());
+    return;
+  }
+  if (b.dataset.reel) {
+    shiftPreview(Number(b.dataset.reel));
+    return;
+  }
+  if (b.dataset.gameFilter) {
+    gameFilter = b.dataset.gameFilter;
+    render(false);
+    return;
+  }
+  if (b.dataset.caseReset) {
+    query = "";
+    if (b.dataset.caseReset === "all") filter = "Все";
+    render(false);
+    document.querySelector("#caseSearch")?.focus();
+    return;
+  }
+  if (b.dataset.case !== undefined) {
+    selectedCase = Number(b.dataset.case);
+    casePreview = 0;
+    go("caseDetail");
+    return;
+  }
+});
+// Keep the input and on-screen keyboard mounted when filtering.
+document.addEventListener("input", (e) => {
+  const el = e.target;
+  if (el.id === "pickerSearch") {
+    pickerQuery = el.value;
+    renderPicker();
+    return;
+  }
+  if (el.id !== "marketSearch" && el.id !== "caseSearch") return;
+  if (el.id === "marketSearch") activeCatalog().search = el.value;
+  else query = el.value;
+  const toolbar = el.closest(".toolbar,.catalog-toolbar");
+  el.nextElementSibling.hidden = !el.value;
+  for (let child of [...toolbar.parentElement.children])
+    if (child !== toolbar && toolbar.compareDocumentPosition(child) & 4) child.remove();
+  const template = document.createElement("template");
+  template.innerHTML = page === "cases" ? caseCatalog() : market(page === "inventory");
+  let sibling = template.content.querySelector(".toolbar,.catalog-toolbar").nextElementSibling;
+  while (sibling) {
+    const next = sibling.nextElementSibling;
+    toolbar.parentNode.append(sibling);
+    sibling = next;
+  }
+});
+document.addEventListener("change", (e) => {
+  const el = e.target;
+  if (el.id === "marketSort") activeCatalog().sort = el.value;
+  else if (el.id === "marketFilter") activeCatalog().filter = el.value;
+  else if (el.id === "caseFilter") filter = el.value;
+  else return;
+  render(false);
+  $("#" + el.id).focus({ preventScroll: true });
+});
+$(".skip-link").addEventListener("click", (e) => {
+  e.preventDefault();
+  app.focus({ preventScroll: true });
+  app.scrollIntoView({ block: "start" });
+});
+history.scrollRestoration = "manual";
+window.addEventListener("popstate", () => {
+  if ($("dialog[open]")) {
+    $("dialog[open]").close();
+    syncBack();
+    return;
+  }
+  if (history.state?.modal) {
+    const d = document.getElementById(history.state.modal);
+    if (d?.tagName === "DIALOG") d.showModal();
+    syncBack();
+    return;
+  }
+  if (location.hash === "#" + routeFor(page)) return;
+  applyRoute();
+});
+tg?.BackButton?.onClick(back);
+
+function game(k) {
+  const g = G.find((x) => x[0] === k),
+    arcade = !!SCENE_CONFIG[k];
+  return `<div class="gamegrid">${title(g[1], '<span class="game-tag">Бесплатно</span>')}${arcade ? freeScene(k) : puzzleView(k)}</div>`;
+}
+function mountGame(k) {
+  return SCENE_CONFIG[k] ? mountScene(k) : mountPuzzle(k);
+}
+
+paintTheme();
+applyRoute();
+tg?.ready?.();
