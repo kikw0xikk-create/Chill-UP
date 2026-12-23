@@ -20,7 +20,7 @@ for(const route of routes){
  ctx.location.hash='#'+route;history.state=null;run('applyRoute()');
  const html=read();assert(html.includes('class="screen"'),route+': screen');
  assert(!html.includes('undefined'),route+': template undefined');
- const assets=[...html.matchAll(/src="media\/([^"]+)"/g)].map(m=>m[1]);for(const a of assets)assert(fs.existsSync(path.join(__dirname,'../dist/media',a)),route+': missing '+a);
+ const assets=[...html.matchAll(/src="media\/([^"]+)"/g)].map(m=>m[1].split('?')[0]);for(const a of assets)assert(fs.existsSync(path.join(__dirname,'../dist/media',a)),route+': missing '+a);
 }
 run("go('profile',false)");assert.match(read(),/Демо-профиль/);assert.match(read(),/data-open-favorites/);
 click({},['data-open-favorites']);assert.equal(ctx.location.hash,'#market');assert.match(read(),/Избранное/);

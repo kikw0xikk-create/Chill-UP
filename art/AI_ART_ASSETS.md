@@ -1,0 +1,26 @@
+# Chill UP V15 — generated artwork
+
+The 22 original illustrations replace the historic Blender renders, using the built-in image generation tool. Public Telegram NFT example images remain unmodified and are separately attributed in PUBLIC_NFT_ASSETS.md.
+
+## Game illustrations
+Shared prompt: square original mobile app game-gallery illustration for Chill UP, icy collection gallery, premium cinematic stylized 3D product illustration, tactile frosted glass/chrome/realistic microtexture, snow dust/cyan rim light/muted lavender, deep midnight navy; subject slightly above center, bottom 20% dark and visually quiet, no interface, brand logos, watermarks, money or odds.
+- upgrade: two faceted translucent icy crystals above an engraved silver pedestal, frost rings.
+- cow: original plush black-and-white cow with teal knitted scarf on snowy road and pine trees.
+- rocket: retro silver ice-blue toy rocket, blue glass porthole, coral fins, snow vapor.
+- cases: frosted glass collectible display chest with original faceted crystals.
+- storm: icy tornado of sapphire and amethyst glass shards.
+- flight: pearl blue and silver retro propeller airplane above snowy clouds.
+- manor: ornate alpine manor with three arched doors, frosted roof and warm windows.
+- mines: a 5-by-5 icy puzzle board and a faceted teal gemstone.
+- blackjack: ace of spades and king of hearts illustration on frosted pedestal.
+- plinko: glass triangular marble maze puzzle, chrome pegs.
+- merge: collectible gift boxes with mint/violet ribbons and snow crystals.
+- arena: a futuristic four-section glass exhibition platform.
+
+## Banner and collection illustrations
+Same ice/glass/chrome/aurora visual style: hero ice cube etched with six-point snow crystal and miniature pines, right-heavy composition; studio-crystal crystal display; studio-crown regal frost crown; studio-globe winter alpine snow globe; studio-rose translucent opal rose; studio-watch silver pocket watch; studio-bear original teddy and gift.
+
+## Transparent moving character cutouts
+cow-sprite, rocket-sprite and flight-sprite: isolated matching subjects from the generated game illustrations; full silhouettes, no surrounding scene, transparent background preserved.
+
+The final project assets are WebP, max 800px for cards, 1100px for hero, max 528px transparent cutouts. Historical Blender scripts retained only as archive, not used by V15. No images of actual NFT ownership, offers, or real prizes are generated.
