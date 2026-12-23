@@ -249,7 +249,7 @@ function uiIcon(name) {
       name +
       ' icon-raster" src="media/icon-' +
       RASTER_ICONS[name] +
-      '.webp?v=24" alt="" aria-hidden="true" decoding="async">'
+      '.webp?v=25" alt="" aria-hidden="true" decoding="async">'
     );
   return (
     '<svg class="ui-icon ui-' +
@@ -308,7 +308,7 @@ function art(name, cls = "") {
     '" src="media/' +
     name +
     ".webp" +
-    (name.startsWith("tg-") ? "" : "?v=24") +
+    (name.startsWith("tg-") ? "" : "?v=25") +
     '" alt="" decoding="async" loading="eager">'
   );
 }
@@ -648,8 +648,8 @@ function collectionWheel(){
   const entries=Object.entries(ACHIEVEMENTS), [k,a]=entries[wheelIndex];
     return `<section class="achievement-gallery"><div class="sectiontitle"><h2>Достижения</h2><small>${earnedAchievements.size} / ${entries.length}</small></div><p class="footnote">Медали за мастерство, не NFT. Очки: ${testState.points}. Без денежной стоимости.</p>
   <div class="reward-wheel" aria-label="Колесо просмотра коллекции"><div class="wheel-ring" style="--spin:${-wheelIndex*360/entries.length}deg">${entries.map(([key,item],i)=>`<button class="wheel-item" style="--a:${i*360/entries.length}deg" data-wheel-select="${i}" aria-label="${item.name}" aria-pressed="${i===wheelIndex}">${art("won")}</button>`).join("")}</div><div class="wheel-center">${art("won")}</div></div>
-  <div class="wheel-readout"><button class="opt" data-wheel-step="-1" aria-label="Предыдущая карточка">${uiIcon("left")}</button><div><strong>${a.name}</strong><small>${earnedAchievements.has(k)?"Открыто":(testState.progress[k]||0)+"/"+MASTERY_GOAL+" побед"}</small></div><button class="opt" data-wheel-step="1" aria-label="Следующая карточка">${uiIcon("right")}</button></div>
-  <div class="achievement-list">${entries.map(([key,item])=>`<button class="achievement-row" data-go="${key}">${art("won")}<span><strong>${item.name}</strong><small>${earnedAchievements.has(key)?"Медаль получена":(testState.progress[key]||0)+"/"+MASTERY_GOAL+" побед"}</small></span><b>${earnedAchievements.has(key)?"Открыто":"Закрыто"}</b></button>`).join("")}</div></section>`;
+  <div class="wheel-readout"><button class="opt" data-wheel-step="-1" aria-label="Предыдущая карточка">${uiIcon("left")}</button><div><strong>${a.name}</strong><small>${earnedAchievements.has(k)?"Открыто":needsPerfect(k)?"Архив · только показ":(testState.progress[k]||0)+"/"+MASTERY_GOAL+" побед"}</small></div><button class="opt" data-wheel-step="1" aria-label="Следующая карточка">${uiIcon("right")}</button></div>
+  <div class="achievement-list">${entries.map(([key,item])=>`<button class="achievement-row" data-go="${key}">${art("won")}<span><strong>${item.name}</strong><small>${earnedAchievements.has(key)?"Медаль получена":needsPerfect(key)?"Архив · только показ":(testState.progress[key]||0)+"/"+MASTERY_GOAL+" побед"}</small></span><b>${earnedAchievements.has(key)?"Открыто":"Закрыто"}</b></button>`).join("")}</div></section>`;
 }
 function market(inventory = false) {
   const tab = inventory ? "Демо-коллекция" : marketTab,
@@ -803,7 +803,7 @@ function adminView(){
  <div class="admin-grid"><section class="panel admin-card"><h2>Изменить тестовый баланс</h2><label>Валюта<select id="adminCurrency"><option value="stars">Тестовые Stars</option><option value="gram">Тестовые GRAM</option><option value="points">Очки мастерства</option></select></label><label>Количество<input id="adminAmount" type="number" inputmode="numeric" min="1" max="10000" value="100"></label><div class="pair"><button class="primary" data-admin-action="plus">Начислить</button><button class="opt" data-admin-action="minus">Списать</button></div><p class="footnote">Изолированный тестовый баланс, не используется как ставка.</p></section>
  <section class="panel admin-card"><h2>Демо-коллекция</h2><label>Модель<select id="adminModel">${models}</select></label><div class="pair"><button class="primary" data-admin-action="gift">Добавить</button><button class="opt" data-admin-action="remove-gift">Убрать</button></div><div class="admin-models">${testState.models.map(i=>art(NFT[i][1])).join("")||'<p class="footnote">Пока пусто</p>'}</div><button class="opt" data-go="inventory">Вся коллекция · ${testState.models.length}</button></section>
  <section class="panel admin-card"><h2>Тест запуска ракеты</h2><p class="footnote">Сам выбери сценарий полёта. Это проверка анимации, не случайная ставка.</p><div class="admin-rocket"><div class="admin-rocket-track">${art("rocket-sprite")}</div><strong id="flightResult">0%</strong></div><label>Дистанция<select id="flightDistance"><option value="0.5">0,5% — короткий полёт</option><option value="35">35% — средний</option><option value="100">100% — полный маршрут</option></select></label><button class="primary" data-admin-action="flight">Запуск</button><p class="footnote" id="flightNote">Готов к просмотру</p></section>
- <section class="panel admin-card"><h2>Мастерство</h2><p class="footnote">Три успешных прохождения; в аркадах также нужен хотя бы один идеальный раунд 6/6.</p><div class="admin-progress">${Object.entries(ACHIEVEMENTS).map(([k,a])=>`<div><strong>${a.name}</strong><small>${testState.progress[k]||0}/${MASTERY_GOAL}${earnedAchievements.has(k)?" · медаль":needsPerfect(k)&&!testState.perfect[k]?" · нужен 6/6":""}</small><progress max="${MASTERY_GOAL}" value="${testState.progress[k]||0}"></progress></div>`).join("")}</div></section></div>
+ <section class="panel admin-card"><h2>Мастерство</h2><p class="footnote">Три успешных прохождения для ручных головоломок. Автоматические сцены — только просмотр, старые аркадные медали сохранены.</p><div class="admin-progress">${Object.entries(ACHIEVEMENTS).map(([k,a])=>`<div><strong>${a.name}</strong><small>${testState.progress[k]||0}/${MASTERY_GOAL}${earnedAchievements.has(k)?" · медаль":needsPerfect(k)?" · архив":""}</small><progress max="${MASTERY_GOAL}" value="${testState.progress[k]||0}"></progress></div>`).join("")}</div></section></div>
  <section class="panel admin-card"><div class="sectiontitle"><h2>Журнал тестов</h2><button class="opt" data-admin-action="export">Экспорт</button></div><ul class="admin-log">${dataRows}</ul><button class="opt admin-danger" data-admin-action="reset">Сбросить тестовые данные</button></section>`;
 }
 function handleAdminAction(action,button){
@@ -1219,7 +1219,7 @@ tg?.BackButton?.onClick(back);
 function game(k) {
   const g = G.find((x) => x[0] === k),
     arcade = !!SCENE_CONFIG[k];
-  return `<div class="gamegrid">${title(g[1], '<span class="game-tag">Бесплатно</span>')}${arcade ? freeScene(k) : puzzleView(k)}${achievementHint(k)}</div>`;
+  return `<div class="gamegrid">${title(g[1], '<span class="game-tag">Бесплатно</span>')}${arcade ? freeScene(k) : puzzleView(k)}${arcade?"":achievementHint(k)}</div>`;
 }
 function mountGame(k) {
   return SCENE_CONFIG[k] ? mountScene(k) : mountPuzzle(k);

@@ -2,22 +2,22 @@
 const SCENE_CONFIG = {
   cow: {
     name: "Коровка",
-    target: "Перепрыгните 5 из 6 барьеров",
-    hint: "Коснитесь трассы перед барьером или нажмите пробел.",
+    target: "Автоматическая зимняя трасса",
+    hint: "Выберите пример и нажмите запуск. Коровка движется сама.",
     axis: ["up"],
     label: "Барьеры",
   },
   flight: {
     name: "Рейс",
-    target: "Пролетите через 5 из 6 колец",
-    hint: "Ведите самолёт пальцем вверх и вниз или используйте стрелки.",
+    target: "Автоматический воздушный маршрут",
+    hint: "Выберите известный сценарий полёта. Управление не требуется.",
     axis: ["up", "down"],
     label: "Кольца",
   },
   rocket: {
     name: "Ракетка",
-    target: "Соберите 5 из 6 кристаллов",
-    hint: "Ведите ракету влево и вправо пальцем или стрелками.",
+    target: "Автоматический запуск ракеты",
+    hint: "Выберите полный или короткий пример. Ракета движется сама.",
     axis: ["left", "right"],
     label: "Кристаллы",
   },
@@ -56,15 +56,15 @@ function freeScene(k) {
   const c = SCENE_CONFIG[k];
   return `<article class="challenge">
  <div class="interactive-scene" data-scene="${k}">
- <canvas width="720" height="720" tabindex="0" aria-label="${c.name}. ${c.target}. ${c.hint}"></canvas>
+ <canvas width="720" height="720" aria-label="${c.name}. ${c.target}. ${c.hint}"></canvas>
  <div id="roundHud"><span id="score">0 / 6</span><div class="track" role="progressbar" aria-label="Время раунда" aria-valuemin="0" aria-valuemax="12.65" aria-valuenow="0">${"<i></i>".repeat(6)}</div><span id="time">13 с</span></div>
  <div class="scene-status" role="status" id="stageStatus" hidden></div>
  <div id="roundResult" class="round-result" role="status" aria-live="polite" hidden></div>
  </div>
- <div class="scene-details"><h2>${c.target}</h2><p>${c.hint}</p></div>
+ <div class="scene-details"><h2>${c.target}</h2><p>${c.hint}</p></div><div class="auto-config"><label for="autoScenario">Демонстрационный сценарий</label><select id="autoScenario"><option value="full">Полный маршрут · успешный пример</option><option value="short">Короткий маршрут · неуспешный пример</option></select><p class="footnote">Итог примера известен заранее; ставки, случайные выплаты и начисления отключены.</p></div>
  <div class="round-actions">
  <button class="primary" data-round-start disabled>Загрузка…</button>
- <div class="scene-pad" hidden>${c.axis.map((d) => `<button class="primary motion-key" data-motion="${d}">${uiIcon(d)}${k === "cow" ? "Прыжок" : motionLabels[d]}</button>`).join("")}<button class="opt" data-pause aria-label="Пауза">${uiIcon("pause")}</button></div>
+ <div class="scene-pad auto-pad" hidden><button class="opt" data-pause aria-label="Пауза">${uiIcon("pause")} Пауза</button></div>
  <button class="opt" data-go="home" hidden>К играм</button>
  </div></article>`;
 }
@@ -102,11 +102,11 @@ function mountScene(k) {
     feedback = -5,
     hit = false,
     drag = null,
-    held = null;
+    held = null, autoMode="full";
   const reduced = reduceMotion.matches;
   const ready = Promise.all(
     [land, sprite].map((im, i) => {
-      im.src = "media/" + k + (i ? "-sprite" : "-stage") + ".webp?v=24";
+      im.src = "media/" + k + (i ? "-sprite" : "-stage") + ".webp?v=25";
       return im.decode();
     }),
   );
@@ -115,7 +115,7 @@ function mountScene(k) {
       if (signal.aborted) return;
       state = "ready";
       action.disabled = false;
-      action.textContent = "Начать раунд";
+      action.textContent = "Запуск";
       draw();
     })
     .catch(() => {
@@ -142,6 +142,7 @@ function mountScene(k) {
   function startRound() {
     if (state === "running" || state === "loading") return;
     if (state !== "paused") {
+      autoMode=$("#autoScenario").value;
       t = 0;
       step = hits = 0;
       desired = pos = 180;
@@ -151,6 +152,7 @@ function mountScene(k) {
     }
     $(".scene-details").hidden = false;
     state = "running";
+    $("#autoScenario").disabled=true;
     last = performance.now();
     held = null;
     drag = null;
@@ -174,79 +176,21 @@ function mountScene(k) {
   }
   function finishRound() {
     $(".scene-details").hidden = true;
-    state = hits >= 5 ? "won" : "lost";
+    state = autoMode === "full" ? "won" : "lost";
+    $("#autoScenario").disabled=false;
     scene.dataset.round = state;
     pad.hidden = status.hidden = true;
     result.hidden = action.hidden = quit.hidden = false;
-    result.innerHTML = `${art(state)}<strong>${state === "won" ? "Победа" : "Поражение"}</strong><span>${SCENE_CONFIG[k].label} · ${hits} из 6</span><small>${state === "won" ? "Цель достигнута" : "Для победы нужно 5 из 6"}</small>`;
-    result.innerHTML += achievementResult(k, state === "won", hits);
-    action.textContent = "Сыграть ещё";
+    result.innerHTML = `${art(state)}<strong>${state === "won" ? "Маршрут завершён" : "Маршрут прерван"}</strong><span>${k==="rocket"?(autoMode==="full"?"100% маршрута":"0,5% маршрута"):SCENE_CONFIG[k].label+" · "+hits+" из 6"}</span><small>Демонстрационный результат · без списания и награды</small>`;
+    action.textContent = "Повторить";
     action.focus({ preventScroll: true });
-  }
-  function steer(direction) {
-    if (state !== "running" || !SCENE_CONFIG[k].axis.includes(direction)) return;
-    if (cow) {
-      if (t - jump >= 1.04) jump = t;
-      return;
-    }
-    desired = clamp(desired + (["left", "up"].includes(direction) ? -48 : 48), 54, 306);
-  }
-  function locate(e) {
-    if (cow) {
-      steer("up");
-      return;
-    }
-    let b = canvas.getBoundingClientRect();
-    desired = clamp(
-      360 * (rocket ? (e.clientX - b.left) / b.width : (e.clientY - b.top) / b.height),
-      54,
-      306,
-    );
   }
   action.onclick = startRound;
   $("[data-pause]").onclick = pause;
-  pad.querySelectorAll("[data-motion]").forEach((b) => {
-    b.onpointerdown = (e) => {
-      if (e.button === 0) {
-        b.setPointerCapture(e.pointerId);
-        steer(b.dataset.motion);
-        held = { dir: b.dataset.motion, next: t + 0.27 };
-      }
-    };
-    b.onlostpointercapture = () => (held = null);
-    b.onclick = (e) => {
-      if (e.detail === 0) steer(b.dataset.motion);
-    };
-  });
-  canvas.onpointerdown = (e) => {
-    if (state !== "running" || e.button !== 0) return;
-    drag = e.pointerId;
-    canvas.setPointerCapture(drag);
-    locate(e);
-  };
-  canvas.onpointermove = (e) => {
-    if (e.pointerId === drag && !cow) locate(e);
-  };
-  canvas.onlostpointercapture = () => (drag = null);
-  document.addEventListener(
-    "keydown",
-    (e) => {
-      if ($("dialog[open]")) return;
-      if (e.key === "Escape" || e.code === "KeyP") {
-        if (state === "paused") startRound();
-        else pause();
-        return;
-      }
-      if (state !== "running") return;
-      const d =
-        cow && e.code === "Space" ? "up" : e.key.startsWith("Arrow") ? e.key.slice(5).toLowerCase() : "";
-      if (SCENE_CONFIG[k].axis.includes(d)) {
-        e.preventDefault();
-        if (!cow || !e.repeat) steer(d);
-      }
-    },
-    { signal },
-  );
+  document.addEventListener("keydown", (e)=>{
+    if ($("dialog[open]") || (e.key!=="Escape"&&e.code!=="KeyP"))return;
+    if(state==="paused")startRound();else pause();
+  },{signal});
   document.addEventListener(
     "visibilitychange",
     () => {
@@ -264,10 +208,15 @@ function mountScene(k) {
     let dt = clamp((stamp - last) / 1000, 0, 0.08);
     last = stamp;
     t += dt;
-    if (held && !cow && t >= held.next) {
-      steer(held.dir);
-      held.next = t + 0.12;
+    // Autoplay follows a fixed, labeled scenario; no RNG, stake or payout.
+    if(step<path.length){
+      const [when,axis]=path[step], matches=autoMode==="full";
+      if(cow){
+        if(matches && t>=when-0.50 && t<when && jump<when-0.75)jump=when-0.50;
+      }else if(matches && t>=when-1.10)desired=axis;
     }
+    const shortDemo=autoMode==="short";
+    if(shortDemo && t>=1.35){draw();finishRound();return}
     const before = pos;
     pos += (desired - pos) * (1 - Math.exp(-dt * 9));
     tilt += ((desired - pos) * 0.005 - tilt) * (1 - Math.exp(-dt * 12));
