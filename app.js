@@ -38,7 +38,16 @@ const NFT = [
   ["Jelly Bunny", "tg-jelly-bunny-meat", "Meat Jelly", "Jelly Bunny"],
   ["Jelly Bunny", "tg-jelly-bunny-pinkie", "Pinkie Pie", "Jelly Bunny"],
   ["Crystal Ball", "tg-crystal-ball-bear", "Teddy Bear", "Crystal Ball"],
+  ["Snow Mittens", "tg-snow-mittens-green-gloves", "Green Gloves", "Snow Mittens"],
+  ["Snow Mittens", "tg-snow-mittens-new-year", "New Year", "Snow Mittens"],
+  ["Snow Mittens", "tg-snow-mittens-blueberry", "Blueberry", "Snow Mittens"],
+  ["Snow Mittens", "tg-snow-mittens-evergreen", "Evergreen", "Snow Mittens"],
+  ["Candy Cane", "tg-candy-cane-silver-frost", "Silver Frost", "Candy Cane"],
+  ["Candy Cane", "tg-candy-cane-minty-mirth", "Minty Mirth", "Candy Cane"],
+  ["Candy Cane", "tg-candy-cane-blue-bliss", "Blue Bliss", "Candy Cane"],
 ];
+const ACTIVE_MODELS = new Set([1,2,3,4,9,10,12,13,14,15,16,17,18]);
+const visibleModels=()=>testState.models.filter(i=>ACTIVE_MODELS.has(i));
 const credits = [
   "plush_pepe/christmas.webp",
   "toy_bear/snowman.webp",
@@ -52,6 +61,13 @@ const credits = [
   "jelly_bunny/meat_jelly.webp",
   "jelly_bunny/pinkie_pie.webp",
   "crystal_ball/teddy_bear.webp",
+  "snow_mittens/green_gloves.webp",
+  "snow_mittens/new_year.webp",
+  "snow_mittens/blueberry.webp",
+  "snow_mittens/evergreen.webp",
+  "candy_cane/silver_frost.webp",
+  "candy_cane/minty_mirth.webp",
+  "candy_cane/blue_bliss.webp",
 ];
 // State inherited from V20. Catalog filters remain local to each tab.
 let selectedNft = 0,
@@ -111,7 +127,7 @@ function grantTestBalance(type,amount){
  recordTest((amount>0?"+":"")+amount+" · "+({stars:"тест. Stars",gram:"тест. GRAM"}[type]));return true;
 }
 function grantModel(i,source){
- if(!Number.isInteger(i)||i<0||i>=NFT.length||testState.models.includes(i))return false;
+ if(!Number.isInteger(i)||!ACTIVE_MODELS.has(i)||testState.models.includes(i))return false;
  testState.models.push(i);recordTest("Демо-карточка: "+NFT[i][0]+" · "+NFT[i][2]+" · "+source);return true;
 }
 function removeModel(i){if(!testState.models.includes(i))return false;testState.models=testState.models.filter(x=>x!==i);recordTest("Снята демо-карточка: "+NFT[i][0]);return true}
@@ -127,17 +143,17 @@ const DISPLAY_CURRENCIES = Object.freeze({
   stars: Object.freeze({ label: "Stars", name: "Telegram Stars", value: "0", icon: "star" }),
 });
 const CASE_POOLS = [
-  [1, 2, 3, 4, 11],
-  [4, 6, 7, 10, 11],
+  [1, 2, 3, 12, 13],
+  [4, 14, 15, 16, 18],
   [1, 2, 9, 10, 3],
-  [11, 7, 8, 6, 5],
-  [5, 4, 6, 11, 8],
-  [7, 8, 1, 3, 2],
-  [5, 6, 10, 9, 2],
-  [4, 11, 5, 8, 6],
-  [7, 8, 11, 5, 3],
-  [3, 4, 11, 7, 8],
-  [1, 2, 5, 6, 9],
+  [16, 18, 14, 13, 17],
+  [4, 18, 14, 16, 10],
+  [13, 1, 3, 12, 15],
+  [10, 9, 17, 2, 13],
+  [4, 14, 16, 18, 3],
+  [17, 18, 12, 14, 16],
+  [3, 4, 13, 15, 18],
+  [1, 2, 10, 13, 16],
 ];
 const G = [
   ["cow", "Коровка", "Аркады"],
@@ -256,7 +272,7 @@ function uiIcon(name) {
       name +
       ' icon-raster" src="media/icon-' +
       RASTER_ICONS[name] +
-      '.webp?v=31" alt="" aria-hidden="true" decoding="async">'
+      '.webp?v=32" alt="" aria-hidden="true" decoding="async">'
     );
   return (
     '<svg class="ui-icon ui-' +
@@ -315,7 +331,7 @@ function art(name, cls = "") {
     '" src="media/' +
     name +
     ".webp" +
-    (name.startsWith("tg-") ? "" : "?v=31") +
+    (name.startsWith("tg-") ? "" : "?v=32") +
     '" alt="" decoding="async" loading="eager">'
   );
 }
@@ -431,7 +447,7 @@ ${tabs(
   "game-filter",
   gameFilter,
 )}
-<div class="grid">${visibleGames().map(gameTile).join("")}</div><div class="pair collect-home-links"><button class="opt collection-home" data-go="cases">${uiIcon("grid")} 11 кейсов</button><button class="opt collection-home" data-go="inventory">${uiIcon("grid")} Коллекция · ${testState.models.length}</button></div>`;
+<div class="grid">${visibleGames().map(gameTile).join("")}</div><div class="pair collect-home-links"><button class="opt collection-home" data-go="cases">${uiIcon("grid")} 11 кейсов</button><button class="opt collection-home" data-go="inventory">${uiIcon("grid")} Коллекция · ${visibleModels().length}</button></div>`;
 }
 const empty = (msg, attrs, cta) =>
   `<div class="panel empty">${uiIcon("search")}<h3>${msg}</h3><button class="opt" ${attrs}>${cta}</button></div>`;
@@ -526,8 +542,8 @@ const picker = document.querySelector("#nftPicker");
 function renderPicker() {
   let source =
       pickerMode === "source"
-        ? testState.models
-        : NFT.map((_, i) => i).filter((i) => i !== upgradeSelection.source),
+        ? visibleModels()
+        : [...ACTIVE_MODELS].filter((i) => i !== upgradeSelection.source),
     matches = source.filter(
       (i) =>
         (pickerCollection === "Все" || NFT[i][3] === pickerCollection) &&
@@ -659,7 +675,7 @@ function nftCard(i) {
 function market(inventory = false) {
   const tab = inventory ? "Мои карточки" : marketTab,
     state = activeCatalog(),
-    all = NFT.map((n, i) => ({ n, i }));
+    all = NFT.map((n, i) => ({ n, i })).filter(x=>ACTIVE_MODELS.has(x.i));
   const source =
     inventory || tab === "Мои карточки"
       ? all.filter((x) => testState.models.includes(x.i))
@@ -764,8 +780,8 @@ function account() {
  <div class="account-banner">${art("fox")}<div><h2>${esc(authUser?.name || localProfile?.name || "Гость")}</h2><small>${authUser?"Telegram · личность подтверждена":"Локальный профиль"}</small></div><button class="icon-btn" data-info="Гостевой доступ" aria-label="Гостевой доступ">${uiIcon("info")}</button></div>
  ${authUser?shortcut("telegram","Гостевой режим","Выйти",'data-auth-logout'):shortcut("telegram","Вход через Telegram",authConfig.oauth||authConfig.mini?"Вход или регистрация":"Сервер не подключён",'data-go="auth"')}
  ${section("Оформление")}${themePicker()}${atmospherePicker()}</section><section>
- ${section("Коллекция")}<div class="list">${shortcut("heart", "Избранное", String(favorites.size), "data-open-favorites")}${shortcut("grid", "Мои карточки", testState.models.length+" моделей", 'data-go="inventory"')}</div>
- ${section("Локальные настройки")}<div class="list">${shortcut("grid","Панель локальных данных","Данные на этом устройстве",'data-go="admin"')}</div>${section("Информация")}<div class="list">${shortcut("info","О Chill UP","Возможности и правила",'data-info="О Chill UP"')}</div>${section("Аккаунт")}<div class="list">${shortcut("wallet", "Кошелёк", "", 'data-go="wallet"')}${shortcut("history", "История операций", "", 'data-go="history"')}</div></section></div>`
+ ${section("Коллекция")}<div class="list">${shortcut("heart", "Избранное", String([...favorites].filter(i=>ACTIVE_MODELS.has(i)).length), "data-open-favorites")}${shortcut("grid", "Мои карточки", visibleModels().length+" моделей", 'data-go="inventory"')}</div>
+ ${section("Локальные настройки")}<div class="list">${shortcut("grid","Локальные данные","На этом устройстве",'data-go="admin"')}</div>${section("Информация")}<div class="list">${shortcut("info","О приложении","Возможности и правила",'data-info="О Chill UP"')}</div>${section("Аккаунт")}<div class="list">${shortcut("wallet", "Кошелёк", "", 'data-go="wallet"')}${shortcut("history", "История операций", "", 'data-go="history"')}</div></section></div>`
   );
 }
 function currencyPicker() {
@@ -815,11 +831,11 @@ function misc(p) {
 // It operates on synthetic values in the current browser, never user accounts.
 function adminView(){
  const dataRows=testState.log.map(x=>`<li><span>${esc(x.message)}</span><small>${new Date(x.time).toLocaleString("ru-RU")}</small></li>`).join("")||"<li>Нет записей</li>";
- const models=NFT.map((n,i)=>`<option value="${i}">${esc(n[0]+" · "+n[2])}</option>`).join("");
+ const models=[...ACTIVE_MODELS].map(i=>[NFT[i],i]).map(([n,i])=>`<option value="${i}">${esc(n[0]+" · "+n[2])}</option>`).join("");
  return title("Локальная панель")+
  `<section class="admin-profile panel"><div><h2>Локальный профиль</h2><p>Локальная панель тестирования, без доступа к серверу. Данные хранятся отдельно в браузере каждого посетителя. Ни одной реальной валюты, ставки, оплаты или передачи NFT.</p></div><div class="admin-stats"><div><small>Игровые звёзды</small><strong>${testState.stars}</strong></div><div><small>Локальные GRAM</small><strong>${testState.gram}</strong></div></div></section>
  <div class="admin-grid"><section class="panel admin-card"><h2>Изменить игровой баланс</h2><label>Валюта<select id="adminCurrency"><option value="stars">Игровые звёзды</option><option value="gram">Локальные GRAM</option></select></label><label>Количество<input id="adminAmount" type="number" inputmode="numeric" min="1" max="10000" value="100"></label><div class="pair"><button class="primary" data-admin-action="plus">Начислить</button><button class="opt" data-admin-action="minus">Списать</button></div><p class="footnote">Внутренние единицы без денежной стоимости.</p></section>
- <section class="panel admin-card"><h2>Мои карточки</h2><label>Модель<select id="adminModel">${models}</select></label><div class="pair"><button class="primary" data-admin-action="gift">Добавить</button><button class="opt" data-admin-action="remove-gift">Убрать</button></div><div class="admin-models">${testState.models.map(i=>art(NFT[i][1])).join("")||'<p class="footnote">Пока пусто</p>'}</div><button class="opt" data-go="inventory">Вся коллекция · ${testState.models.length}</button></section>
+ <section class="panel admin-card"><h2>Мои карточки</h2><label>Модель<select id="adminModel">${models}</select></label><div class="pair"><button class="primary" data-admin-action="gift">Добавить</button><button class="opt" data-admin-action="remove-gift">Убрать</button></div><div class="admin-models">${visibleModels().map(i=>art(NFT[i][1])).join("")||'<p class="footnote">Пока пусто</p>'}</div><button class="opt" data-go="inventory">Вся коллекция · ${visibleModels().length}</button></section>
  <section class="panel admin-card"><h2>Тест запуска ракеты</h2><p class="footnote">Сам выбери сценарий полёта. Это проверка анимации, не случайная ставка.</p><div class="admin-rocket"><div class="admin-rocket-track">${art("rocket-sprite")}</div><strong id="flightResult">0%</strong></div><label>Дистанция<select id="flightDistance"><option value="0.5">0,5% — короткий полёт</option><option value="35">35% — средний</option><option value="100">100% — полный маршрут</option></select></label><button class="primary" data-admin-action="flight">Запуск</button><p class="footnote" id="flightNote">Готов к просмотру</p></section>
 </div>
  <section class="panel admin-card"><div class="sectiontitle"><h2>Журнал тестов</h2><button class="opt" data-admin-action="export">Экспорт</button></div><ul class="admin-log">${dataRows}</ul><button class="opt admin-danger" data-admin-action="reset">Сбросить тестовые данные</button></section>`;
@@ -1011,7 +1027,7 @@ function applyRoute() {
     selectedCase = Number(m[1]);
     casePreview = history.state?.preview || 0;
     go("caseDetail", false);
-  } else if (n && Number(n[1]) < NFT.length) {
+  } else if (n && ACTIVE_MODELS.has(Number(n[1]))) {
     selectedNft = Number(n[1]);
     go("nftDetail", false);
   } else {
@@ -1074,7 +1090,7 @@ document.addEventListener("click", (e) => {
     paintTheme();
     return;
   }
-  if (d.nft !== undefined) {
+  if (d.nft !== undefined && ACTIVE_MODELS.has(Number(d.nft))) {
     selectedNft = Number(d.nft);
     go("nftDetail");
     return;
