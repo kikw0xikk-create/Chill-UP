@@ -1,0 +1,33 @@
+// Execute all template routes against a minimal inert DOM fixture.
+// This is a deterministic application smoke test, not a graphics/browser QA test.
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const path=require('node:path');
+const src=fs.readFileSync(path.join(__dirname,'../dist/app.js'),'utf8');
+const elements=new Map(), listeners={};
+function element(selector){if(!elements.has(selector))elements.set(selector,{innerHTML:'',textContent:'',hidden:true,dataset:{},classList:{toggle(){},add(){},remove(){}},addEventListener(){},setAttribute(){},removeAttribute(){},focus(){},scrollIntoView(){},showModal(){this.open=true},close(){this.open=false}});return elements.get(selector)}
+const local=new Map();
+const doc={querySelector:element,querySelectorAll:()=>[],documentElement:{dataset:{}},addEventListener:(name,fn)=>listeners[name]=fn};
+const history={state:null,pushState(state,_title,url){this.state=state;ctx.location.hash=url}};
+const ctx=vm.createContext({document:doc,window:{scrollTo(){},addEventListener(){}},localStorage:{getItem:k=>local.get(k)||null,setItem:(k,v)=>local.set(k,v)},location:{hash:'#home'},history,matchMedia:()=>({matches:false}),setTimeout:()=>1,clearTimeout(){},console});
+vm.runInContext(src,ctx,{filename:'app.js'});
+const read=()=>element('#app').innerHTML;
+const run=code=>vm.runInContext(code,ctx);
+const click=(dataset,attributes=[])=>listeners.click({target:{closest:()=>({dataset,hasAttribute:k=>attributes.includes(k)})}});
+const routes=['home','upgrade','cow','rocket','storm','flight','manor','mines','blackjack','plinko','merge','arena','cases','case/0','case/8','market','inventory','nft/0','nft/11','tasks','bonuses','profile','wallet'];
+for(const route of routes){
+ ctx.location.hash='#'+route;history.state=null;run('applyRoute()');
+ const html=read();assert(html.includes('class="screen"'),route+': screen');
+ assert(!html.includes('undefined'),route+': template undefined');
+ const assets=[...html.matchAll(/src="media\/([^"]+)"/g)].map(m=>m[1]);for(const a of assets)assert(fs.existsSync(path.join(__dirname,'../dist/media',a)),route+': missing '+a);
+}
+run("go('profile',false)");assert.match(read(),/Демо-профиль/);assert.match(read(),/data-open-favorites/);
+click({},['data-open-favorites']);assert.equal(ctx.location.hash,'#market');assert.match(read(),/Избранное/);
+run("go('wallet',false)");assert.equal((read().match(/<button[^>]+disabled/g)||[]).length,2);assert.match(read(),/Операций нет/);assert.match(read(),/1 000/);
+run("go('tasks',false)");assert.equal((read().match(/class="panel guide-row"/g)||[]).length,4);
+run("go('bonuses',false)");assert.equal((read().match(/class="nftcard nft-reference"/g)||[]).length,4);
+click({nft:'3'});assert.equal(ctx.location.hash,'#nft/3');assert.equal(history.state.nftReturn,'bonuses');run('applyRoute()');click({nftBack:''});assert.equal(ctx.location.hash,'#bonuses');
+run("go('profile',false)");click({themeChoice:'frost'});assert.equal(doc.documentElement.dataset.theme,'frost');assert.equal(local.get('chill-theme'),'frost');
+click({themeChoice:'aurora'});assert.equal(doc.documentElement.dataset.theme,'aurora');
+console.log('Route template smoke:',routes.length,'routes; profile, wallet, seasonal model return, guide, favorite shortcut and theme passed.');
