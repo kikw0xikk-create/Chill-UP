@@ -12,6 +12,19 @@ const cases = [
   ["Галактика", "Космос"],
   ["Aurora Promo", "Промо"],
 ];
+const CASE_DESCRIPTIONS = [
+  "Коллекция для тех, кто любит морозное утро и ледяные узоры.",
+  "Подарки, вдохновлённые северным сиянием и зимним небом.",
+  "Уютная подборка персонажей и зимних подарков.",
+  "Холодные оттенки, природные формы и кристальные мотивы.",
+  "Космическая подборка для любителей ночного неба.",
+  "Зимнее путешествие среди сезонных моделей.",
+  "Подарки с романтичным зимним настроением.",
+  "Модели с космическим и сказочным характером.",
+  "Подборка с мягкими оттенками и ледяным настроением.",
+  "Пять коллекционных моделей в космической подборке.",
+  "Особая подборка Chill UP в стиле Aurora.",
+];
 const NFT = [
   ["Plush Pepe", "tg-plush-pepe-christmas", "Christmas", "Plush Pepe"],
   ["Toy Bear", "tg-toy-bear-snowman", "Snowman", "Toy Bear"],
@@ -61,7 +74,7 @@ let pickerMode = "source",
 const demoInventory = [1, 2, 5];
 // Local demo profile. Real wallet balances are independent and always zero.
 const TEST_KEY="chill-owner-sandbox-v24";
-function freshTestState(){return {stars:0,gram:0,models:[],log:[]}}
+function freshTestState(){return {stars:10,gram:0,models:[],log:[]}}
 let testState=freshTestState();
 try{
  const raw=JSON.parse(localStorage.getItem(TEST_KEY)||"null");
@@ -224,7 +237,7 @@ function uiIcon(name) {
       name +
       ' icon-raster" src="media/icon-' +
       RASTER_ICONS[name] +
-      '.webp?v=28" alt="" aria-hidden="true" decoding="async">'
+      '.webp?v=29" alt="" aria-hidden="true" decoding="async">'
     );
   return (
     '<svg class="ui-icon ui-' +
@@ -283,7 +296,7 @@ function art(name, cls = "") {
     '" src="media/' +
     name +
     ".webp" +
-    (name.startsWith("tg-") ? "" : "?v=28") +
+    (name.startsWith("tg-") ? "" : "?v=29") +
     '" alt="" decoding="async" loading="eager">'
   );
 }
@@ -376,7 +389,7 @@ function gameTile(g) {
 }
 let starsPreviewAmount=10;
 function starsPreview(){
- return `<section class="stars-preview panel" aria-label="Визуальная сумма Stars"><div class="stars-preview-head"><strong>${uiIcon("star")} Stars</strong><small>Тестовый баланс: ${testState.stars}</small></div><label for="starsAmount">Сумма Stars</label><div class="stars-preview-row"><input id="starsAmount" type="number" inputmode="numeric" min="1" max="10000" value="${starsPreviewAmount}" aria-label="Визуальная сумма Stars"><button class="opt" data-select-stars>Выбрать</button></div><output id="starsSelection" aria-live="polite">Выбрано: ${starsPreviewAmount} Stars</output><small>Тестовый режим: запуск бесплатный, сумма не списывается и не влияет на исход.</small></section>`;
+ return `<section class="stars-preview panel" aria-label="Выбор суммы Stars"><div class="stars-preview-head"><strong>${uiIcon("star")} Stars</strong><small>Тестовый баланс: ${testState.stars}</small></div><label for="starsAmount">Сумма Stars</label><div class="stars-preview-row"><input id="starsAmount" type="number" inputmode="numeric" min="1" max="10000" value="${starsPreviewAmount}" aria-label="Выбор суммы Stars"><button class="opt" data-select-stars>Выбрать</button></div><output id="starsSelection" aria-live="polite">Выбрано: ${starsPreviewAmount} Stars</output><small>Запуск бесплатный: сумма не списывается и не влияет на исход.</small></section>`;
 }
 const ATMOSPHERE_OPTIONS={wallpaper:[["default","По теме"],["winter","Зимний лес"],["sky","Северное небо"],["space","Космос"]],particle:[["off","Нет"],["snow","Снег"],["crystal","Иней"],["glow","Сияние"]],intensity:[["low","Мало"],["medium","Средне"],["high","Много"]]};
 let atmosphere={wallpaper:"default",particle:"snow",intensity:"medium"};
@@ -394,6 +407,7 @@ const tabs = (items, key, active) =>
   `<div class="strip">${items.map(([id, label]) => `<button class="chip" data-${key}="${id}" aria-pressed="${active === id}">${label}</button>`).join("")}</div>`;
 function home() {
   return `<button class="hero" data-case="0"><img src="media/winter.webp" fetchpriority="high" alt=""><span class="hero-copy"><span class="kicker">СЕЗОННАЯ ПОДБОРКА</span><strong>Зимние NFT</strong><span class="white-btn">Смотреть ${uiIcon("right")}</span></span></button>
+<p class="footnote app-intro">Зимние мини-игры, коллекции подарков и собственная атмосфера.</p>
 ${section("Игры", '<span class="free">' + uiIcon("game") + " Бесплатно</span>")}
 ${tabs(
   ["Все", "Аркады", "Логика", "Коллекции"].map((x) => [x, x]),
@@ -452,7 +466,7 @@ function shiftPreview(delta) {
     const item = caseCurrent();
     model.textContent = item[0] + " · " + item[2];
   }
-  const claim=document.querySelector("#caseClaim");if(claim){claim.disabled=testState.models.includes(casePool()[caseIndex()]);claim.textContent=claim.disabled?"Модель в демо-коллекции":"Добавить выбранную демо-карточку"}
+  const claim=document.querySelector("#caseClaim");if(claim){claim.disabled=testState.models.includes(casePool()[caseIndex()]);claim.textContent=claim.disabled?"Карточка сохранена":"Сохранить карточку"}
   const pos = document.querySelector("#casePosition");
   if (pos) pos.textContent = casePosition();
   const detail = document.querySelector("#currentModel");
@@ -501,7 +515,7 @@ function renderPicker() {
         (NFT[i][0] + " " + NFT[i][2]).toLowerCase().includes(pickerQuery.toLowerCase()),
     );
   document.querySelector("#pickerHeading").textContent =
-    pickerMode === "source" ? "Демо-коллекция" : "Выберите модель цели";
+    pickerMode === "source" ? "Мои карточки" : "Выберите модель цели";
   document.querySelector("#pickerFilters").innerHTML = ["Все", ...new Set(source.map((i) => NFT[i][3]))]
     .map(
       (x) =>
@@ -582,14 +596,14 @@ function caseDetail() {
     item = caseCurrent();
   return (
     title(c[0], help("О кейсах")) +
-    `<div class="showroom"><div class="reel-wrap">
+    `<div class="showroom"><div class="reel-wrap"><p class="footnote case-description">${CASE_DESCRIPTIONS[selectedCase]} Листайте модели и сохраняйте понравившиеся карточки.</p>
  <div class="reel-frame">
  <button class="icon-btn" data-reel="-1" aria-label="Предыдущая модель">${uiIcon("left")}</button>
  <div class="case-reel" id="caseReel">${reelHtml()}</div>
  <button class="icon-btn" data-reel="1" aria-label="Следующая модель">${uiIcon("right")}</button></div>
  <button id="currentModel" data-nft="${pool[caseIndex()]}"><span id="caseModelLabel" aria-live="polite">${item[0]} · ${item[2]}</span>${uiIcon("right")}</button>
- <small id="casePosition">${casePosition()}</small><button class="primary" data-case-claim id="caseClaim" ${testState.models.includes(pool[caseIndex()])?"disabled":""}>${testState.models.includes(pool[caseIndex()])?"Модель в демо-коллекции":"Добавить выбранную демо-карточку"}</button></div>
- <section>${section("Состав кейса")}<div class="list pool">${pool.map((n, j) => `<button data-case-position="${j}" aria-pressed="${j === caseIndex()}">${art(NFT[n][1])}<strong>${NFT[n][0]}</strong><small>${NFT[n][2]}</small>${uiIcon("eye")}</button>`).join("")}</div><p class="footnote">Выбор открыт: можно сохранить демонстрационную карточку. Настоящие NFT, оплата и случайные призы отключены.</p></section></div>`
+ <small id="casePosition">${casePosition()}</small><button class="primary" data-case-claim id="caseClaim" ${testState.models.includes(pool[caseIndex()])?"disabled":""}>${testState.models.includes(pool[caseIndex()])?"Карточка сохранена":"Сохранить карточку"}</button></div>
+ <section>${section("Состав кейса")}<div class="list pool">${pool.map((n, j) => `<button data-case-position="${j}" aria-pressed="${j === caseIndex()}">${art(NFT[n][1])}<strong>${NFT[n][0]}</strong><small>${NFT[n][2]}</small>${uiIcon("eye")}</button>`).join("")}</div><p class="footnote">Сохранение карточки бесплатно и не означает передачу NFT.</p></section></div>`
   );
 }
 function bindReel() {
@@ -618,11 +632,11 @@ function nftCard(i) {
 }
 
 function market(inventory = false) {
-  const tab = inventory ? "Демо-коллекция" : marketTab,
+  const tab = inventory ? "Мои карточки" : marketTab,
     state = activeCatalog(),
     all = NFT.map((n, i) => ({ n, i }));
   const source =
-    inventory || tab === "Демо-коллекция"
+    inventory || tab === "Мои карточки"
       ? all.filter((x) => testState.models.includes(x.i))
       : tab === "Избранное"
         ? all.filter((x) => favorites.has(x.i))
@@ -640,14 +654,14 @@ function market(inventory = false) {
     filtered.sort((a, b) => Number(favorites.has(b.i)) - Number(favorites.has(a.i)) || a.i - b.i);
 
   return (
-    title(inventory ? "Демо-коллекция" : "Каталог NFT", help("О моделях")) +
-    (inventory ? section("Модели из кейсов") : "") +
+    title(inventory ? "Мои карточки" : "Каталог NFT", help("О моделях")) +
+    (inventory ? section("Сохранённые модели") : "") +
     (!inventory
       ? tabs(
           [
             ["Витрина", "Все"],
             ["Избранное", "Избранное"],
-            ["Демо-коллекция", "Демо"],
+            ["Мои карточки", "Мои"],
           ],
           "market-tab",
           tab,
@@ -670,9 +684,9 @@ function market(inventory = false) {
    ],
    state.sort,
  )}
- </div></div>${tab === "Демо-коллекция" ? '<p class="footnote">Демо-карточки, выбранные в кейсах или выданные в админке. Реальное владение не подтверждено.</p>' : ""}
+ </div></div>${tab === "Мои карточки" ? '<p class="footnote">Здесь хранятся карточки на этом устройстве, а не принадлежащие вам NFT.</p>' : ""}
  <div class="nftgrid">${filtered.map(({ i }) => nftCard(i)).join("")}</div>
- ${filtered.length ? "" : source.length ? empty("Ничего не найдено", 'data-market-reset="all"', "Сбросить фильтры") : empty(inventory?"В коллекции пока нет моделей":"В избранном пока пусто", inventory?'data-go="cases"':'data-market-tab="Витрина"', inventory?"К кейсам":"К моделям")}
+ ${filtered.length ? "" : source.length ? empty("Ничего не найдено", 'data-market-reset="all"', "Сбросить фильтры") : empty(inventory?"В коллекции пока нет моделей":"Карточек пока нет", inventory?'data-go="cases"':'data-market-tab="Витрина"', inventory?"К кейсам":"К моделям")}
  <p class="footnote">Графика авторов Telegram Gifts · <a target="_blank" rel="noopener noreferrer" href="https://github.com/ssamy2/TelegramGiftsAssests">ssamy2 / TelegramGiftsAssests</a></p>`
   );
 }
@@ -691,13 +705,13 @@ function nftDetail() {
 
 const rules = {
   "О кейсах":
-    "В каждом кейсе пять моделей Telegram. Листайте их свайпом, стрелками или выберите модель из списка. Нажмите на название под изображением, чтобы открыть карточку. В закрытом тесте выбранную модель можно добавить в демо-коллекцию; это не передача NFT.",
+    "В каждом кейсе пять моделей Telegram Gifts. Листайте их свайпом или стрелками, откройте понравившуюся модель и сохраните её карточку. Реальные NFT не передаются.",
   "О моделях":
-    "Здесь собраны публичные изображения Telegram Gifts. Во вкладке «Демо» лежат три примера для Апгрейда. Избранное хранится на этом устройстве. Торговля и передача подарков отключены.",
+    "В каталоге представлены публичные модели Telegram Gifts. Сохраняйте любимые карточки и сравнивайте модели. Избранное хранится на этом устройстве. Торговля и передача NFT отключены.",
   "Гостевой доступ":
     "Без настройки сервера доступен гостевой режим. Telegram Login проверяет личность на сервере; оплата и подключение кошелька отключены.",
   "О Chill UP":
-    "Версия 28. Бесплатные игры и просмотр коллекций. Здесь нет ставок, списаний, пополнения и вывода средств. Результаты игр не меняют баланс.",
+    "Chill UP — зимние мини-игры, коллекции Telegram Gifts и персональное оформление. Выбирайте обои, частицы и тему в профиле. Игры бесплатны: ставки, денежные операции и передача NFT отключены.",
 };
 function help(t) {
   return `<button class="icon-btn" data-info="${t}" aria-label="${t}">${uiIcon("info")}</button>`;
@@ -724,8 +738,8 @@ function account() {
  <div class="account-banner">${art("fox")}<div><h2>${esc(authUser?.name || "Гость")}</h2><small>${authUser?"Telegram · личность подтверждена":"Без авторизации"}</small></div><button class="icon-btn" data-info="Гостевой доступ" aria-label="Гостевой доступ">${uiIcon("info")}</button></div>
  ${authUser?shortcut("telegram","Гостевой режим","Выйти",'data-auth-logout'):shortcut("telegram","Вход через Telegram",authConfig.oauth||authConfig.mini?"Вход или регистрация":"Сервер не подключён",'data-go="auth"')}
  ${section("Оформление")}${themePicker()}${atmospherePicker()}</section><section>
- ${section("Коллекция")}<div class="list">${shortcut("heart", "Избранное", String(favorites.size), "data-open-favorites")}${shortcut("grid", "Демо-коллекция", testState.models.length+" моделей", 'data-go="inventory"')}</div>
- ${section("Демо-стенд")}<div class="list">${shortcut("grid","Демо-админка","Локальный тестовый профиль",'data-go="admin"')}</div>${section("Аккаунт")}<div class="list">${shortcut("wallet", "Кошелёк", "", 'data-go="wallet"')}${shortcut("history", "История операций", "", 'data-go="history"')}</div></section></div>`
+ ${section("Коллекция")}<div class="list">${shortcut("heart", "Избранное", String(favorites.size), "data-open-favorites")}${shortcut("grid", "Мои карточки", testState.models.length+" моделей", 'data-go="inventory"')}</div>
+ ${section("Настройки тестирования")}<div class="list">${shortcut("grid","Панель тестирования","Локальный тестовый профиль",'data-go="admin"')}</div>${section("Информация")}<div class="list">${shortcut("info","О Chill UP","Возможности и правила",'data-info="О Chill UP"')}</div>${section("Аккаунт")}<div class="list">${shortcut("wallet", "Кошелёк", "", 'data-go="wallet"')}${shortcut("history", "История операций", "", 'data-go="history"')}</div></section></div>`
   );
 }
 function currencyPicker() {
@@ -740,7 +754,7 @@ function misc(p) {
   if (p === "wallet")
     return (
       title("Кошелёк", help("О Chill UP")) +
-      `<div class="narrow"><section class="wallet-card ${displayCurrency}"><small>Демо-баланс</small><strong>0</strong><b>${DISPLAY_CURRENCIES[displayCurrency].name}</b>${art("icon-" + DISPLAY_CURRENCIES[displayCurrency].icon)}</section>
+      `<div class="narrow"><section class="wallet-card ${displayCurrency}"><small>Баланс · тестовый режим</small><strong>0</strong><b>${DISPLAY_CURRENCIES[displayCurrency].name}</b>${art("icon-" + DISPLAY_CURRENCIES[displayCurrency].icon)}</section>
  ${currencyPicker()}${shortcut("history", "История операций", "", 'data-go="history"')}<p class="footnote">Пополнение, вывод и переводы отключены.</p></div>`
     );
   if (p === "history")
@@ -768,10 +782,10 @@ function misc(p) {
 function adminView(){
  const dataRows=testState.log.map(x=>`<li><span>${esc(x.message)}</span><small>${new Date(x.time).toLocaleString("ru-RU")}</small></li>`).join("")||"<li>Нет записей</li>";
  const models=NFT.map((n,i)=>`<option value="${i}">${esc(n[0]+" · "+n[2])}</option>`).join("");
- return title("Админ-панель",'<span class="game-tag">ДЕМО-СТЕНД</span>')+
- `<section class="admin-profile panel"><div><h2>Локальный тестовый профиль</h2><p>Открытая демо-панель, не админ-доступ к серверу. Данные хранятся отдельно в браузере каждого посетителя. Ни одной реальной валюты, ставки, оплаты или передачи NFT.</p></div><div class="admin-stats"><div><small>Тест. Stars</small><strong>${testState.stars}</strong></div><div><small>Тест. GRAM</small><strong>${testState.gram}</strong></div></div></section>
+ return title("Админ-панель",'<span class="game-tag">ТЕСТОВЫЙ РЕЖИМ</span>')+
+ `<section class="admin-profile panel"><div><h2>Локальный тестовый профиль</h2><p>Локальная панель тестирования, без доступа к серверу. Данные хранятся отдельно в браузере каждого посетителя. Ни одной реальной валюты, ставки, оплаты или передачи NFT.</p></div><div class="admin-stats"><div><small>Тест. Stars</small><strong>${testState.stars}</strong></div><div><small>Тест. GRAM</small><strong>${testState.gram}</strong></div></div></section>
  <div class="admin-grid"><section class="panel admin-card"><h2>Изменить тестовый баланс</h2><label>Валюта<select id="adminCurrency"><option value="stars">Тестовые Stars</option><option value="gram">Тестовые GRAM</option></select></label><label>Количество<input id="adminAmount" type="number" inputmode="numeric" min="1" max="10000" value="100"></label><div class="pair"><button class="primary" data-admin-action="plus">Начислить</button><button class="opt" data-admin-action="minus">Списать</button></div><p class="footnote">Изолированный тестовый баланс, не используется как ставка.</p></section>
- <section class="panel admin-card"><h2>Демо-коллекция</h2><label>Модель<select id="adminModel">${models}</select></label><div class="pair"><button class="primary" data-admin-action="gift">Добавить</button><button class="opt" data-admin-action="remove-gift">Убрать</button></div><div class="admin-models">${testState.models.map(i=>art(NFT[i][1])).join("")||'<p class="footnote">Пока пусто</p>'}</div><button class="opt" data-go="inventory">Вся коллекция · ${testState.models.length}</button></section>
+ <section class="panel admin-card"><h2>Мои карточки</h2><label>Модель<select id="adminModel">${models}</select></label><div class="pair"><button class="primary" data-admin-action="gift">Добавить</button><button class="opt" data-admin-action="remove-gift">Убрать</button></div><div class="admin-models">${testState.models.map(i=>art(NFT[i][1])).join("")||'<p class="footnote">Пока пусто</p>'}</div><button class="opt" data-go="inventory">Вся коллекция · ${testState.models.length}</button></section>
  <section class="panel admin-card"><h2>Тест запуска ракеты</h2><p class="footnote">Сам выбери сценарий полёта. Это проверка анимации, не случайная ставка.</p><div class="admin-rocket"><div class="admin-rocket-track">${art("rocket-sprite")}</div><strong id="flightResult">0%</strong></div><label>Дистанция<select id="flightDistance"><option value="0.5">0,5% — короткий полёт</option><option value="35">35% — средний</option><option value="100">100% — полный маршрут</option></select></label><button class="primary" data-admin-action="flight">Запуск</button><p class="footnote" id="flightNote">Готов к просмотру</p></section>
 </div>
  <section class="panel admin-card"><div class="sectiontitle"><h2>Журнал тестов</h2><button class="opt" data-admin-action="export">Экспорт</button></div><ul class="admin-log">${dataRows}</ul><button class="opt admin-danger" data-admin-action="reset">Сбросить тестовые данные</button></section>`;
@@ -784,7 +798,7 @@ function handleAdminAction(action,button){
  else if(action==="remove-gift")ok=removeModel(Number($('#adminModel').value));
  else if(action==="reset"){if(!window.confirm("Сбросить только локальные тестовые балансы, карточки?"))return;resetSandbox();ok=true}
  else if(action==="export"){
-   const url=URL.createObjectURL(new Blob([JSON.stringify({notice:"Локальный демо-профиль без денежных операций",...testState},null,2)],{type:"application/json"}));
+   const url=URL.createObjectURL(new Blob([JSON.stringify({notice:"Локальный тестовый профиль без денежных операций",...testState},null,2)],{type:"application/json"}));
    const a=document.createElement("a");a.href=url;a.download="chill-up-test-log.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return;
  }else if(action==="flight"){
    let end=Number($('#flightDistance').value);if(![0.5,35,100].includes(end))return;
@@ -989,7 +1003,7 @@ document.addEventListener("click", (e) => {
   if (b?.id === "logo") e.preventDefault();
   if (!b || b.disabled) return;
   const d = b.dataset;
-  if(d.caseClaim!==undefined){const i=casePool()[caseIndex()];if(grantModel(i,"кейс "+cases[selectedCase][0])){toast("Демо-карточка добавлена в коллекцию");b.disabled=true;b.textContent="Модель в демо-коллекции"}return}
+  if(d.caseClaim!==undefined){const i=casePool()[caseIndex()];if(grantModel(i,"кейс "+cases[selectedCase][0])){toast("Карточка сохранена");b.disabled=true;b.textContent="Карточка сохранена"}return}
   if(d.adminAction){handleAdminAction(d.adminAction,b);return}
   if(d.selectStars!==undefined){const n=Number($("#starsAmount").value);if(!Number.isSafeInteger(n)||n<1||n>10000){toast("Введите сумму от 1 до 10 000");return}starsPreviewAmount=n;$("#starsSelection").textContent="Выбрано: "+n+" Stars";return}
   if(d.atmosphere){const k=d.atmosphere,v=d.choice;if(ATMOSPHERE_OPTIONS[k]?.some(x=>x[0]===v)){atmosphere[k]=v;try{localStorage.setItem("chill-atmosphere",JSON.stringify(atmosphere))}catch{}paintAtmosphere();document.querySelectorAll("[data-atmosphere]").forEach(el=>el.setAttribute("aria-pressed",String(atmosphere[el.dataset.atmosphere]===el.dataset.choice)));}return}
