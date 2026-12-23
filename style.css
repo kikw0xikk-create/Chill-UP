@@ -540,3 +540,16 @@ html[data-theme="aurora"] .upgrade-studio{background:radial-gradient(ellipse at 
  .scene-action{font-size:13px;width:100%;min-height:45px;padding:11px 15px}
 }
 @media(prefers-reduced-motion:reduce){.running .comparison-halo,.running .comparison-source,.running .comparison-target,.running .comparison-progress i,.running .road-lights,.running .motion-cow .motion-grid:after{animation:none!important}}
+
+/* V15 — freshly generated gallery art. Keep artwork readable without clipping text. */
+.grid .tile .card-image,html[data-theme="aurora"] .grid .tile .card-image{object-position:center 25%}
+html[data-theme="aurora"] .grid .tile.featured .card-image{object-position:55% 25%}
+.hero-compact .hero-art{width:62%;right:0}
+.hero-compact .hero-art img{width:100%;height:100%;max-width:none;object-fit:cover;object-position:76% 50%;mask-image:linear-gradient(90deg,transparent 0%,#000 38%)}
+html[data-theme="aurora"] .hero-compact .hero-art img{mask-image:linear-gradient(90deg,transparent 0%,#000 38%)}
+.motion-cow .moving-object{width:36%;height:66%;object-fit:contain}
+.motion-flight .moving-object{width:54%;height:68%;object-fit:contain}
+@media(max-width:560px){
+ .hero-compact .hero-art{width:92%;right:0}
+ .hero-compact .hero-art img,html[data-theme="aurora"] .hero-compact .hero-art img{mask-image:linear-gradient(90deg,transparent 0%,transparent 15%,#000 62%);object-position:70% 50%}
+}
