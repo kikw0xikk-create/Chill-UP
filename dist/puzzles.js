@@ -429,6 +429,7 @@ function mergeDemo({ board, actions, output, handlers, finish }) {
     }
   };
 }
+const ARENA_SPEED_MULTIPLIER = 3;
 function arenaDemo({ board, actions, handlers, output, finish, animate }) {
   const zones = [110, 285, 35, 182, 320];
   let start = 0,
@@ -444,7 +445,7 @@ function arenaDemo({ board, actions, handlers, output, finish, animate }) {
   function move(ms) {
     if (!active) return false;
     if (!start) start = ms;
-    angle = ((ms - start) * (0.117 + attempt * 0.012)) % 360;
+    angle = ((ms - start) * (0.117 + attempt * 0.012) * ARENA_SPEED_MULTIPLIER) % 360;
     pointer.style.transform = "rotate(" + angle + "deg)";
   }
   actions.innerHTML = btn("arena", "На арену");

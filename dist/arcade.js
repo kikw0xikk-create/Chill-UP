@@ -145,7 +145,7 @@ function mountScene(k) {
   const reduced = reduceMotion.matches;
   const ready = Promise.all(
     [land, sprite].map((im, i) => {
-      im.src = "media/" + k + (i ? "-sprite" : "-stage") + ".webp?v=33";
+      im.src = "media/" + k + (i ? "-sprite" : "-stage") + ".webp?v=34";
       return im.decode();
     }),
   );

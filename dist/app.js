@@ -272,7 +272,7 @@ function uiIcon(name) {
       name +
       ' icon-raster" src="media/icon-' +
       RASTER_ICONS[name] +
-      '.webp?v=33" alt="" aria-hidden="true" decoding="async">'
+      '.webp?v=34" alt="" aria-hidden="true" decoding="async">'
     );
   return (
     '<svg class="ui-icon ui-' +
@@ -331,7 +331,7 @@ function art(name, cls = "") {
     '" src="media/' +
     name +
     ".webp" +
-    (name.startsWith("tg-") ? "" : "?v=33") +
+    (name.startsWith("tg-") ? "" : "?v=34") +
     '" alt="" decoding="async" loading="eager">'
   );
 }
