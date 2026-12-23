@@ -87,11 +87,12 @@ function readLocalProfile(){
 let localProfile=readLocalProfile();
 let authMode="register";
 const TEST_KEY="chill-owner-sandbox-v24";
-function freshTestState(){return {stars:10,gram:0,models:[],log:[]}}
+function freshTestState(){return {stars:10,gram:0,models:[],log:[],profileSeeded:false}}
 let testState=freshTestState();
 try{
  const raw=JSON.parse(localStorage.getItem(TEST_KEY)||"null");
  if(raw&&typeof raw==="object"){
+   testState.profileSeeded=raw.profileSeeded===true;
    for(const k of ["stars","gram"])if(Number.isSafeInteger(raw[k])&&raw[k]>=0&&raw[k]<=1000000)testState[k]=raw[k];
    if(Array.isArray(raw.models))testState.models=[...new Set(raw.models.filter(i=>Number.isInteger(i)&&i>=0&&i<NFT.length))];
    if(Array.isArray(raw.log))testState.log=raw.log.filter(x=>x&&typeof x.message==="string"&&Number.isFinite(x.time)&&/(тест\. Stars|тест\. GRAM|Демо-карточка|Снята демо-карточка|Тестовый профиль)/.test(x.message)).slice(0,40);
@@ -99,6 +100,10 @@ try{
 }catch{}
 function recordTest(message){testState.log.unshift({message,time:Date.now()});testState.log=testState.log.slice(0,40);persistTestState()}
 function persistTestState(){try{localStorage.setItem("chill-owner-sandbox-v24",JSON.stringify(testState))}catch{}}
+function initializeProfileStars(){
+ if(!localProfile||testState.profileSeeded)return false;
+ testState.stars=10;testState.profileSeeded=true;recordTest("Тестовый профиль: начальные 10 игровых звёзд");return true;
+}
 function grantTestBalance(type,amount){
  if(!["stars","gram"].includes(type)||!Number.isSafeInteger(amount)||amount===0||Math.abs(amount)>10000)return false;
  const next=testState[type]+amount;if(next<0||next>1000000)return false;testState[type]=next;
@@ -109,7 +114,7 @@ function grantModel(i,source){
  testState.models.push(i);recordTest("Демо-карточка: "+NFT[i][0]+" · "+NFT[i][2]+" · "+source);return true;
 }
 function removeModel(i){if(!testState.models.includes(i))return false;testState.models=testState.models.filter(x=>x!==i);recordTest("Снята демо-карточка: "+NFT[i][0]);return true}
-function resetSandbox(){testState=freshTestState();recordTest("Тестовый профиль сброшен")}
+function resetSandbox(){testState=freshTestState();testState.profileSeeded=!!localProfile;recordTest("Тестовый профиль сброшен")}
 let favorites = new Set();
 try {
   const saved = JSON.parse(localStorage.getItem("chill-favorites") || "[]");
@@ -121,17 +126,17 @@ const DISPLAY_CURRENCIES = Object.freeze({
   stars: Object.freeze({ label: "Stars", name: "Telegram Stars", value: "0", icon: "star" }),
 });
 const CASE_POOLS = [
-  [1, 2, 3, 4, 0],
+  [1, 2, 3, 4, 11],
   [4, 6, 7, 10, 11],
   [1, 2, 9, 10, 3],
   [11, 7, 8, 6, 5],
-  [0, 4, 6, 11, 8],
-  [7, 8, 1, 3, 0],
+  [5, 4, 6, 11, 8],
+  [7, 8, 1, 3, 2],
   [5, 6, 10, 9, 2],
-  [4, 11, 0, 8, 6],
+  [4, 11, 5, 8, 6],
   [7, 8, 11, 5, 3],
   [3, 4, 11, 7, 8],
-  [0, 2, 5, 6, 9],
+  [1, 2, 5, 6, 9],
 ];
 const G = [
   ["cow", "Коровка", "Аркады"],

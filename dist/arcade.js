@@ -146,7 +146,7 @@ function mountScene(k) {
   const reduced = reduceMotion.matches;
   const ready = Promise.all(
     [land, sprite].map((im, i) => {
-      im.src = "media/" + k + (i ? "-sprite" : "-stage") + ".webp?v=30";
+      im.src = "media/" + k + (i ? "-sprite" : "-stage") + ".webp?v=31";
       return im.decode();
     }),
   );
@@ -410,17 +410,31 @@ function mountScene(k) {
     ctx.translate(x, y + (cow && !height(t) ? -Math.abs(Math.sin(now * 11)) * 7 : 0));
     if (rocket) {
       ctx.rotate(clamp(tilt, -0.35, 0.35));
-      for (const [r, len, c] of [
-        [11, 38, "#ff9123"],
-        [7, 33, "#ffeb73"],
-        [4, 23, "#fff"],
-      ]) {
-        ctx.fillStyle = c;
-        ctx.beginPath();
-        ctx.moveTo(-r, 30);
-        ctx.quadraticCurveTo(-r, 48, 0, 30 + len + Math.sin(now * 42) * 5);
-        ctx.quadraticCurveTo(r, 48, r, 30);
-        ctx.fill();
+      // Nozzle center after the sprite's fixed rotation: (2.5, 27), in flight coordinates.
+      // Shared canvas transform ensures flame and ship tilt, translate and stop together.
+      if(state==="running"||state==="paused"){
+        ctx.save();
+        ctx.translate(2.5,27);
+        const phase=reduced?0:now*37, flicker=Math.sin(phase)*4+Math.sin(phase*1.73)*2;
+        const length=40+flicker;
+        const plume=ctx.createLinearGradient(0,0,0,length);
+        plume.addColorStop(0,"#fff8c7");plume.addColorStop(.24,"#ffdc62");
+        plume.addColorStop(.62,"#ff7b32");plume.addColorStop(1,"rgba(255,73,25,0)");
+        ctx.shadowColor="#ff9e38";ctx.shadowBlur=reduced?0:12;
+        ctx.fillStyle=plume;
+        ctx.beginPath();ctx.moveTo(-5.4,-1);ctx.bezierCurveTo(-9,9,-7,length*.64,0,length);
+        ctx.bezierCurveTo(8,length*.62,9,10,5.4,-1);ctx.closePath();ctx.fill();
+        ctx.shadowBlur=0;
+        const core=ctx.createLinearGradient(0,-1,0,length*.7);
+        core.addColorStop(0,"#b7e9ff");core.addColorStop(.24,"#fffef2");
+        core.addColorStop(.6,"#fff5b4");core.addColorStop(1,"rgba(255,183,70,0)");
+        ctx.fillStyle=core;ctx.beginPath();ctx.moveTo(-3.1,-1);ctx.quadraticCurveTo(-4,14,0,length*.73);
+        ctx.quadraticCurveTo(4,14,3.1,-1);ctx.closePath();ctx.fill();
+        if(!reduced){for(let j=0;j<7;j++){
+          const age=((now*2.7+j/7)%1),sx=Math.sin(j*3.1+now*4)*(2+age*7),sy=8+age*48;
+          ctx.globalAlpha=(1-age)*.7;ellipse(sx,sy,1+age,1.8,"#ffdb8e");
+        }ctx.globalAlpha=1}
+        ctx.restore();
       }
       ctx.rotate(-0.64);
     } else if (cow) ctx.rotate(height(t) ? (t - jump - 0.52) * 0.58 : Math.sin(now * 11) * 0.03);

@@ -2182,3 +2182,23 @@ body.onboarding .view{padding-top:12px;padding-bottom:24px}
 .auth-link{background:none;border:0;text-decoration:underline;text-align:left;color:inherit;padding:0 0 0 32px;width:max-content;font-size:13px}
 .auth-login .auth-link{padding:0}
 .onboarding-panel .footnote{font-size:12px;line-height:1.45}
+
+.header-game-label{font-size:10px;line-height:1;color:var(--muted);font-weight:600;white-space:nowrap}
+.game-wallet{padding:16px;display:grid;gap:8px;margin:12px 0}
+.game-wallet>div{display:flex;align-items:center;gap:8px}
+.game-wallet small{font-size:12px;line-height:1.45;color:var(--muted)}
+@media(max-width:360px){.header-game-label{font-size:9px}.balance{gap:5px;padding:0 8px}}
+
+/* Case opening: show the closed illustration, then reveal the selected card. */
+.case-reel{position:relative;isolation:isolate}
+.case-reel .case-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;z-index:2;filter:drop-shadow(0 10px 24px #70cfea44)}
+.case-reel[data-opened=false] .reel-item{opacity:0}
+.case-reel[data-opened=true] .case-cover{animation:cover-open .48s ease-out both}
+.case-reel[data-opened=true] .reel-item.center{animation:card-reveal .68s .12s both}
+#caseOpen{width:100%;margin-top:8px}
+#caseReveal:empty{display:none}
+#caseReveal{font-weight:650;color:var(--accent);text-align:center}
+#caseClaim[hidden]{display:none}
+@keyframes cover-open{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.34);visibility:hidden}}
+@keyframes card-reveal{0%{opacity:0;transform:scale(.6) translateY(12px)}65%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+@media(max-width:760px){body[data-page=caseDetail] .showroom{grid-template-columns:1fr;gap:16px}}

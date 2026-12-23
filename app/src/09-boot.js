@@ -198,7 +198,8 @@ document.addEventListener("click", (e) => {
   if (b?.id === "logo") e.preventDefault();
   if (!b || b.disabled) return;
   const d = b.dataset;
-  if(d.caseClaim!==undefined){const i=casePool()[caseIndex()];if(grantModel(i,"кейс "+cases[selectedCase][0])){toast("Карточка сохранена");b.disabled=true;b.textContent="Карточка сохранена"}return}
+  if(d.caseOpen!==undefined){openCasePreview();return}
+  if(d.caseClaim!==undefined){if($("#caseReel")?.dataset.opened!=="true")return;const i=casePool()[caseIndex()];if(grantModel(i,"кейс "+cases[selectedCase][0])){toast("Карточка сохранена");b.disabled=true;b.textContent="Карточка сохранена"}return}
   if(d.adminAction){handleAdminAction(d.adminAction,b);return}
   if(d.selectStars!==undefined){const n=Number($("#starsAmount").value);if(!Number.isSafeInteger(n)||n<1||n>10000){toast("Введите сумму от 1 до 10 000");return}starsPreviewAmount=n;$("#starsSelection").textContent="Выбрано: "+n+" Stars";return}
   if(d.atmosphere){const k=d.atmosphere,v=d.choice;if(ATMOSPHERE_OPTIONS[k]?.some(x=>x[0]===v)){atmosphere[k]=v;try{localStorage.setItem("chill-atmosphere",JSON.stringify(atmosphere))}catch{}paintAtmosphere();document.querySelectorAll("[data-atmosphere]").forEach(el=>el.setAttribute("aria-pressed",String(atmosphere[el.dataset.atmosphere]===el.dataset.choice)));}return}
@@ -395,7 +396,7 @@ tg?.BackButton?.onClick(back);
 function game(k) {
   const g = G.find((x) => x[0] === k),
     arcade = !!SCENE_CONFIG[k];
-  return `<div class="gamegrid">${title(g[1], '<span class="game-tag">Тестовый режим</span>')}${starsPreview()}${arcade ? freeScene(k) : puzzleView(k)}</div>`;
+  return `<div class="gamegrid">${title(g[1])}${starsPreview()}${arcade ? freeScene(k) : puzzleView(k)}</div>`;
 }
 function mountGame(k) {
   return SCENE_CONFIG[k] ? mountScene(k) : mountPuzzle(k);
@@ -407,9 +408,10 @@ document.addEventListener("submit",e=>{
   const profile=makeLocalProfile($("#registerName").value,$("#acceptTerms").checked,$("#acceptAge").checked);
   if(!profile){toast("Введите никнейм и подтвердите оба пункта");return}
   try{localStorage.setItem(LOCAL_PROFILE_KEY,JSON.stringify(profile));}catch{toast("Не удалось сохранить профиль в браузере");return}
-  localProfile=profile;
+  localProfile=profile;initializeProfileStars();
   go(nextAfterRegister==="auth"?"home":nextAfterRegister);
 });
+initializeProfileStars();
 paintTheme();
 paintAtmosphere();
 applyRoute();

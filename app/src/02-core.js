@@ -11,7 +11,7 @@ function art(name, cls = "") {
     '" src="media/' +
     name +
     ".webp" +
-    (name.startsWith("tg-") ? "" : "?v=30") +
+    (name.startsWith("tg-") ? "" : "?v=31") +
     '" alt="" decoding="async" loading="eager">'
   );
 }
@@ -78,10 +78,8 @@ $(".nav").innerHTML = nav
 
 function updateHeaderBalance() {
   const el = $("#headerBalance");
-  el.innerHTML = [displayCurrency, displayCurrency === "gram" ? "stars" : "gram"]
-    .map((k) => balanceToken(k))
-    .join("");
-  el.setAttribute("aria-label", "Кошелёк, 0 GRAM, 0 Telegram Stars");
+  el.innerHTML = `<span class="header-game-label">Игровые</span><span class="currency-token currency-stars">${uiIcon("star")}<span class="currency-value">${testState.stars}</span></span>`;
+  el.setAttribute("aria-label", "Игровые звёзды, "+testState.stars+". Открыть кошелёк");
 }
 function paintTheme() {
   document.documentElement.dataset.theme = theme;
@@ -104,7 +102,7 @@ function gameTile(g) {
 }
 let starsPreviewAmount=10;
 function starsPreview(){
- return `<section class="stars-preview panel" aria-label="Выбор суммы Stars"><div class="stars-preview-head"><strong>${uiIcon("star")} Stars</strong><small>Тестовый баланс: ${testState.stars}</small></div><label for="starsAmount">Сумма Stars</label><div class="stars-preview-row"><input id="starsAmount" type="number" inputmode="numeric" min="1" max="10000" value="${starsPreviewAmount}" aria-label="Выбор суммы Stars"><button class="opt" data-select-stars>Выбрать</button></div><output id="starsSelection" aria-live="polite">Выбрано: ${starsPreviewAmount} Stars</output><small>Запуск бесплатный: сумма не списывается и не влияет на исход.</small></section>`;
+ return `<section class="stars-preview panel" aria-label="Выбор количества игровых звёзд"><div class="stars-preview-head"><strong>${uiIcon("star")} Игровые звёзды</strong><small>Баланс: ${testState.stars}</small></div><label for="starsAmount">Количество</label><div class="stars-preview-row"><input id="starsAmount" type="number" inputmode="numeric" min="1" max="10000" value="${starsPreviewAmount}" aria-label="Выбор количества игровых звёзд"><button class="opt" data-select-stars>Выбрать</button></div><output id="starsSelection" aria-live="polite">Выбрано: ${starsPreviewAmount} Stars</output><small>Запуск бесплатный: сумма не списывается и не влияет на исход.</small></section>`;
 }
 const ATMOSPHERE_OPTIONS={wallpaper:[["default","По теме"],["winter","Зимний лес"],["sky","Северное небо"],["space","Космос"]],particle:[["off","Нет"],["snow","Снег"],["crystal","Иней"],["glow","Сияние"]],intensity:[["low","Мало"],["medium","Средне"],["high","Много"]]};
 let atmosphere={wallpaper:"default",particle:"snow",intensity:"medium"};

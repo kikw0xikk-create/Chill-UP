@@ -17,3 +17,15 @@ const app=fs.readFileSync('dist/app.js','utf8');
 assert(app.includes('data-auth-mode="login"'));assert(app.includes('id="acceptAge" type="checkbox" required'));assert(app.includes('id="acceptTerms" type="checkbox" required'));
 assert(app.includes('if(!localProfile&&!authUser&&p!=="auth")'));
 console.log("Local registration requires both declarations, validates and restores nickname, no real balance changes.");
+run('localProfile=makeLocalProfile("TestUser",true,true);testState.stars=2200');
+assert.equal(run('initializeProfileStars()'),true);
+assert.equal(run('testState.stars'),10);
+run('grantTestBalance("stars",25)');
+assert.equal(run('initializeProfileStars()'),false);
+assert.equal(run('testState.stars'),35);
+assert(app.includes("header-game-label"));
+assert(!app.includes('<span class="game-tag">Тестовый режим</span>'));
+console.log("Initial stars seeded once, subsequent local adjustments preserved; game label removed.");
+assert.equal(run('CASE_POOLS.every(p=>p.length===5&&new Set(p).size===5&&!p.includes(0))'),true)
+assert(app.includes('data-case-open'));assert(app.includes('dataset.opened="true"'));
+console.log("Case pools exclude Plush Pepe; opening reveals selected card only.");

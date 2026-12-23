@@ -7,7 +7,7 @@ const rules = {
     "Без настройки сервера доступен гостевой режим. Telegram Login проверяет личность на сервере; оплата и подключение кошелька отключены.",
   "Правила использования": "Chill UP — бесплатные игры и просмотр карточек. Денежных операций, ставок и передачи NFT нет. Никнейм, настройки и тестовые данные хранятся в этом браузере. Вход через Telegram требует подключения сервера. Подтверждение 18+ является самостоятельным заявлением, а не проверкой возраста.",
   "О Chill UP":
-    "Chill UP — зимние мини-игры, коллекции Telegram Gifts и персональное оформление. Выбирайте обои, частицы и тему в профиле. Игры бесплатны: ставки, денежные операции и передача NFT отключены.",
+    "Chill UP — зимние мини-игры, коллекции Telegram Gifts и персональное оформление. Выбирайте обои, частицы и тему в профиле. Выбирайте любимые мини-игры и собирайте карточки.",
 };
 function help(t) {
   return `<button class="icon-btn" data-info="${t}" aria-label="${t}">${uiIcon("info")}</button>`;
@@ -35,7 +35,7 @@ function account() {
  ${authUser?shortcut("telegram","Гостевой режим","Выйти",'data-auth-logout'):shortcut("telegram","Вход через Telegram",authConfig.oauth||authConfig.mini?"Вход или регистрация":"Сервер не подключён",'data-go="auth"')}
  ${section("Оформление")}${themePicker()}${atmospherePicker()}</section><section>
  ${section("Коллекция")}<div class="list">${shortcut("heart", "Избранное", String(favorites.size), "data-open-favorites")}${shortcut("grid", "Мои карточки", testState.models.length+" моделей", 'data-go="inventory"')}</div>
- ${section("Настройки тестирования")}<div class="list">${shortcut("grid","Панель тестирования","Локальный тестовый профиль",'data-go="admin"')}</div>${section("Информация")}<div class="list">${shortcut("info","О Chill UP","Возможности и правила",'data-info="О Chill UP"')}</div>${section("Аккаунт")}<div class="list">${shortcut("wallet", "Кошелёк", "", 'data-go="wallet"')}${shortcut("history", "История операций", "", 'data-go="history"')}</div></section></div>`
+ ${section("Локальные настройки")}<div class="list">${shortcut("grid","Панель локальных данных","Данные на этом устройстве",'data-go="admin"')}</div>${section("Информация")}<div class="list">${shortcut("info","О Chill UP","Возможности и правила",'data-info="О Chill UP"')}</div>${section("Аккаунт")}<div class="list">${shortcut("wallet", "Кошелёк", "", 'data-go="wallet"')}${shortcut("history", "История операций", "", 'data-go="history"')}</div></section></div>`
   );
 }
 function currencyPicker() {
@@ -58,8 +58,8 @@ function misc(p) {
   if (p === "wallet")
     return (
       title("Кошелёк", help("О Chill UP")) +
-      `<div class="narrow"><section class="wallet-card ${displayCurrency}"><small>Баланс · тестовый режим</small><strong>0</strong><b>${DISPLAY_CURRENCIES[displayCurrency].name}</b>${art("icon-" + DISPLAY_CURRENCIES[displayCurrency].icon)}</section>
- ${currencyPicker()}${shortcut("history", "История операций", "", 'data-go="history"')}<p class="footnote">Пополнение, вывод и переводы отключены.</p></div>`
+      `<div class="narrow"><section class="wallet-card ${displayCurrency}"><small>Telegram / GRAM</small><strong>0</strong><b>${DISPLAY_CURRENCIES[displayCurrency].name}</b>${art("icon-" + DISPLAY_CURRENCIES[displayCurrency].icon)}</section>
+ ${currencyPicker()}<section class="panel game-wallet"><h3>Игровой баланс</h3><div>${uiIcon("star")} <strong>${testState.stars}</strong> игровых звёзд</div><small>Внутренние звёзды не являются Telegram Stars, не имеют денежной стоимости и не переводятся.</small></section>${shortcut("history", "История операций", "", 'data-go="history"')}<p class="footnote">Пополнение, вывод и переводы отключены.</p></div>`
     );
   if (p === "history")
     return (

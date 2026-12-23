@@ -37,10 +37,10 @@ for (const [filename, content] of Object.entries({
 const launch = (prefix) =>
   '<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Chill UP</title><script>location.replace("' +
   prefix +
-  'dist/index.html?v=30"+location.hash)</script><a href="' +
+  'dist/index.html?v=31"+location.hash)</script><a href="' +
   prefix +
   'dist/index.html">Chill UP</a></html>\n';
 fs.mkdirSync(path.join(ROOT, "public"), { recursive: true });
 fs.writeFileSync(path.join(ROOT, "preview.html"), launch("./"));
 fs.writeFileSync(path.join(ROOT, "public", "app.html"), launch("../"));
-console.log("Chill UP V30 · dist/index.html");
+console.log("Chill UP V31 · dist/index.html");

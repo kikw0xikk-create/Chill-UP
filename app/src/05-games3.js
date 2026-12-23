@@ -31,7 +31,7 @@ function shiftPreview(delta) {
   casePreview += delta;
   const reel = document.querySelector("#caseReel");
   if (reel) {
-    reel.innerHTML = reelHtml();
+    reel.innerHTML = reelHtml();reel.dataset.opened="false";
     const x = reel.querySelector(".center");
     enterModel(x, delta);
   }
@@ -40,7 +40,9 @@ function shiftPreview(delta) {
     const item = caseCurrent();
     model.textContent = item[0] + " · " + item[2];
   }
-  const claim=document.querySelector("#caseClaim");if(claim){claim.disabled=testState.models.includes(casePool()[caseIndex()]);claim.textContent=claim.disabled?"Карточка сохранена":"Сохранить карточку"}
+  const claim=document.querySelector("#caseClaim");if(claim){claim.hidden=true;claim.disabled=testState.models.includes(casePool()[caseIndex()]);claim.textContent=claim.disabled?"Карточка сохранена":"Сохранить карточку"}
+  const opening=document.querySelector("#caseOpen");if(opening)opening.textContent="Открыть кейс";
+  const reveal=document.querySelector("#caseReveal");if(reveal)reveal.textContent="";
   const pos = document.querySelector("#casePosition");
   if (pos) pos.textContent = casePosition();
   const detail = document.querySelector("#currentModel");
@@ -162,7 +164,13 @@ function reelHtml() {
         "reel-item" + (!delta ? " center" : ""),
       ),
     )
-    .join("");
+    .join("")+art(caseArt(selectedCase),"case-cover");
+}
+function openCasePreview(){
+ const reel=$("#caseReel");if(!reel)return;reel.dataset.opened="true";
+ $("#caseOpen").textContent="Кейс открыт";
+ $("#caseReveal").textContent=caseCurrent()[0]+" · "+caseCurrent()[2];
+ const claim=$("#caseClaim");claim.hidden=false;
 }
 function caseDetail() {
   let c = cases[selectedCase],
@@ -170,14 +178,14 @@ function caseDetail() {
     item = caseCurrent();
   return (
     title(c[0], help("О кейсах")) +
-    `<div class="showroom"><div class="reel-wrap"><p class="footnote case-description">${CASE_DESCRIPTIONS[selectedCase]} Листайте модели и сохраняйте понравившиеся карточки.</p>
+    `<div class="showroom"><div class="reel-wrap"><p class="footnote case-description">${CASE_DESCRIPTIONS[selectedCase]} Выберите модель из состава и откройте кейс бесплатно.</p>
  <div class="reel-frame">
  <button class="icon-btn" data-reel="-1" aria-label="Предыдущая модель">${uiIcon("left")}</button>
- <div class="case-reel" id="caseReel">${reelHtml()}</div>
+ <div class="case-reel" id="caseReel" data-opened="false">${reelHtml()}</div>
  <button class="icon-btn" data-reel="1" aria-label="Следующая модель">${uiIcon("right")}</button></div>
  <button id="currentModel" data-nft="${pool[caseIndex()]}"><span id="caseModelLabel" aria-live="polite">${item[0]} · ${item[2]}</span>${uiIcon("right")}</button>
- <small id="casePosition">${casePosition()}</small><button class="primary" data-case-claim id="caseClaim" ${testState.models.includes(pool[caseIndex()])?"disabled":""}>${testState.models.includes(pool[caseIndex()])?"Карточка сохранена":"Сохранить карточку"}</button></div>
- <section>${section("Состав кейса")}<div class="list pool">${pool.map((n, j) => `<button data-case-position="${j}" aria-pressed="${j === caseIndex()}">${art(NFT[n][1])}<strong>${NFT[n][0]}</strong><small>${NFT[n][2]}</small>${uiIcon("eye")}</button>`).join("")}</div><p class="footnote">Сохранение карточки бесплатно и не означает передачу NFT.</p></section></div>`
+ <small id="casePosition">${casePosition()}</small><button class="primary" id="caseOpen" data-case-open>Открыть кейс</button><small id="caseReveal" aria-live="polite"></small><button class="opt" hidden data-case-claim id="caseClaim" ${testState.models.includes(pool[caseIndex()])?"disabled":""}>${testState.models.includes(pool[caseIndex()])?"Карточка сохранена":"Сохранить карточку"}</button></div>
+ <section>${section("Состав кейса")}<div class="list pool">${pool.map((n, j) => `<button data-case-position="${j}" aria-pressed="${j === caseIndex()}">${art(NFT[n][1])}<strong>${NFT[n][0]}</strong><small>${NFT[n][2]}</small>${uiIcon("eye")}</button>`).join("")}</div><p class="footnote">Открытие бесплатное: выбранная карточка появится на экране. Карточка не является NFT в вашем кошельке.</p></section></div>`
   );
 }
 function bindReel() {
