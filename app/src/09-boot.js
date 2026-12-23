@@ -193,6 +193,8 @@ document.addEventListener("click", (e) => {
   const d = b.dataset;
   if(d.caseClaim!==undefined){const i=casePool()[caseIndex()];if(grantModel(i,"кейс "+cases[selectedCase][0])){toast("Демо-карточка добавлена в коллекцию");b.disabled=true;b.textContent="Модель в демо-коллекции"}return}
   if(d.adminAction){handleAdminAction(d.adminAction,b);return}
+  if(d.selectStars!==undefined){const n=Number($("#starsAmount").value);if(!Number.isSafeInteger(n)||n<1||n>10000){toast("Введите сумму от 1 до 10 000");return}starsPreviewAmount=n;$("#starsSelection").textContent="Выбрано: "+n+" Stars";return}
+  if(d.atmosphere){const k=d.atmosphere,v=d.choice;if(ATMOSPHERE_OPTIONS[k]?.some(x=>x[0]===v)){atmosphere[k]=v;try{localStorage.setItem("chill-atmosphere",JSON.stringify(atmosphere))}catch{}paintAtmosphere();document.querySelectorAll("[data-atmosphere]").forEach(el=>el.setAttribute("aria-pressed",String(atmosphere[el.dataset.atmosphere]===el.dataset.choice)));}return}
   if(d.authLogin!==undefined){authLogin();return}
   if(d.authLogout!==undefined){authLogout();return}
   if (d.back !== undefined) {
@@ -385,13 +387,14 @@ tg?.BackButton?.onClick(back);
 function game(k) {
   const g = G.find((x) => x[0] === k),
     arcade = !!SCENE_CONFIG[k];
-  return `<div class="gamegrid">${title(g[1], '<span class="game-tag">Бесплатно</span>')}${starsPreview()}${arcade ? freeScene(k) : puzzleView(k)}</div>`;
+  return `<div class="gamegrid">${title(g[1], '<span class="game-tag">Тестовый режим</span>')}${starsPreview()}${arcade ? freeScene(k) : puzzleView(k)}</div>`;
 }
 function mountGame(k) {
   return SCENE_CONFIG[k] ? mountScene(k) : mountPuzzle(k);
 }
 
 paintTheme();
+paintAtmosphere();
 applyRoute();
 tg?.ready?.();
 loadAuth();

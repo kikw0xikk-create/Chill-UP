@@ -2136,3 +2136,30 @@ input,select,textarea{font-size:16px}
 .stars-preview-row button{min-width:0;font-size:11px;padding:5px}
 .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 .scene-variant{display:block;color:inherit;font-size:12px;padding:8px 10px;border:1px solid #9bb9e340;border-radius:12px;text-align:center;overflow-wrap:anywhere}
+/* V28 — visible, configurable atmosphere. No effect overlays intercept input. */
+:root{--wallpaper-layer:none;--wall-overlay:linear-gradient(180deg,#0b1021b8,#0b1021ea)}
+:root[data-theme=frost]{--wall-overlay:linear-gradient(180deg,#edf6ffbb,#edf6fff2)}
+:root[data-wallpaper=winter]{--wallpaper-layer:url("media/cow-stage.webp")}
+:root[data-wallpaper=sky]{--wallpaper-layer:url("media/flight-stage.webp")}
+:root[data-wallpaper=space]{--wallpaper-layer:url("media/rocket-stage.webp")}
+:root:not([data-wallpaper=default]) body{background-image:var(--wall-overlay),radial-gradient(ellipse at 5% -5%,var(--halo),transparent),var(--wallpaper-layer);background-size:cover;background-position:center;background-attachment:fixed}
+.ambient-particles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.ambient-particles i{position:absolute;left:var(--x);top:var(--y);height:var(--s);width:var(--s);border-radius:50%;background:#c9f3ffb0;animation:ambient-drift var(--d) linear infinite;animation-delay:var(--delay);opacity:.5}
+[data-theme=frost] .ambient-particles i{background:#5b9ab966}
+[data-particle=crystal] .ambient-particles i{border-radius:0;transform:rotate(45deg);background:#a2e3ff;box-shadow:0 0 7px #8cd5fa}
+[data-particle=glow] .ambient-particles i{height:calc(var(--s)*2);width:calc(var(--s)*2);background:#b4adb8;filter:blur(1px);box-shadow:0 0 9px #b6a8ef}
+@keyframes ambient-drift{0%{translate:0 -16px;opacity:0}15%{opacity:.5}85%{opacity:.5}100%{translate:12px 64px;opacity:0}}
+@media(prefers-reduced-motion:reduce){.ambient-particles i{animation:none;opacity:.25}}
+.app{position:relative}
+.atmosphere-panel{display:grid;gap:12px;padding:12px;margin:12px 0}
+.atmosphere-panel h4{font-size:13px;margin:0 0 7px}
+.atmosphere-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.atmosphere-option{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px;color:var(--text);font-size:12px;font-weight:600;min-width:0}
+.atmosphere-option[aria-pressed=true]{border:2px solid var(--accent)}
+.wall-thumb{display:grid;gap:5px;text-align:center;padding:5px 5px 8px}
+.wall-preview{display:block;width:100%;height:52px;background-size:cover;background-position:center;border-radius:8px}
+.wall-default{background:linear-gradient(135deg,#405c97,#37738d)}
+.wall-winter{background-image:url("media/cow-stage.webp")}
+.wall-sky{background-image:url("media/flight-stage.webp")}
+.wall-space{background-image:url("media/rocket-stage.webp")}
+.stars-preview output{color:var(--muted);font-size:12px}

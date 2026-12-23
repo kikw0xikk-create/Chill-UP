@@ -224,7 +224,7 @@ function uiIcon(name) {
       name +
       ' icon-raster" src="media/icon-' +
       RASTER_ICONS[name] +
-      '.webp?v=27" alt="" aria-hidden="true" decoding="async">'
+      '.webp?v=28" alt="" aria-hidden="true" decoding="async">'
     );
   return (
     '<svg class="ui-icon ui-' +
@@ -283,7 +283,7 @@ function art(name, cls = "") {
     '" src="media/' +
     name +
     ".webp" +
-    (name.startsWith("tg-") ? "" : "?v=27") +
+    (name.startsWith("tg-") ? "" : "?v=28") +
     '" alt="" decoding="async" loading="eager">'
   );
 }
@@ -374,8 +374,18 @@ const section = (label, aside = "") => `<div class="sectiontitle"><h2>${label}</
 function gameTile(g) {
   return `<button class="tile" data-go="${g[0]}" aria-label="${g[1]}">${art(g[0], "card-image")}<strong>${g[1]}</strong></button>`;
 }
+let starsPreviewAmount=10;
 function starsPreview(){
- return `<section class="stars-preview panel" aria-label="Демонстрационный макет Stars"><div class="stars-preview-head"><strong>${uiIcon("star")} Stars</strong><small>Демо-баланс: ${testState.stars}</small></div><label for="starsAmount">Сумма в Stars · визуальный макет</label><div class="stars-preview-row"><input id="starsAmount" type="number" inputmode="numeric" min="1" max="10000" value="10" aria-label="Сумма Stars"><button class="opt" disabled>Ставка недоступна</button></div><small>Демонстрационный запуск бесплатный, сумма не списывается и не влияет на результат.</small></section>`;
+ return `<section class="stars-preview panel" aria-label="Визуальная сумма Stars"><div class="stars-preview-head"><strong>${uiIcon("star")} Stars</strong><small>Тестовый баланс: ${testState.stars}</small></div><label for="starsAmount">Сумма Stars</label><div class="stars-preview-row"><input id="starsAmount" type="number" inputmode="numeric" min="1" max="10000" value="${starsPreviewAmount}" aria-label="Визуальная сумма Stars"><button class="opt" data-select-stars>Выбрать</button></div><output id="starsSelection" aria-live="polite">Выбрано: ${starsPreviewAmount} Stars</output><small>Тестовый режим: запуск бесплатный, сумма не списывается и не влияет на исход.</small></section>`;
+}
+const ATMOSPHERE_OPTIONS={wallpaper:[["default","По теме"],["winter","Зимний лес"],["sky","Северное небо"],["space","Космос"]],particle:[["off","Нет"],["snow","Снег"],["crystal","Иней"],["glow","Сияние"]],intensity:[["low","Мало"],["medium","Средне"],["high","Много"]]};
+let atmosphere={wallpaper:"default",particle:"snow",intensity:"medium"};
+try{const saved=JSON.parse(localStorage.getItem("chill-atmosphere")||"{}");for(const k of Object.keys(ATMOSPHERE_OPTIONS))if(ATMOSPHERE_OPTIONS[k].some(x=>x[0]===saved[k]))atmosphere[k]=saved[k]}catch{}
+function paintAtmosphere(){
+ for(const [k,v] of Object.entries(atmosphere))document.documentElement.dataset[k]=v;
+ let layer=document.querySelector("#ambientParticles");if(!layer){layer=document.createElement("div");layer.id="ambientParticles";layer.className="ambient-particles";layer.setAttribute("aria-hidden","true");document.body.prepend(layer)}
+ const count=atmosphere.particle==="off"?0:({low:7,medium:14,high:24}[atmosphere.intensity]);
+ layer.innerHTML=Array.from({length:count},(_,i)=>`<i style="--x:${(i*37+7)%100}%;--y:${(i*53+13)%100}%;--s:${2+i%4}px;--d:${9+i%7}s;--delay:-${(i*3)%17}s"></i>`).join("");
 }
 function visibleGames() {
   return G.filter((g) => gameFilter === "Все" || gameFilter === g[2]);
@@ -687,7 +697,7 @@ const rules = {
   "Гостевой доступ":
     "Без настройки сервера доступен гостевой режим. Telegram Login проверяет личность на сервере; оплата и подключение кошелька отключены.",
   "О Chill UP":
-    "Версия 26. Бесплатные игры и просмотр коллекций. Здесь нет ставок, списаний, пополнения и вывода средств. Результаты игр не меняют баланс.",
+    "Версия 28. Бесплатные игры и просмотр коллекций. Здесь нет ставок, списаний, пополнения и вывода средств. Результаты игр не меняют баланс.",
 };
 function help(t) {
   return `<button class="icon-btn" data-info="${t}" aria-label="${t}">${uiIcon("info")}</button>`;
@@ -703,13 +713,17 @@ function themePicker() {
     )
     .join("")}</div>`;
 }
+function atmospherePicker(){
+ const labels={wallpaper:"Обои",particle:"Частицы",intensity:"Интенсивность"};
+ return `<div class="atmosphere-panel panel"><h3>Атмосфера</h3>${Object.entries(ATMOSPHERE_OPTIONS).map(([k,opts])=>`<div><h4>${labels[k]}</h4><div class="atmosphere-options">${opts.map(([key,name])=>`<button class="atmosphere-option ${k==="wallpaper"?"wall-thumb":""}" data-atmosphere="${k}" data-choice="${key}" aria-pressed="${atmosphere[k]===key}">${k==="wallpaper"?'<span class="wall-preview wall-'+key+'"></span>':""}${name}</button>`).join("")}</div></div>`).join("")}</div>`;
+}
 function account() {
   return (
     title("Профиль", help("О Chill UP")) +
     `<div class="account-grid"><section>
  <div class="account-banner">${art("fox")}<div><h2>${esc(authUser?.name || "Гость")}</h2><small>${authUser?"Telegram · личность подтверждена":"Без авторизации"}</small></div><button class="icon-btn" data-info="Гостевой доступ" aria-label="Гостевой доступ">${uiIcon("info")}</button></div>
  ${authUser?shortcut("telegram","Гостевой режим","Выйти",'data-auth-logout'):shortcut("telegram","Вход через Telegram",authConfig.oauth||authConfig.mini?"Вход или регистрация":"Сервер не подключён",'data-go="auth"')}
- ${section("Оформление")}${themePicker()}</section><section>
+ ${section("Оформление")}${themePicker()}${atmospherePicker()}</section><section>
  ${section("Коллекция")}<div class="list">${shortcut("heart", "Избранное", String(favorites.size), "data-open-favorites")}${shortcut("grid", "Демо-коллекция", testState.models.length+" моделей", 'data-go="inventory"')}</div>
  ${section("Демо-стенд")}<div class="list">${shortcut("grid","Демо-админка","Локальный тестовый профиль",'data-go="admin"')}</div>${section("Аккаунт")}<div class="list">${shortcut("wallet", "Кошелёк", "", 'data-go="wallet"')}${shortcut("history", "История операций", "", 'data-go="history"')}</div></section></div>`
   );
@@ -977,6 +991,8 @@ document.addEventListener("click", (e) => {
   const d = b.dataset;
   if(d.caseClaim!==undefined){const i=casePool()[caseIndex()];if(grantModel(i,"кейс "+cases[selectedCase][0])){toast("Демо-карточка добавлена в коллекцию");b.disabled=true;b.textContent="Модель в демо-коллекции"}return}
   if(d.adminAction){handleAdminAction(d.adminAction,b);return}
+  if(d.selectStars!==undefined){const n=Number($("#starsAmount").value);if(!Number.isSafeInteger(n)||n<1||n>10000){toast("Введите сумму от 1 до 10 000");return}starsPreviewAmount=n;$("#starsSelection").textContent="Выбрано: "+n+" Stars";return}
+  if(d.atmosphere){const k=d.atmosphere,v=d.choice;if(ATMOSPHERE_OPTIONS[k]?.some(x=>x[0]===v)){atmosphere[k]=v;try{localStorage.setItem("chill-atmosphere",JSON.stringify(atmosphere))}catch{}paintAtmosphere();document.querySelectorAll("[data-atmosphere]").forEach(el=>el.setAttribute("aria-pressed",String(atmosphere[el.dataset.atmosphere]===el.dataset.choice)));}return}
   if(d.authLogin!==undefined){authLogin();return}
   if(d.authLogout!==undefined){authLogout();return}
   if (d.back !== undefined) {
@@ -1169,13 +1185,14 @@ tg?.BackButton?.onClick(back);
 function game(k) {
   const g = G.find((x) => x[0] === k),
     arcade = !!SCENE_CONFIG[k];
-  return `<div class="gamegrid">${title(g[1], '<span class="game-tag">Бесплатно</span>')}${starsPreview()}${arcade ? freeScene(k) : puzzleView(k)}</div>`;
+  return `<div class="gamegrid">${title(g[1], '<span class="game-tag">Тестовый режим</span>')}${starsPreview()}${arcade ? freeScene(k) : puzzleView(k)}</div>`;
 }
 function mountGame(k) {
   return SCENE_CONFIG[k] ? mountScene(k) : mountPuzzle(k);
 }
 
 paintTheme();
+paintAtmosphere();
 applyRoute();
 tg?.ready?.();
 loadAuth();

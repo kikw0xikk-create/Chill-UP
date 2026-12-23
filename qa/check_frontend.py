@@ -11,8 +11,8 @@ style = (dist / 'style.css').read_text(encoding='utf-8')
 js = '\n'.join(p.read_text(encoding='utf-8') for p in dist.glob('*.js'))
 for name in ['app.js', 'arcade.js', 'puzzles.js']:
     subprocess.run(['node', '--check', str(dist / name)], check=True)
-    assert name + '?v=27' in html
-assert 'style.css?v=27' in html
+    assert name + '?v=28' in html
+assert 'style.css?v=28' in html
 for route in ['home', 'cases', 'tasks', 'bonuses', 'profile', 'wallet', 'history',
               'auth', 'market', 'inventory', 'upgrade', 'cow', 'rocket', 'storm',
               'flight', 'manor', 'mines', 'blackjack', 'plinko', 'merge', 'arena']:
@@ -24,7 +24,7 @@ for banned in ['Math.random(', 'initDataUnsafe', 'openInvoice(', 'sendTransactio
     assert banned not in js + html, banned
 assert not re.search(r'[\U0001F300-\U0001FAFF]', html + js)
 keys = re.findall(r'localStorage\.setItem\(\s*[\'"](.+?)[\'"]', js)
-assert set(keys) == {'chill-theme', 'chill-favorites', 'chill-owner-sandbox-v24'}, keys
+assert set(keys) == {'chill-theme', 'chill-favorites', 'chill-owner-sandbox-v24', 'chill-atmosphere'}, keys
 assets = sorted((dist / 'media').glob('*.webp'))
 for path in assets:
     with Image.open(path) as im:

@@ -11,7 +11,7 @@ function art(name, cls = "") {
     '" src="media/' +
     name +
     ".webp" +
-    (name.startsWith("tg-") ? "" : "?v=27") +
+    (name.startsWith("tg-") ? "" : "?v=28") +
     '" alt="" decoding="async" loading="eager">'
   );
 }
@@ -102,8 +102,18 @@ const section = (label, aside = "") => `<div class="sectiontitle"><h2>${label}</
 function gameTile(g) {
   return `<button class="tile" data-go="${g[0]}" aria-label="${g[1]}">${art(g[0], "card-image")}<strong>${g[1]}</strong></button>`;
 }
+let starsPreviewAmount=10;
 function starsPreview(){
- return `<section class="stars-preview panel" aria-label="Демонстрационный макет Stars"><div class="stars-preview-head"><strong>${uiIcon("star")} Stars</strong><small>Демо-баланс: ${testState.stars}</small></div><label for="starsAmount">Сумма в Stars · визуальный макет</label><div class="stars-preview-row"><input id="starsAmount" type="number" inputmode="numeric" min="1" max="10000" value="10" aria-label="Сумма Stars"><button class="opt" disabled>Ставка недоступна</button></div><small>Демонстрационный запуск бесплатный, сумма не списывается и не влияет на результат.</small></section>`;
+ return `<section class="stars-preview panel" aria-label="Визуальная сумма Stars"><div class="stars-preview-head"><strong>${uiIcon("star")} Stars</strong><small>Тестовый баланс: ${testState.stars}</small></div><label for="starsAmount">Сумма Stars</label><div class="stars-preview-row"><input id="starsAmount" type="number" inputmode="numeric" min="1" max="10000" value="${starsPreviewAmount}" aria-label="Визуальная сумма Stars"><button class="opt" data-select-stars>Выбрать</button></div><output id="starsSelection" aria-live="polite">Выбрано: ${starsPreviewAmount} Stars</output><small>Тестовый режим: запуск бесплатный, сумма не списывается и не влияет на исход.</small></section>`;
+}
+const ATMOSPHERE_OPTIONS={wallpaper:[["default","По теме"],["winter","Зимний лес"],["sky","Северное небо"],["space","Космос"]],particle:[["off","Нет"],["snow","Снег"],["crystal","Иней"],["glow","Сияние"]],intensity:[["low","Мало"],["medium","Средне"],["high","Много"]]};
+let atmosphere={wallpaper:"default",particle:"snow",intensity:"medium"};
+try{const saved=JSON.parse(localStorage.getItem("chill-atmosphere")||"{}");for(const k of Object.keys(ATMOSPHERE_OPTIONS))if(ATMOSPHERE_OPTIONS[k].some(x=>x[0]===saved[k]))atmosphere[k]=saved[k]}catch{}
+function paintAtmosphere(){
+ for(const [k,v] of Object.entries(atmosphere))document.documentElement.dataset[k]=v;
+ let layer=document.querySelector("#ambientParticles");if(!layer){layer=document.createElement("div");layer.id="ambientParticles";layer.className="ambient-particles";layer.setAttribute("aria-hidden","true");document.body.prepend(layer)}
+ const count=atmosphere.particle==="off"?0:({low:7,medium:14,high:24}[atmosphere.intensity]);
+ layer.innerHTML=Array.from({length:count},(_,i)=>`<i style="--x:${(i*37+7)%100}%;--y:${(i*53+13)%100}%;--s:${2+i%4}px;--d:${9+i%7}s;--delay:-${(i*3)%17}s"></i>`).join("");
 }
 function visibleGames() {
   return G.filter((g) => gameFilter === "Все" || gameFilter === g[2]);
