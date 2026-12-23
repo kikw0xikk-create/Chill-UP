@@ -627,9 +627,9 @@ img.icon-raster,img.nav-art{object-fit:contain;display:inline-block;filter:none;
 .collection-feature-arrow{position:absolute;right:9px;bottom:10px;color:#d9eff6;font-size:20px}
 .purchase-preview{opacity:.55}
 .motion-stage.motion-cow,.motion-stage.motion-rocket,.motion-stage.motion-flight{background-size:cover;background-position:center}
-.motion-stage.motion-cow{background-image:url('media/cow-stage.webp?v=17');background-position:center 73%}
-.motion-stage.motion-rocket{background-image:url('media/rocket-stage.webp?v=17');background-position:center 52%}
-.motion-stage.motion-flight{background-image:url('media/flight-stage.webp?v=17');background-position:center 50%}
+.motion-stage.motion-cow{background-image:url('media/cow-stage.webp?v=18');background-position:center 73%}
+.motion-stage.motion-rocket{background-image:url('media/rocket-stage.webp?v=18');background-position:center 52%}
+.motion-stage.motion-flight{background-image:url('media/flight-stage.webp?v=18');background-position:center 50%}
 .motion-cow .motion-grid,.motion-cow .road-snow,.motion-cow .road-lights,.motion-flight .motion-grid,.motion-rocket .motion-trail{display:none}
 .motion-cow .moving-object{width:40%;height:64%;bottom:7%;left:5%;filter:drop-shadow(0 6px 6px #113244bb)}
 .motion-rocket .moving-object{width:34%;height:65%;left:31%;bottom:5%;filter:drop-shadow(0 4px 11px #8cf7ff88);transform:none}
@@ -652,3 +652,21 @@ img.icon-raster,img.nav-art{object-fit:contain;display:inline-block;filter:none;
  .collection-feature-arrow{right:7px;bottom:8px}
 }
 @media(prefers-reduced-motion:reduce){.running .motion-rocket .moving-object,.running .motion-flight .moving-object{animation:none!important}}
+
+/* V18 — restrained materials and a different authored miniature scene for every card. */
+.tile .card-image,html[data-theme="aurora"] .tile .card-image{filter:none;opacity:1;object-position:center 25%}
+.tile:hover .card-image{transform:scale(1.025);filter:none}
+.tile:before{background:none;box-shadow:inset 0 0 0 1px #b4c7d31a}
+html[data-theme="aurora"] .tile:after{background:linear-gradient(transparent,#10151bec);height:45%}
+.hero-compact:after,html[data-theme="aurora"] .hero-compact:after{background:none}
+.hero-compact .hero-art img,html[data-theme="aurora"] .hero-compact .hero-art img{filter:none}
+.nav button.active img.nav-art{filter:none;transform:none;opacity:1}
+.nav img.nav-art{filter:none;opacity:.8}
+.currency-gram>.ui-icon,.currency-stars>.ui-icon,.currency-gram .currency-token>.ui-gram,.currency-stars .currency-token>.ui-star{filter:none}
+.motion-rocket .moving-object,.motion-flight .moving-object{filter:drop-shadow(0 6px 6px #0005)}
+.motion-cow .moving-object{filter:drop-shadow(0 6px 5px #172f3980)}
+@media(max-width:560px){
+ .hero-compact .hero-art{width:93%}
+ .hero-compact .hero-art img,html[data-theme="aurora"] .hero-compact .hero-art img{object-position:90% center;mask-image:linear-gradient(90deg,transparent 0%,transparent 11%,#000 55%)}
+ .grid .tile .tile-desc{right:25px;font-size:10.5px}
+}
