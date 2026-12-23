@@ -11,7 +11,7 @@ function art(name, cls = "") {
     '" src="media/' +
     name +
     ".webp" +
-    (name.startsWith("tg-") ? "" : "?v=21") +
+    (name.startsWith("tg-") ? "" : "?v=23") +
     '" alt="" decoding="async" loading="eager">'
   );
 }
@@ -102,6 +102,20 @@ const section = (label, aside = "") => `<div class="sectiontitle"><h2>${label}</
 function gameTile(g) {
   return `<button class="tile" data-go="${g[0]}" aria-label="${g[1]}">${art(g[0], "card-image")}<strong>${g[1]}</strong></button>`;
 }
+function achievementHint(k) {
+  const a=ACHIEVEMENTS[k]; if(!a)return "";
+  return `<section class="achievement-hint" id="achievementHint">${art(NFT[a.model][1])}<div><small>${earnedAchievements.has(k)?"Достижение получено":"Награда за первое прохождение"}</small><strong>${a.name}</strong><span>Демо-карточка · без денежной стоимости</span></div><button class="opt" data-go="inventory" aria-label="Коллекция достижений">${uiIcon("right")}</button></section>`;
+}
+function refreshAchievementHint(k){
+  const el=document.querySelector("#achievementHint");
+  if(el)el.outerHTML=achievementHint(k);
+}
+function achievementResult(k,won){
+  const a=awardAchievement(k,won);
+  if(!a)return won===false && ACHIEVEMENTS[k] ? '<small class="achievement-result-note">Достижение пока не открыто</small>' : "";
+  refreshAchievementHint(k);
+  return `<span class="achievement-result-note">${art(NFT[a.model][1])}<span>${a.fresh?"Открыто достижение":"Уже в коллекции"}<b>${a.name}</b></span></span>`;
+}
 function visibleGames() {
   return G.filter((g) => gameFilter === "Все" || gameFilter === g[2]);
 }
@@ -115,7 +129,7 @@ ${tabs(
   "game-filter",
   gameFilter,
 )}
-<div class="grid">${visibleGames().map(gameTile).join("")}</div>`;
+<div class="grid">${visibleGames().map(gameTile).join("")}</div><div class="pair collect-home-links"><button class="opt collection-home" data-go="cases">${uiIcon("grid")} 11 кейсов</button><button class="opt collection-home" data-go="inventory">${uiIcon("grid")} Колесо · ${earnedAchievements.size}/${Object.keys(ACHIEVEMENTS).length}</button></div>`;
 }
 const empty = (msg, attrs, cta) =>
   `<div class="panel empty">${uiIcon("search")}<h3>${msg}</h3><button class="opt" ${attrs}>${cta}</button></div>`;

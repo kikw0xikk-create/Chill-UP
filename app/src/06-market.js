@@ -3,6 +3,15 @@ function nftCard(i) {
   return `<article class="nft-card-shell"><button class="nftcard" data-nft="${i}" aria-label="${esc(n[0] + " · " + n[2])}"><div class="nft-art">${art(n[1])}</div><div class="nft-info"><strong>${n[0]}</strong><small>${n[2]}</small></div></button><button class="nft-heart icon-btn" data-favorite="${i}" aria-label="${favorites.has(i) ? "Убрать из избранного" : "В избранное"} · ${n[2]}" aria-pressed="${favorites.has(i)}">${uiIcon(favorites.has(i) ? "heartFilled" : "heart")}</button></article>`;
 }
 
+let wheelIndex=0;
+function collectionWheel(){
+  const entries=Object.entries(ACHIEVEMENTS), [k,a]=entries[wheelIndex];
+  const n=NFT[a.model];
+  return `<section class="achievement-gallery"><div class="sectiontitle"><h2>Достижения</h2><small>${earnedAchievements.size} / ${entries.length}</small></div><p class="footnote">Карточки за первое выполнение цели. Не настоящие NFT; не продаются и не выводятся.</p>
+  <div class="reward-wheel" aria-label="Колесо просмотра коллекции"><div class="wheel-ring" style="--spin:${-wheelIndex*360/entries.length}deg">${entries.map(([key,item],i)=>`<button class="wheel-item" style="--a:${i*360/entries.length}deg" data-wheel-select="${i}" aria-label="${item.name}" aria-pressed="${i===wheelIndex}">${art(NFT[item.model][1])}</button>`).join("")}</div><div class="wheel-center">${art(n[1])}</div></div>
+  <div class="wheel-readout"><button class="opt" data-wheel-step="-1" aria-label="Предыдущая карточка">${uiIcon("left")}</button><div><strong>${a.name}</strong><small>${earnedAchievements.has(k)?"Открыто":a.goal}</small></div><button class="opt" data-wheel-step="1" aria-label="Следующая карточка">${uiIcon("right")}</button></div>
+  <div class="achievement-list">${entries.map(([key,item])=>`<button class="achievement-row" data-go="${key}">${art(NFT[item.model][1])}<span><strong>${item.name}</strong><small>${earnedAchievements.has(key)?"Достижение получено":item.goal}</small></span><b>${earnedAchievements.has(key)?"Открыто":"Закрыто"}</b></button>`).join("")}</div></section>`;
+}
 function market(inventory = false) {
   const tab = inventory ? "Демо-коллекция" : marketTab,
     state = activeCatalog(),
@@ -27,6 +36,7 @@ function market(inventory = false) {
 
   return (
     title(inventory ? "Демо-коллекция" : "Каталог NFT", help("О моделях")) +
+    (inventory ? collectionWheel() + section("Примеры моделей") : "") +
     (!inventory
       ? tabs(
           [

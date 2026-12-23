@@ -4,9 +4,9 @@ const rules = {
   "О моделях":
     "Здесь собраны публичные изображения Telegram Gifts. Во вкладке «Демо» лежат три примера для Апгрейда. Избранное хранится на этом устройстве. Торговля и передача подарков отключены.",
   "Гостевой доступ":
-    "Это макет входа через Telegram. Проверка аккаунта и подключение кошелька недоступны. На устройстве сохраняются только выбранная тема и избранное.",
+    "Без настройки сервера доступен гостевой режим. Telegram Login проверяет личность на сервере; оплата и подключение кошелька отключены.",
   "О Chill UP":
-    "Версия 21. Бесплатные игры и просмотр коллекций. Здесь нет ставок, списаний, пополнения и вывода средств. Результаты игр не меняют баланс.",
+    "Версия 23. Бесплатные игры и просмотр коллекций. Здесь нет ставок, списаний, пополнения и вывода средств. Результаты игр не меняют баланс.",
 };
 function help(t) {
   return `<button class="icon-btn" data-info="${t}" aria-label="${t}">${uiIcon("info")}</button>`;
@@ -26,10 +26,10 @@ function account() {
   return (
     title("Профиль", help("О Chill UP")) +
     `<div class="account-grid"><section>
- <div class="account-banner">${art("fox")}<div><h2>Гость</h2><small>Без авторизации</small></div><button class="icon-btn" data-info="Гостевой доступ" aria-label="Гостевой доступ">${uiIcon("info")}</button></div>
- ${shortcut("telegram", "Вход через Telegram", "Макет авторизации", 'data-go="auth"')}
+ <div class="account-banner">${art("fox")}<div><h2>${esc(authUser?.name || "Гость")}</h2><small>${authUser?"Telegram · личность подтверждена":"Без авторизации"}</small></div><button class="icon-btn" data-info="Гостевой доступ" aria-label="Гостевой доступ">${uiIcon("info")}</button></div>
+ ${authUser?shortcut("telegram","Гостевой режим","Выйти",'data-auth-logout'):shortcut("telegram","Вход через Telegram",authConfig.oauth||authConfig.mini?"Вход или регистрация":"Сервер не подключён",'data-go="auth"')}
  ${section("Оформление")}${themePicker()}</section><section>
- ${section("Коллекция")}<div class="list">${shortcut("heart", "Избранное", String(favorites.size), "data-open-favorites")}${shortcut("grid", "Демо-коллекция", "3 модели", 'data-go="inventory"')}</div>
+ ${section("Коллекция")}<div class="list">${shortcut("heart", "Избранное", String(favorites.size), "data-open-favorites")}${shortcut("grid", "Демо-коллекция", earnedAchievements.size+" достижений", 'data-go="inventory"')}</div>
  ${section("Аккаунт")}<div class="list">${shortcut("wallet", "Кошелёк", "", 'data-go="wallet"')}${shortcut("history", "История операций", "", 'data-go="history"')}</div></section></div>`
   );
 }
@@ -56,7 +56,7 @@ function misc(p) {
   if (p === "auth")
     return (
       title("Вход через Telegram") +
-      `<div class="narrow"><div class="panel empty">${art("fox")}<h2>Гостевой доступ</h2><p>${rules["Гостевой доступ"]}</p><button disabled class="opt">${uiIcon("telegram")}Вход недоступен</button><button class="primary" data-back>Продолжить как гость</button></div></div>`
+      `<div class="narrow"><div class="panel empty">${art("fox")}<h2>${authUser?"Ваш аккаунт Telegram":"Вход или регистрация"}</h2><p>${authUser?esc(authUser.name):authConfig.oauth||authConfig.mini?"Войдите через Telegram: мы проверим вашу личность на сервере. Телефон не запрашиваем.":rules["Гостевой доступ"]}</p>${authError?'<p role="alert" class="footnote">'+esc(authError)+'</p>':""}${authUser?'<button class="primary" data-auth-logout>Выйти</button>':'<button class="primary" data-auth-login '+((authConfig.oauth||(authConfig.mini&&window.Telegram?.WebApp?.initData))?"":"disabled")+'>'+uiIcon("telegram")+'Войти через Telegram</button><button class="opt" data-back>Продолжить как гость</button>'}</div></div>`
     );
   if (p === "tasks")
     return (

@@ -58,6 +58,30 @@ let pickerMode = "source",
   pickerQuery = "",
   pickerCollection = "Все";
 const demoInventory = [1, 2, 5];
+// Non-transferable local achievements, not actual gifts or money.
+const ACHIEVEMENTS = Object.freeze({
+  cow: {name:"Снежная трасса", model:0, goal:"Победите в Коровке"},
+  flight: {name:"Северный пилот", model:3, goal:"Победите в Рейсе"},
+  rocket: {name:"Звёздный капитан", model:4, goal:"Победите в Ракетке"},
+  storm: {name:"Укротитель шторма", model:6, goal:"Завершите Шторм"},
+  manor: {name:"Хранитель особняка", model:7, goal:"Завершите Особняк"},
+  merge: {name:"Мастер Aurora", model:10, goal:"Соберите Aurora в Gift Merge"},
+  arena: {name:"Точный удар", model:11, goal:"Завершите Арену"}
+});
+const earnedAchievements = new Set();
+try {
+  const saved = JSON.parse(localStorage.getItem("chill-achievements") || "[]");
+  if (Array.isArray(saved)) saved.filter(k => Object.hasOwn(ACHIEVEMENTS, k)).forEach(k => earnedAchievements.add(k));
+} catch {}
+function awardAchievement(k, won) {
+  if (!won || !Object.hasOwn(ACHIEVEMENTS,k)) return null;
+  const fresh=!earnedAchievements.has(k);
+  if(fresh){
+    earnedAchievements.add(k);
+    try { localStorage.setItem("chill-achievements", JSON.stringify([...earnedAchievements])); } catch {}
+  }
+  return {fresh, ...ACHIEVEMENTS[k]};
+}
 let favorites = new Set();
 try {
   const saved = JSON.parse(localStorage.getItem("chill-favorites") || "[]");

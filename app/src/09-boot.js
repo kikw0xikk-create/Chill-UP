@@ -1,3 +1,27 @@
+// Only the same-origin authentication server enables network requests.
+const authEnabled=document.querySelector('meta[name="chill-auth"]')?.content==="enabled";
+let authUser=null,authConfig={oauth:false,mini:false},authBusy=false,authError=new URLSearchParams(location.search).get("auth")==="failed"?"Вход не завершён. Попробуйте ещё раз.":"";
+function authRender(){if(page==="auth"||page==="profile")render(false)}
+async function loadAuth(){
+ if(!authEnabled)return;
+ try{const response=await fetch("/auth/session",{credentials:"same-origin",cache:"no-store"});
+ if(!response.ok)throw Error();const result=await response.json();authUser=result.user||null;authConfig={oauth:!!result.oauth,mini:!!result.mini};}
+ catch{authError="Сервер авторизации недоступен."}
+ authRender();
+}
+async function authLogin(){
+ if(!authEnabled||authBusy)return;authBusy=true;authError="";
+ try{
+ const initData=window.Telegram?.WebApp?.initData;
+ if(authConfig.mini&&initData){const r=await fetch("/auth/miniapp",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData})});if(!r.ok)throw Error();authUser=(await r.json()).user;go("profile");}
+ else if(authConfig.oauth){location.assign("/auth/login");}
+ }catch{authError="Не удалось войти. Откройте Mini App заново или проверьте соединение.";authRender()}finally{authBusy=false}
+}
+async function authLogout(){
+ if(!authEnabled||authBusy)return;authBusy=true;
+ try{const r=await fetch("/auth/logout",{method:"POST",credentials:"same-origin"});if(!r.ok)throw Error();authUser=null;go("profile")}
+ catch{authError="Не удалось выйти. Попробуйте ещё раз.";authRender()}finally{authBusy=false}
+}
 // Route and dialog entries share browser history, including Telegram's BackButton.
 let stopScene = null;
 function render(scroll = true) {
@@ -163,6 +187,14 @@ document.addEventListener("click", (e) => {
   if (b?.id === "logo") e.preventDefault();
   if (!b || b.disabled) return;
   const d = b.dataset;
+  if(d.authLogin!==undefined){authLogin();return}
+  if(d.authLogout!==undefined){authLogout();return}
+  if (d.wheelSelect !== undefined || d.wheelStep !== undefined) {
+    const n=Object.keys(ACHIEVEMENTS).length; const before=wheelIndex;
+    wheelIndex=d.wheelSelect!==undefined ? Number(d.wheelSelect) : (wheelIndex+Number(d.wheelStep)+n)%n;
+    const gallery=document.querySelector(".achievement-gallery"); if(gallery){gallery.outerHTML=collectionWheel();const ring=document.querySelector(".wheel-ring");if(ring&&!reduceMotion.matches)ring.animate([{transform:"rotate("+(-before*360/n)+"deg)"},{transform:"rotate("+(-wheelIndex*360/n)+"deg)"}],{duration:300,easing:"ease-out"});}
+    return;
+  }
   if (d.back !== undefined) {
     back();
     return;
@@ -353,7 +385,7 @@ tg?.BackButton?.onClick(back);
 function game(k) {
   const g = G.find((x) => x[0] === k),
     arcade = !!SCENE_CONFIG[k];
-  return `<div class="gamegrid">${title(g[1], '<span class="game-tag">Бесплатно</span>')}${arcade ? freeScene(k) : puzzleView(k)}</div>`;
+  return `<div class="gamegrid">${title(g[1], '<span class="game-tag">Бесплатно</span>')}${arcade ? freeScene(k) : puzzleView(k)}${achievementHint(k)}</div>`;
 }
 function mountGame(k) {
   return SCENE_CONFIG[k] ? mountScene(k) : mountPuzzle(k);
@@ -362,3 +394,4 @@ function mountGame(k) {
 paintTheme();
 applyRoute();
 tg?.ready?.();
+loadAuth();

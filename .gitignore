@@ -5,3 +5,9 @@ art/rendered-sprites/
 
 node_modules/
 frontend_screenshots/
+
+.env
+.env.*
+!.env.example
+private-data/
+*.sqlite*

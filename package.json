@@ -1,11 +1,13 @@
 {
   "name": "chill-up",
-  "version": "21.0.0",
+  "version": "23.0.0",
   "private": true,
   "scripts": {
     "start": "python3 -m http.server 4173 --bind 127.0.0.1 --directory dist",
     "test": "node build.js && python3 qa/check_frontend.py && node qa/render-smoke.cjs && node qa/interactions.cjs && node qa/rounds.cjs && node qa/puzzles.cjs",
-    "build": "node build.js"
+    "build": "node build.js",
+    "start:auth": "node server/index.cjs",
+    "test:auth": "node qa/auth.cjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"
