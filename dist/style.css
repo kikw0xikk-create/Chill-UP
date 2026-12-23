@@ -466,3 +466,20 @@ html[data-theme="frost"] .tile:after{height:58%;background:linear-gradient(trans
  .guide-num{width:38px;min-width:38px;height:38px}
  .guide-num .ui-icon{width:21px;height:21px}
 }
+
+/* V13 — concise hero, natural spacing, legible at small widths. */
+.hero.hero-compact,html[data-theme="aurora"] .hero.hero-compact{min-height:210px;padding:24px 30px;align-content:center}
+.hero-compact .hero-copy{position:relative;z-index:2;display:grid;justify-items:start;gap:17px;width:57%;min-width:0}
+.hero-compact h1,html[data-theme="aurora"] .hero-compact h1{max-width:100%;margin:0;font-size:clamp(28px,4.4vw,47px);line-height:1.04;letter-spacing:-.02em;word-spacing:.06em;font-weight:840}
+.hero-compact h1 em{font-style:normal}
+.hero-compact .primary{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;padding:12px 16px}
+.hero-compact .primary .ui-icon{width:18px;height:18px}
+.hero-compact .hero-art{width:53%;right:0}
+@media(max-width:560px){
+ .hero.hero-compact,html[data-theme="aurora"] .hero.hero-compact{min-height:160px;padding:19px 16px;border-radius:20px}
+ .hero-compact .hero-copy{gap:14px;width:60%}
+ .hero-compact h1,html[data-theme="aurora"] .hero-compact h1{font-size:clamp(22px,6.6vw,32px);letter-spacing:-.015em;line-height:1.08}
+ .hero-compact .primary{font-size:12px;padding:11px 12px;border-radius:11px;gap:5px}
+ .hero-compact .primary .ui-icon{width:15px;height:15px}
+ .hero-compact .hero-art{width:55%;right:0}
+}
