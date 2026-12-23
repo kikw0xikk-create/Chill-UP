@@ -693,3 +693,20 @@ html[data-theme="aurora"] .tile:after{background:linear-gradient(transparent,#10
 @keyframes walk-bob{from{translate:0 0}to{translate:0 -4px}}
 @keyframes air-bob{from{translate:0 0}to{translate:0 -2px}}
 @media(prefers-reduced-motion:reduce){.interactive-scene.steering .moving-object{animation:none!important}}
+
+/* V20 — transparent, finite free-play challenges and accessible result states. */
+.interactive-scene .route-marker{position:absolute;z-index:5;transform:translate(-50%,-50%);width:35px;height:35px;border-radius:50%;border:2px solid #d5faff;background:#193b58d9;box-shadow:0 0 0 5px #bae9fc44,0 5px 15px #031622aa;color:#e4ffff;font-weight:800;font-size:15px;display:grid;place-items:center;transition:left .2s,top .2s;touch-action:manipulation}
+.interactive-scene .route-marker[hidden],.round-actions [hidden],.interactive-scene .round-result[hidden]{display:none!important}
+.round-actions{display:grid;grid-template-columns:1fr;gap:8px;width:min(100%,340px)}
+.round-actions .primary,.round-actions .opt{min-height:44px;width:100%;margin:0}
+.round-result{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:5px;padding:12px;background:#0a1e35d9;color:#edfaff;backdrop-filter:blur(4px);animation:round-reveal .32s ease-out both}
+.round-result img{height:42px;width:42px;object-fit:contain;filter:drop-shadow(0 3px 6px #0007)}
+.round-result strong{font-size:clamp(23px,6vw,32px);line-height:1.04}
+.round-result span{font-size:12px;font-weight:700}
+.round-result small{opacity:.75;font-size:10px}
+.round-win{background:linear-gradient(145deg,#123b37eb,#102b3ced);border:1px solid #a2edc988}
+.round-win strong{color:#aef7d1}
+.round-loss{background:linear-gradient(145deg,#422b3bed,#152c43ee);border:1px solid #e8afc988}
+.round-loss strong{color:#ffc0cc}
+@keyframes round-reveal{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.round-result{animation:none}}
