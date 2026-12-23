@@ -483,3 +483,60 @@ html[data-theme="frost"] .tile:after{height:58%;background:linear-gradient(trans
  .hero-compact .primary .ui-icon{width:15px;height:15px}
  .hero-compact .hero-art{width:55%;right:0}
 }
+
+/* V14 — actual deterministic visual comparison, not a random outcome or a bet. */
+.screen{animation-name:screen-fade}
+@keyframes screen-fade{from{opacity:0}to{opacity:1}}
+.gamevisual{overflow:hidden}
+.gamevisual .stage-content{position:relative}
+.scene-action{width:min(100%,340px);min-height:44px;position:relative;z-index:4;font-size:14px;box-shadow:0 6px 19px #0005;margin:2px 0 0}
+.scene-action:disabled{opacity:.55}
+.upgrade-studio{width:min(100%,340px);height:194px;position:relative;isolation:isolate;overflow:hidden;border:1px solid #a1e5ed38;border-radius:20px;background:radial-gradient(ellipse at 50% 40%,#36678983 0%,#15283d99 54%,#08151ed9 100%);display:grid;place-items:center}
+html[data-theme="aurora"] .upgrade-studio{background:radial-gradient(ellipse at 50% 40%,#43536b8c 0%,#28233c88 54%,#13151ddf 100%)}
+.comparison-halo{position:absolute;width:136px;aspect-ratio:1;border:1px solid #bcf8ed6b;border-radius:50%;box-shadow:0 0 24px #87dde34d,inset 0 0 17px #9bf4f234;background:conic-gradient(transparent 0 25%,#93e7f2a0 29%,transparent 35% 64%,#c2aafa99 69%,transparent 76%);z-index:0}
+.comparison-halo:after{content:"";position:absolute;inset:9px;border:1px dashed #bff7ff67;border-radius:50%}
+.comparison-models{position:relative;display:flex;align-items:center;justify-content:center;gap:14px;width:100%;height:100%;padding:15px 20px 34px}
+.comparison-models img{width:42%;max-height:120px;object-fit:contain;filter:drop-shadow(0 10px 12px #0007)}
+.comparison-placeholder{width:68px;height:68px;display:grid;place-items:center;border:1px solid #b7eef24a;border-radius:22px;background:#10293b9c}
+.comparison-placeholder .ui-icon{width:40px;height:40px;color:#c5f8ee}
+.comparison-label{position:absolute;bottom:15px;left:8px;right:8px;font-size:12px;font-weight:700;color:#e5f6fb;text-align:center}
+.comparison-progress{position:absolute;bottom:0;left:0;right:0;height:3px;background:#a4ecf11a}
+.comparison-progress i{height:100%;width:0;display:block;background:linear-gradient(90deg,#79e5ee,#c0afff)}
+.running .comparison-halo{animation:studio-orbit var(--demo-duration,2700ms) linear both}
+.running .comparison-source{animation:studio-model-a var(--demo-duration,2700ms) ease-in-out both}
+.running .comparison-target{animation:studio-model-b var(--demo-duration,2700ms) ease-in-out both}
+.running .comparison-progress i{animation:comparison-progress var(--demo-duration,2700ms) linear both}
+@keyframes studio-orbit{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes studio-model-a{0%,100%{transform:translateY(0)}30%{transform:translateY(-13px) scale(1.13)}60%{transform:translateY(3px) scale(.93)}}
+@keyframes studio-model-b{0%,100%{transform:translateY(0)}30%{transform:translateY(3px) scale(.93)}60%{transform:translateY(-13px) scale(1.13)}}
+@keyframes comparison-progress{to{width:100%}}
+/* Cow scene: sideways motion across snowy scenery, with visible road parallax. */
+.motion-cow{background:linear-gradient(180deg,#193c5b 0%,#4696a5 35%,#b1dae6 35%,#6b9eb6 100%);overflow:hidden}
+.motion-cow .motion-grid{inset:35% -8% 12%;transform:none;border:0;border-top:4px solid #dfeefa;border-bottom:4px solid #dfeefa;background:repeating-linear-gradient(90deg,transparent 0 28px,#dcf2fae6 28px 44px,transparent 44px 62px) 0 33%/100% 2px no-repeat,repeating-linear-gradient(90deg,transparent 0 28px,#dcf2fae6 28px 44px,transparent 44px 62px) 0 68%/100% 2px no-repeat,linear-gradient(180deg,#537084,#31485e);z-index:0}
+.motion-cow .motion-grid:after{background:repeating-linear-gradient(90deg,transparent 0 25px,#b0d1e217 26px 28px,transparent 30px 52px);opacity:.7}
+.road-snow{position:absolute;top:7%;height:40%;width:58%;opacity:.8;background:repeating-conic-gradient(from 25deg at 50% 80%,#d1f6fc 0deg 14deg,#548b9d 14deg 31deg,transparent 31deg 55deg);clip-path:polygon(0 100%,8% 15%,16% 100%,26% 0,38% 100%,50% 26%,60% 100%,75% 4%,84% 100%,95% 35%,100% 100%);z-index:0}
+.snow-left{left:-6%}.snow-right{right:-9%;transform:scaleX(-1)}
+.road-lights{position:absolute;inset:0;background:radial-gradient(circle,#fff 1px,transparent 2px) 0 0/47px 41px;opacity:.38;z-index:1;pointer-events:none}
+.motion-cow .moving-object{width:38%;height:65%;left:5%;bottom:16%;transform:none;object-fit:contain}
+.running .motion-cow .moving-object{animation:cow-crossing var(--demo-duration,3100ms) linear both}
+.running .motion-cow .motion-grid:after{animation:road-move var(--demo-duration,3100ms) linear both}
+.running .road-lights{animation:snow-fall var(--demo-duration,3100ms) linear both}
+@keyframes cow-crossing{0%{left:5%;transform:translateY(0)}18%{left:15%;transform:translateY(-7px) rotate(-3deg)}36%{left:29%;transform:translateY(0)}54%{left:40%;transform:translateY(-8px) rotate(3deg)}72%{left:52%;transform:translateY(0)}89%{left:58%;transform:translateY(-6px)}100%{left:58%;transform:translateY(0)}}
+@keyframes road-move{to{background-position:-140px 0}}
+@keyframes snow-fall{to{background-position:-28px 46px}}
+/* Keep the main action in normal flow on all mobile widths; no fixed child inside a transformed screen. */
+@media(max-width:900px){
+ .gamegrid{grid-template-columns:minmax(0,1fr)}
+ .gamegrid:has(#gameVisual) .controls>.primary{position:relative;inset:auto;width:100%;max-width:none;z-index:1}
+ .shell:has(#gameVisual){padding-bottom:calc(118px + env(safe-area-inset-bottom))}
+ html:has(#gameVisual){scroll-padding-bottom:118px}
+ .gamegrid:has(#gameVisual) .controls .selection-summary{display:none}
+ .gamegrid:has(#gameVisual) .gamevisual{min-height:0;padding:14px 10px 24px}
+ .gamegrid:has(#gameVisual) .gamevisual .stage-content{padding-top:28px;padding-bottom:15px;gap:9px}
+ .gamegrid:has(#gameVisual) .motion-stage{height:clamp(170px,46vw,230px)}
+ .upgrade-studio{height:168px}
+ .comparison-halo{width:118px}
+ .comparison-models img{max-height:100px}
+ .scene-action{font-size:13px;width:100%;min-height:45px;padding:11px 15px}
+}
+@media(prefers-reduced-motion:reduce){.running .comparison-halo,.running .comparison-source,.running .comparison-target,.running .comparison-progress i,.running .road-lights,.running .motion-cow .motion-grid:after{animation:none!important}}
