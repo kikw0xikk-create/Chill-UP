@@ -44,3 +44,11 @@ const index=fs.readFileSync(path.join(__dirname,'../dist/index.html'),'utf8');
 assert.equal((index.match(/class="ui-icon"/g)||[]).length,6);
 assert(!/<button data-go="(?:home|cases|market|bonuses|profile)"><span>/.test(index));
 console.log('All 7 game filters and 6 SVG icons passed.');
+
+run("go('profile',false)");for(const name of ['book','heart','shield','eye','info'])assert.match(read(),new RegExp('ui-'+name));
+run("go('wallet',false)");for(const name of ['snow','deposit','withdraw','history'])assert.match(read(),new RegExp('ui-'+name));
+run("go('tasks',false)");for(const name of ['palette','image','cases','wallet'])assert.match(read(),new RegExp('ui-'+name));
+run("go('market',false)");assert.match(read(),/ui-search/);assert.match(read(),/ui-heart/);
+run("go('home',false)");assert.match(read(),/tile-desc/);
+for(const route of routes){ctx.location.hash='#'+route;history.state=null;run('applyRoute()');assert(!read().includes('undefined'),route+': icon undefined')}
+console.log('V12 icon paths and all dynamic templates passed.');
