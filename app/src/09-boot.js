@@ -37,7 +37,7 @@ function render(scroll = true) {
         ? "market"
         : page === "history"
           ? "wallet"
-          : ["inventory", "auth", "tasks", "bonuses"].includes(page)
+          : ["inventory", "auth", "tasks", "bonuses", "admin"].includes(page)
             ? "profile"
             : nav.some((x) => x[0] === page)
               ? page
@@ -54,7 +54,9 @@ function render(scroll = true) {
         ? caseCatalog()
         : page === "caseDetail"
           ? caseDetail()
-          : page === "profile"
+          : page === "admin"
+            ? adminView()
+            : page === "profile"
             ? account()
             : page === "market"
               ? market(false)
@@ -140,6 +142,7 @@ function back() {
       caseDetail: "cases",
       nftDetail: "market",
       inventory: "profile",
+      admin: "profile",
       auth: "profile",
       history: "wallet",
       tasks: "profile",
@@ -170,6 +173,7 @@ function applyRoute() {
       "auth",
       "market",
       "inventory",
+      "admin",
       ...G.map((x) => x[0]),
     ];
     go(valid.includes(h) ? h : "home", false);
@@ -187,6 +191,8 @@ document.addEventListener("click", (e) => {
   if (b?.id === "logo") e.preventDefault();
   if (!b || b.disabled) return;
   const d = b.dataset;
+  if(d.caseClaim!==undefined){const i=casePool()[caseIndex()];if(grantModel(i,"кейс "+cases[selectedCase][0])){toast("Демо-карточка добавлена в коллекцию");b.disabled=true;b.textContent="Модель в демо-коллекции"}return}
+  if(d.adminAction){handleAdminAction(d.adminAction,b);return}
   if(d.authLogin!==undefined){authLogin();return}
   if(d.authLogout!==undefined){authLogout();return}
   if (d.wheelSelect !== undefined || d.wheelStep !== undefined) {

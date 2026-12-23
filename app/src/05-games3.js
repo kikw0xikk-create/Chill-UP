@@ -40,6 +40,7 @@ function shiftPreview(delta) {
     const item = caseCurrent();
     model.textContent = item[0] + " · " + item[2];
   }
+  const claim=document.querySelector("#caseClaim");if(claim){claim.disabled=testState.models.includes(casePool()[caseIndex()]);claim.textContent=claim.disabled?"Модель в демо-коллекции":"Добавить выбранную демо-карточку"}
   const pos = document.querySelector("#casePosition");
   if (pos) pos.textContent = casePosition();
   const detail = document.querySelector("#currentModel");
@@ -80,7 +81,7 @@ const picker = document.querySelector("#nftPicker");
 function renderPicker() {
   let source =
       pickerMode === "source"
-        ? demoInventory
+        ? testState.models
         : NFT.map((_, i) => i).filter((i) => i !== upgradeSelection.source),
     matches = source.filter(
       (i) =>
@@ -175,8 +176,8 @@ function caseDetail() {
  <div class="case-reel" id="caseReel">${reelHtml()}</div>
  <button class="icon-btn" data-reel="1" aria-label="Следующая модель">${uiIcon("right")}</button></div>
  <button id="currentModel" data-nft="${pool[caseIndex()]}"><span id="caseModelLabel" aria-live="polite">${item[0]} · ${item[2]}</span>${uiIcon("right")}</button>
- <small id="casePosition">${casePosition()}</small></div>
- <section>${section("Состав кейса")}<div class="list pool">${pool.map((n, j) => `<button data-case-position="${j}" aria-pressed="${j === caseIndex()}">${art(NFT[n][1])}<strong>${NFT[n][0]}</strong><small>${NFT[n][2]}</small>${uiIcon("eye")}</button>`).join("")}</div><p class="footnote">Только просмотр. Покупки и выдача NFT отключены.</p></section></div>`
+ <small id="casePosition">${casePosition()}</small><button class="primary" data-case-claim id="caseClaim" ${testState.models.includes(pool[caseIndex()])?"disabled":""}>${testState.models.includes(pool[caseIndex()])?"Модель в демо-коллекции":"Добавить выбранную демо-карточку"}</button></div>
+ <section>${section("Состав кейса")}<div class="list pool">${pool.map((n, j) => `<button data-case-position="${j}" aria-pressed="${j === caseIndex()}">${art(NFT[n][1])}<strong>${NFT[n][0]}</strong><small>${NFT[n][2]}</small>${uiIcon("eye")}</button>`).join("")}</div><p class="footnote">Выбор открыт: можно сохранить демонстрационную карточку. Настоящие NFT, оплата и случайные призы отключены.</p></section></div>`
   );
 }
 function bindReel() {

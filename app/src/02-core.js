@@ -11,7 +11,7 @@ function art(name, cls = "") {
     '" src="media/' +
     name +
     ".webp" +
-    (name.startsWith("tg-") ? "" : "?v=23") +
+    (name.startsWith("tg-") ? "" : "?v=24") +
     '" alt="" decoding="async" loading="eager">'
   );
 }
@@ -104,17 +104,17 @@ function gameTile(g) {
 }
 function achievementHint(k) {
   const a=ACHIEVEMENTS[k]; if(!a)return "";
-  return `<section class="achievement-hint" id="achievementHint">${art(NFT[a.model][1])}<div><small>${earnedAchievements.has(k)?"Достижение получено":"Награда за первое прохождение"}</small><strong>${a.name}</strong><span>Демо-карточка · без денежной стоимости</span></div><button class="opt" data-go="inventory" aria-label="Коллекция достижений">${uiIcon("right")}</button></section>`;
+  return `<section class="achievement-hint" id="achievementHint">${art("won")}<div><small>${earnedAchievements.has(k)?"Медаль получена":"Цель мастерства · "+(testState.progress[k]||0)+"/"+MASTERY_GOAL}</small><strong>${a.name}</strong><span>${needsPerfect(k)?"Три победы и хотя бы один идеальный раунд 6/6":"Три успешных прохождения"}</span></div><button class="opt" data-go="inventory" aria-label="Коллекция достижений">${uiIcon("right")}</button></section>`;
 }
 function refreshAchievementHint(k){
   const el=document.querySelector("#achievementHint");
   if(el)el.outerHTML=achievementHint(k);
 }
-function achievementResult(k,won){
-  const a=awardAchievement(k,won);
+function achievementResult(k,won,score){
+  const a=awardAchievement(k,won,score);
   if(!a)return won===false && ACHIEVEMENTS[k] ? '<small class="achievement-result-note">Достижение пока не открыто</small>' : "";
   refreshAchievementHint(k);
-  return `<span class="achievement-result-note">${art(NFT[a.model][1])}<span>${a.fresh?"Открыто достижение":"Уже в коллекции"}<b>${a.name}</b></span></span>`;
+  return `<span class="achievement-result-note">${art("won")}<span>${a.fresh?"Медаль получена":a.points?"+1 очко мастерства · "+a.progress+"/"+MASTERY_GOAL:earnedAchievements.has(k)?"Медаль уже получена":"Нужен идеальный раунд 6/6"}<b>${a.name}</b></span></span>`;
 }
 function visibleGames() {
   return G.filter((g) => gameFilter === "Все" || gameFilter === g[2]);

@@ -68,20 +68,46 @@ const ACHIEVEMENTS = Object.freeze({
   merge: {name:"Мастер Aurora", model:10, goal:"Соберите Aurora в Gift Merge"},
   arena: {name:"Точный удар", model:11, goal:"Завершите Арену"}
 });
-const earnedAchievements = new Set();
-try {
-  const saved = JSON.parse(localStorage.getItem("chill-achievements") || "[]");
-  if (Array.isArray(saved)) saved.filter(k => Object.hasOwn(ACHIEVEMENTS, k)).forEach(k => earnedAchievements.add(k));
-} catch {}
-function awardAchievement(k, won) {
-  if (!won || !Object.hasOwn(ACHIEVEMENTS,k)) return null;
-  const fresh=!earnedAchievements.has(k);
-  if(fresh){
-    earnedAchievements.add(k);
-    try { localStorage.setItem("chill-achievements", JSON.stringify([...earnedAchievements])); } catch {}
-  }
-  return {fresh, ...ACHIEVEMENTS[k]};
+// Public demo: browser-local sandbox data, not a financial ledger.
+const TEST_KEY="chill-owner-sandbox-v24", MASTERY_GOAL=3;
+function freshTestState(){return {stars:0,gram:0,points:0,progress:{},perfect:{},models:[],log:[]}}
+let testState=freshTestState();
+try{
+ const raw=JSON.parse(localStorage.getItem(TEST_KEY)||"null");
+ if(raw&&typeof raw==="object"){
+   for(const k of ["stars","gram","points"])if(Number.isSafeInteger(raw[k])&&raw[k]>=0&&raw[k]<=1000000)testState[k]=raw[k];
+   for(const k of Object.keys(ACHIEVEMENTS)){const n=raw.progress?.[k];if(Number.isInteger(n)&&n>=0&&n<=MASTERY_GOAL)testState.progress[k]=n;if(raw.perfect?.[k]===true)testState.perfect[k]=true;}
+   if(Array.isArray(raw.models))testState.models=[...new Set(raw.models.filter(i=>Number.isInteger(i)&&i>=0&&i<NFT.length))];
+   if(Array.isArray(raw.log))testState.log=raw.log.filter(x=>x&&typeof x.message==="string"&&Number.isFinite(x.time)).slice(0,40);
+ }
+}catch{}
+const needsPerfect=k=>["cow","flight","rocket"].includes(k);
+const isMastered=k=>(testState.progress[k]||0)>=MASTERY_GOAL&&(!needsPerfect(k)||!!testState.perfect[k]);
+const earnedAchievements=new Set(Object.keys(ACHIEVEMENTS).filter(isMastered));
+function recordTest(message){testState.log.unshift({message,time:Date.now()});testState.log=testState.log.slice(0,40);persistTestState()}
+function persistTestState(){try{localStorage.setItem("chill-owner-sandbox-v24",JSON.stringify(testState))}catch{}}
+function awardAchievement(k,won,score){
+ if(!Object.hasOwn(ACHIEVEMENTS,k)||!won)return null;
+ const completed=earnedAchievements.has(k),before=testState.progress[k]||0;
+ if(completed)return {fresh:false,points:0,progress:before,...ACHIEVEMENTS[k]};
+ testState.progress[k]=Math.min(MASTERY_GOAL,before+1);
+ if(needsPerfect(k)&&score===6)testState.perfect[k]=true;
+ const points=before<MASTERY_GOAL?1:0;testState.points+=points;
+ const fresh=isMastered(k);if(fresh)earnedAchievements.add(k);
+ recordTest(ACHIEVEMENTS[k].name+": "+testState.progress[k]+"/"+MASTERY_GOAL+(fresh?" · медаль открыта":"")+(points?" · +1 очко мастерства":""));
+ return {fresh,points,progress:testState.progress[k],...ACHIEVEMENTS[k]};
 }
+function grantTestBalance(type,amount){
+ if(!["stars","gram","points"].includes(type)||!Number.isSafeInteger(amount)||amount===0||Math.abs(amount)>10000)return false;
+ const next=testState[type]+amount;if(next<0||next>1000000)return false;testState[type]=next;
+ recordTest((amount>0?"+":"")+amount+" · "+({stars:"тест. Stars",gram:"тест. GRAM",points:"очки мастерства"}[type]));return true;
+}
+function grantModel(i,source){
+ if(!Number.isInteger(i)||i<0||i>=NFT.length||testState.models.includes(i))return false;
+ testState.models.push(i);recordTest("Демо-карточка: "+NFT[i][0]+" · "+NFT[i][2]+" · "+source);return true;
+}
+function removeModel(i){if(!testState.models.includes(i))return false;testState.models=testState.models.filter(x=>x!==i);recordTest("Снята демо-карточка: "+NFT[i][0]);return true}
+function resetSandbox(){testState=freshTestState();earnedAchievements.clear();recordTest("Тестовый профиль сброшен")}
 let favorites = new Set();
 try {
   const saved = JSON.parse(localStorage.getItem("chill-favorites") || "[]");

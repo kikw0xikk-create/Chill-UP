@@ -6,11 +6,10 @@ function nftCard(i) {
 let wheelIndex=0;
 function collectionWheel(){
   const entries=Object.entries(ACHIEVEMENTS), [k,a]=entries[wheelIndex];
-  const n=NFT[a.model];
-  return `<section class="achievement-gallery"><div class="sectiontitle"><h2>Достижения</h2><small>${earnedAchievements.size} / ${entries.length}</small></div><p class="footnote">Карточки за первое выполнение цели. Не настоящие NFT; не продаются и не выводятся.</p>
-  <div class="reward-wheel" aria-label="Колесо просмотра коллекции"><div class="wheel-ring" style="--spin:${-wheelIndex*360/entries.length}deg">${entries.map(([key,item],i)=>`<button class="wheel-item" style="--a:${i*360/entries.length}deg" data-wheel-select="${i}" aria-label="${item.name}" aria-pressed="${i===wheelIndex}">${art(NFT[item.model][1])}</button>`).join("")}</div><div class="wheel-center">${art(n[1])}</div></div>
-  <div class="wheel-readout"><button class="opt" data-wheel-step="-1" aria-label="Предыдущая карточка">${uiIcon("left")}</button><div><strong>${a.name}</strong><small>${earnedAchievements.has(k)?"Открыто":a.goal}</small></div><button class="opt" data-wheel-step="1" aria-label="Следующая карточка">${uiIcon("right")}</button></div>
-  <div class="achievement-list">${entries.map(([key,item])=>`<button class="achievement-row" data-go="${key}">${art(NFT[item.model][1])}<span><strong>${item.name}</strong><small>${earnedAchievements.has(key)?"Достижение получено":item.goal}</small></span><b>${earnedAchievements.has(key)?"Открыто":"Закрыто"}</b></button>`).join("")}</div></section>`;
+    return `<section class="achievement-gallery"><div class="sectiontitle"><h2>Достижения</h2><small>${earnedAchievements.size} / ${entries.length}</small></div><p class="footnote">Медали за мастерство, не NFT. Очки: ${testState.points}. Без денежной стоимости.</p>
+  <div class="reward-wheel" aria-label="Колесо просмотра коллекции"><div class="wheel-ring" style="--spin:${-wheelIndex*360/entries.length}deg">${entries.map(([key,item],i)=>`<button class="wheel-item" style="--a:${i*360/entries.length}deg" data-wheel-select="${i}" aria-label="${item.name}" aria-pressed="${i===wheelIndex}">${art("won")}</button>`).join("")}</div><div class="wheel-center">${art("won")}</div></div>
+  <div class="wheel-readout"><button class="opt" data-wheel-step="-1" aria-label="Предыдущая карточка">${uiIcon("left")}</button><div><strong>${a.name}</strong><small>${earnedAchievements.has(k)?"Открыто":(testState.progress[k]||0)+"/"+MASTERY_GOAL+" побед"}</small></div><button class="opt" data-wheel-step="1" aria-label="Следующая карточка">${uiIcon("right")}</button></div>
+  <div class="achievement-list">${entries.map(([key,item])=>`<button class="achievement-row" data-go="${key}">${art("won")}<span><strong>${item.name}</strong><small>${earnedAchievements.has(key)?"Медаль получена":(testState.progress[key]||0)+"/"+MASTERY_GOAL+" побед"}</small></span><b>${earnedAchievements.has(key)?"Открыто":"Закрыто"}</b></button>`).join("")}</div></section>`;
 }
 function market(inventory = false) {
   const tab = inventory ? "Демо-коллекция" : marketTab,
@@ -18,7 +17,7 @@ function market(inventory = false) {
     all = NFT.map((n, i) => ({ n, i }));
   const source =
     inventory || tab === "Демо-коллекция"
-      ? all.filter((x) => demoInventory.includes(x.i))
+      ? all.filter((x) => testState.models.includes(x.i))
       : tab === "Избранное"
         ? all.filter((x) => favorites.has(x.i))
         : all;
@@ -36,7 +35,7 @@ function market(inventory = false) {
 
   return (
     title(inventory ? "Демо-коллекция" : "Каталог NFT", help("О моделях")) +
-    (inventory ? collectionWheel() + section("Примеры моделей") : "") +
+    (inventory ? collectionWheel() + section("Модели из кейсов") : "") +
     (!inventory
       ? tabs(
           [
@@ -65,9 +64,9 @@ function market(inventory = false) {
    ],
    state.sort,
  )}
- </div></div>${tab === "Демо-коллекция" ? '<p class="footnote">Примеры для просмотра. Владение не подтверждено.</p>' : ""}
+ </div></div>${tab === "Демо-коллекция" ? '<p class="footnote">Демо-карточки, выбранные в кейсах или выданные в админке. Реальное владение не подтверждено.</p>' : ""}
  <div class="nftgrid">${filtered.map(({ i }) => nftCard(i)).join("")}</div>
- ${filtered.length ? "" : source.length ? empty("Ничего не найдено", 'data-market-reset="all"', "Сбросить фильтры") : empty("В избранном пока пусто", 'data-market-tab="Витрина"', "К моделям")}
+ ${filtered.length ? "" : source.length ? empty("Ничего не найдено", 'data-market-reset="all"', "Сбросить фильтры") : empty(inventory?"В коллекции пока нет моделей":"В избранном пока пусто", inventory?'data-go="cases"':'data-market-tab="Витрина"', inventory?"К кейсам":"К моделям")}
  <p class="footnote">Графика авторов Telegram Gifts · <a target="_blank" rel="noopener noreferrer" href="https://github.com/ssamy2/TelegramGiftsAssests">ssamy2 / TelegramGiftsAssests</a></p>`
   );
 }

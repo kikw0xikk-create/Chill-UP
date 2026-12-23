@@ -1,0 +1,18 @@
+const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");const store=new Map();
+const src=fs.readFileSync("app/src/02a-data.js","utf8");
+const ctx=()=>{const c=vm.createContext({localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},console,Date});vm.runInContext(src,c);return c};
+let c=ctx(),r=s=>vm.runInContext(s,c);
+assert.equal(r("testState.points"),0);
+assert.equal(r("awardAchievement('cow',false,2)"),null);
+assert.equal(r("awardAchievement('cow',true,5).fresh"),false);
+r("awardAchievement('cow',true,5);awardAchievement('cow',true,5)");
+assert.equal(r("testState.points"),3);assert.equal(r("earnedAchievements.has('cow')"),false);
+assert.equal(r("awardAchievement('cow',true,6).fresh"),true);
+assert.equal(r("testState.points"),3);assert.equal(r("awardAchievement('cow',true,6).points"),0);
+assert.equal(r("grantTestBalance('stars',100)"),true);assert.equal(r("grantTestBalance('stars',-101)"),false);
+assert.equal(r("grantTestBalance('gram',10001)"),false);assert.equal(r("grantTestBalance('gram',5)"),true);
+assert.equal(r("grantModel(0,'test')"),true);assert.equal(r("grantModel(0,'test')"),false);
+assert.equal(r("grantModel(100,'test')"),false);assert.equal(r("DISPLAY_CURRENCIES.stars.value"),"0");
+c=ctx();assert.equal(r("testState.stars"),100);assert.equal(r("earnedAchievements.has('cow')"),true);assert.equal(r("testState.models[0]"),0);
+assert.equal(r("removeModel(0)"),true);r("resetSandbox()");assert.equal(r("testState.points+testState.stars+testState.gram"),0);assert.equal(r("earnedAchievements.size"),0);
+console.log("Sandbox progression, perfect goal, demo grants, duplicate protection, persistence, real balance separation and reset passed");
