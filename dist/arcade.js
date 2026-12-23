@@ -101,12 +101,11 @@ function freeScene(k) {
  <div class="scene-status" role="status" id="stageStatus" hidden></div>
  <div id="roundResult" class="round-result" role="status" aria-live="polite" hidden></div>
  </div>
- <div class="scene-details"><h2>${c.target}</h2><p>${c.hint}</p></div><div class="auto-config"><span id="sceneVariant" class="scene-variant" aria-live="polite">Погода и маршрут обновятся при запуске</span></div>
- <div class="round-actions">
+ <div class="round-actions" aria-label="Управление раундом">
  <button class="primary" data-round-start disabled>Загрузка…</button>
- <div class="scene-pad auto-pad" hidden><button class="opt" data-pause aria-label="Пауза">${uiIcon("pause")} Пауза</button></div>
+ <div class="scene-pad auto-pad" hidden><span class="round-playing" role="status">Раунд идёт</span><button class="opt" data-pause aria-label="Пауза">${uiIcon("pause")} Пауза</button></div>
  <button class="opt" data-go="home" hidden>К играм</button>
- </div></article>`;
+ </div><div class="scene-details"><h2>${c.target}</h2><p>${c.hint}</p></div><div class="auto-config"><span id="sceneVariant" class="scene-variant" aria-live="polite">Погода и маршрут обновятся при запуске</span></div></article>`;
 }
 function mountScene(k) {
   const cow = k === "cow",
@@ -146,7 +145,7 @@ function mountScene(k) {
   const reduced = reduceMotion.matches;
   const ready = Promise.all(
     [land, sprite].map((im, i) => {
-      im.src = "media/" + k + (i ? "-sprite" : "-stage") + ".webp?v=32";
+      im.src = "media/" + k + (i ? "-sprite" : "-stage") + ".webp?v=33";
       return im.decode();
     }),
   );
@@ -179,8 +178,13 @@ function mountScene(k) {
       else if (i >= step) m.className = "";
     });
   }
+  function lockPreview(locked){
+    const amount=$('#starsAmount'), choose=$('[data-select-stars]');
+    if(amount)amount.disabled=locked;
+    if(choose)choose.disabled=locked;
+  }
   function startRound() {
-    if (state === "running" || state === "loading") return;
+    if (!["ready","paused","won","lost"].includes(state)) return;
     if (state !== "paused") {
       // Free animation only, independent of the displayed Stars input.
       autoMode=freeVisualOutcome();
@@ -199,6 +203,7 @@ function mountScene(k) {
     held = null;
     drag = null;
     scene.dataset.round = state;
+    lockPreview(true);action.disabled=true;
     result.hidden = action.hidden = quit.hidden = true;
     pad.hidden = false;
     status.hidden = true;
@@ -214,7 +219,7 @@ function mountScene(k) {
     pad.hidden = true;
     result.hidden = action.hidden = quit.hidden = false;
     result.innerHTML = uiIcon("pause") + "<strong>Пауза</strong><span>Пройдено " + step + " из 6</span>";
-    action.textContent = "Продолжить";
+    action.textContent = "Продолжить";action.disabled=false;
   }
   function finishRound() {
     $(".scene-details").hidden = true;
@@ -223,8 +228,8 @@ function mountScene(k) {
     pad.hidden = status.hidden = true;
     result.hidden = action.hidden = quit.hidden = false;
     result.innerHTML = `${art(state)}<strong>${state === "won" ? "Маршрут завершён" : "Маршрут прерван"}</strong><span>${k==="rocket"?((autoMode==="full"?"100% маршрута":"0,5% маршрута")+" · Кристаллы "+hits+" из 6"):SCENE_CONFIG[k].label+" · "+hits+" из 6"}</span>`;
-    action.textContent = "Повторить";
-    action.focus({ preventScroll: true });
+    action.textContent = "Повторить";action.disabled=false;lockPreview(false);
+    if(!document.hidden)action.focus({ preventScroll: true });
   }
   action.onclick = startRound;
   $("[data-pause]").onclick = pause;

@@ -155,8 +155,9 @@ function stormDemo({ board, actions, output, handlers, finish, animate }) {
   setPositions();
   actions.innerHTML = btn("storm", "Начать");
   handlers.storm = () => {
+    if(active||ended)return;
     active = true;
-    actions.innerHTML = btn("restart", "Начать заново", "opt");
+    actions.innerHTML = btn("home", "К играм", "opt");
     orbs.forEach((b) => (b.disabled = false));
     board.classList.add("spinning");
     output("Следующая льдина · 1");
@@ -291,7 +292,7 @@ function minesDemo({ board, actions, handlers, finish, output }) {
     }).join("");
     actions.innerHTML =
       `<div class="strip">${["Открыть", "Флажок"].map((x, i) => `<button class="chip" data-action="mode" data-mark="${i}" aria-pressed="${marking === !!i}">${x}</button>`).join("")}</div>` +
-      btn("restart", uiIcon("refresh") + '<span class="sr-only">Сначала</span>', "opt");
+      btn("home", "К играм", "opt");
     output(`Открыто ${opened.size} из 21 · Флаги ${flags.size}/4`);
   }
   clear(12);
@@ -402,7 +403,7 @@ function mergeDemo({ board, actions, output, handlers, finish }) {
   }
   paint();
   output("Соединено пар · 0 из 5");
-  actions.innerHTML = btn("restart", "Начать заново", "opt");
+  actions.innerHTML = btn("home", "К играм", "opt");
   handlers.combine = (b) => {
     const i = +b.dataset.index;
     if (i === selected) {

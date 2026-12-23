@@ -11,7 +11,7 @@ function art(name, cls = "") {
     '" src="media/' +
     name +
     ".webp" +
-    (name.startsWith("tg-") ? "" : "?v=32") +
+    (name.startsWith("tg-") ? "" : "?v=33") +
     '" alt="" decoding="async" loading="eager">'
   );
 }

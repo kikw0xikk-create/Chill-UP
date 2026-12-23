@@ -41,7 +41,7 @@ function shiftPreview(delta) {
     model.textContent = item[0] + " · " + item[2];
   }
   const claim=document.querySelector("#caseClaim");if(claim){claim.hidden=true;claim.disabled=testState.models.includes(casePool()[caseIndex()]);claim.textContent=claim.disabled?"Карточка сохранена":"Сохранить карточку"}
-  const opening=document.querySelector("#caseOpen");if(opening)opening.textContent="Открыть кейс";
+  const opening=document.querySelector("#caseOpen");if(opening){opening.textContent="Открыть кейс";opening.disabled=false}
   const reveal=document.querySelector("#caseReveal");if(reveal)reveal.textContent="";
   const pos = document.querySelector("#casePosition");
   if (pos) pos.textContent = casePosition();
@@ -167,8 +167,8 @@ function reelHtml() {
     .join("")+art(caseArt(selectedCase),"case-cover");
 }
 function openCasePreview(){
- const reel=$("#caseReel");if(!reel)return;reel.dataset.opened="true";
- $("#caseOpen").textContent="Кейс открыт";
+ const reel=$("#caseReel");if(!reel||reel.dataset.opened==="true")return;reel.dataset.opened="true";
+ $("#caseOpen").textContent="Кейс открыт";$("#caseOpen").disabled=true;
  $("#caseReveal").textContent=caseCurrent()[0]+" · "+caseCurrent()[2];
  const claim=$("#caseClaim");claim.hidden=false;
 }

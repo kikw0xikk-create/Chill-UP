@@ -201,6 +201,8 @@ document.addEventListener("click", (e) => {
   if(d.caseOpen!==undefined){openCasePreview();return}
   if(d.caseClaim!==undefined){if($("#caseReel")?.dataset.opened!=="true")return;const i=casePool()[caseIndex()];if(grantModel(i,"кейс "+cases[selectedCase][0])){toast("Карточка сохранена");b.disabled=true;b.textContent="Карточка сохранена"}return}
   if(d.adminAction){handleAdminAction(d.adminAction,b);return}
+  if(d.receiptExample!==undefined&&page==="wallet"){createReceiptExample();return}
+  if(d.receiptDownload!==undefined&&page==="wallet"){downloadReceiptExample();return}
   if(d.selectStars!==undefined){const n=Number($("#starsAmount").value);if(!Number.isSafeInteger(n)||n<1||n>10000){toast("Введите сумму от 1 до 10 000");return}starsPreviewAmount=n;$("#starsSelection").textContent="Выбрано: "+n+" Stars";return}
   if(d.atmosphere){const k=d.atmosphere,v=d.choice;if(ATMOSPHERE_OPTIONS[k]?.some(x=>x[0]===v)){atmosphere[k]=v;try{localStorage.setItem("chill-atmosphere",JSON.stringify(atmosphere))}catch{}paintAtmosphere();document.querySelectorAll("[data-atmosphere]").forEach(el=>el.setAttribute("aria-pressed",String(atmosphere[el.dataset.atmosphere]===el.dataset.choice)));}return}
   if(d.authMode){authMode=d.authMode==="login"?"login":"register";render(false);return}

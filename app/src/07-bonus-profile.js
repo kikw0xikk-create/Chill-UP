@@ -54,12 +54,44 @@ function onboarding(){
  ${isRegister?`<form id="localRegistration"><label class="auth-field">Никнейм<input id="registerName" name="nickname" autocomplete="nickname" placeholder="Например, SnowFox" required minlength="2" maxlength="24"></label><label class="auth-check"><input id="acceptTerms" type="checkbox" required>Принимаю правила использования</label><button class="auth-link" type="button" data-info="Правила использования">Читать правила</button><label class="auth-check"><input id="acceptAge" type="checkbox" required>Подтверждаю, что мне исполнилось 18 лет</label><button type="submit" class="primary">Создать профиль</button><p class="footnote">Профиль сохранится только на этом устройстве. Проверка личности и возраста не проводится.</p></form>`:`<div class="auth-login"><p>${canLogin?"Войдите в аккаунт через Telegram.":"Сервер входа через Telegram пока не подключён."}</p>${canLogin?'<label class="auth-check"><input id="loginTerms" type="checkbox">Принимаю правила использования</label><button class="auth-link" data-info="Правила использования">Читать правила</button><label class="auth-check"><input id="loginAge" type="checkbox">Подтверждаю, что мне исполнилось 18 лет</label>':""}<button class="primary" data-auth-login ${canLogin?"":"disabled"}>${uiIcon("telegram")} Войти через Telegram</button>${localProfile?'<button class="opt" data-go="home">Продолжить на этом устройстве</button>':""}<button class="auth-link" data-auth-mode="register">Нет профиля? Зарегистрироваться</button></div>`}
  </section></div>`;
 }
+// Local, clearly marked example only. Never creates a payout or a payment claim.
+let receiptExample=null;
+function receiptExampleView(){
+ const r=receiptExample;
+ return `<section class="panel receipt-example-panel"><h3>Образец заявки</h3><p class="footnote">Макет карточки для проверки оформления. Запрос не отправляется, выплата не создаётся.</p>
+ <label for="receiptExampleAmount">Игровые звёзды (пример)</label><div class="pair"><input id="receiptExampleAmount" type="number" inputmode="numeric" min="1" max="10000" value="${r?.amount??100}"><button class="opt" data-receipt-example>Предпросмотр</button></div>
+ ${r?`<div class="receipt-example" role="status"><b class="receipt-watermark">ОБРАЗЕЦ · НЕ ПЛАТЁЖ</b><strong>${r.amount} игровых звёзд</strong><dl><dt>Никнейм</dt><dd>${esc(r.name)}</dd><dt>Telegram ID</dt><dd>Не подтверждён</dd><dt>ID образца</dt><dd>${r.id}</dd><dt>Статус</dt><dd>Не отправлена</dd></dl><button class="opt" data-receipt-download>Скачать образец PNG</button></div>`:""}
+ <small>Настоящее подтверждение возможно только после проверки операции сервером.</small></section>`;
+}
+function createReceiptExample(){
+ const amount=Number($("#receiptExampleAmount")?.value);
+ if(!Number.isSafeInteger(amount)||amount<1||amount>10000){toast("Введите число от 1 до 10 000");return}
+ const entropy=crypto.getRandomValues(new Uint32Array(2));
+ receiptExample={amount,name:localProfile?.name||"Гость",id:"EXAMPLE-"+Array.from(entropy).map(x=>x.toString(16).padStart(8,"0")).join("").slice(0,12).toUpperCase()};
+ render(false);
+}
+function downloadReceiptExample(){
+ if(!receiptExample)return;
+ const r=receiptExample,canvas=document.createElement("canvas");canvas.width=900;canvas.height=760;
+ const ctx=canvas.getContext("2d");if(!ctx)return;
+ const g=ctx.createLinearGradient(0,0,900,760);g.addColorStop(0,"#0e2037");g.addColorStop(1,"#243b5a");
+ ctx.fillStyle=g;ctx.fillRect(0,0,900,760);
+ ctx.fillStyle="#f1f8ff";ctx.font="bold 42px sans-serif";ctx.fillText("Chill UP",50,72);
+ ctx.fillStyle="#ffd1a3";ctx.font="bold 32px sans-serif";ctx.fillText("ОБРАЗЕЦ · НЕ ПЛАТЁЖ",50,138);
+ ctx.fillStyle="#b9eff7";ctx.font="bold 46px sans-serif";ctx.fillText(r.amount+" игровых звёзд",50,230);
+ ctx.fillStyle="#edf6ff";ctx.font="28px sans-serif";
+ const rows=["Никнейм: "+r.name,"Telegram ID: не подтверждён","ID образца: "+r.id,"Статус: не отправлена"];
+ rows.forEach((v,i)=>ctx.fillText(v,50,300+i*65,800));
+ ctx.fillStyle="#ffd1a3";ctx.font="bold 27px sans-serif";ctx.fillText("НЕ ПОДТВЕРЖДАЕТ ВЫПЛАТУ",50,610);
+ ctx.fillStyle="#e1eaf6";ctx.font="22px sans-serif";ctx.fillText("Локальная демонстрация. Запрос не отправлен.",50,658,800);
+ canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="chill-up-example-"+r.id+".png";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)},"image/png");
+}
 function misc(p) {
   if (p === "wallet")
     return (
       title("Кошелёк", help("О Chill UP")) +
       `<div class="narrow"><section class="wallet-card ${displayCurrency}"><small>Telegram / GRAM</small><strong>0</strong><b>${DISPLAY_CURRENCIES[displayCurrency].name}</b>${art("icon-" + DISPLAY_CURRENCIES[displayCurrency].icon)}</section>
- ${currencyPicker()}<section class="panel game-wallet"><h3>Игровой баланс</h3><div>${uiIcon("star")} <strong>${testState.stars}</strong> игровых звёзд</div><small>Внутренние звёзды не являются Telegram Stars, не имеют денежной стоимости и не переводятся.</small></section>${shortcut("history", "История операций", "", 'data-go="history"')}<p class="footnote">Пополнение, вывод и переводы отключены.</p></div>`
+ ${currencyPicker()}<section class="panel game-wallet"><h3>Игровой баланс</h3><div>${uiIcon("star")} <strong>${testState.stars}</strong> игровых звёзд</div><small>Внутренние звёзды не являются Telegram Stars, не имеют денежной стоимости и не переводятся.</small></section>${receiptExampleView()}${shortcut("history", "История операций", "", 'data-go="history"')}<p class="footnote">Пополнение, вывод и переводы отключены.</p></div>`
     );
   if (p === "history")
     return (
