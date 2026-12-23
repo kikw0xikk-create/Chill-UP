@@ -4,11 +4,11 @@ function nftCard(i) {
 }
 
 function market(inventory = false) {
-  const tab = inventory ? "Демо-коллекция" : marketTab,
+  const tab = inventory ? "Мои карточки" : marketTab,
     state = activeCatalog(),
     all = NFT.map((n, i) => ({ n, i }));
   const source =
-    inventory || tab === "Демо-коллекция"
+    inventory || tab === "Мои карточки"
       ? all.filter((x) => testState.models.includes(x.i))
       : tab === "Избранное"
         ? all.filter((x) => favorites.has(x.i))
@@ -26,14 +26,14 @@ function market(inventory = false) {
     filtered.sort((a, b) => Number(favorites.has(b.i)) - Number(favorites.has(a.i)) || a.i - b.i);
 
   return (
-    title(inventory ? "Демо-коллекция" : "Каталог NFT", help("О моделях")) +
-    (inventory ? section("Модели из кейсов") : "") +
+    title(inventory ? "Мои карточки" : "Каталог NFT", help("О моделях")) +
+    (inventory ? section("Сохранённые модели") : "") +
     (!inventory
       ? tabs(
           [
             ["Витрина", "Все"],
             ["Избранное", "Избранное"],
-            ["Демо-коллекция", "Демо"],
+            ["Мои карточки", "Мои"],
           ],
           "market-tab",
           tab,
@@ -56,9 +56,9 @@ function market(inventory = false) {
    ],
    state.sort,
  )}
- </div></div>${tab === "Демо-коллекция" ? '<p class="footnote">Демо-карточки, выбранные в кейсах или выданные в админке. Реальное владение не подтверждено.</p>' : ""}
+ </div></div>${tab === "Мои карточки" ? '<p class="footnote">Здесь хранятся карточки на этом устройстве, а не принадлежащие вам NFT.</p>' : ""}
  <div class="nftgrid">${filtered.map(({ i }) => nftCard(i)).join("")}</div>
- ${filtered.length ? "" : source.length ? empty("Ничего не найдено", 'data-market-reset="all"', "Сбросить фильтры") : empty(inventory?"В коллекции пока нет моделей":"В избранном пока пусто", inventory?'data-go="cases"':'data-market-tab="Витрина"', inventory?"К кейсам":"К моделям")}
+ ${filtered.length ? "" : source.length ? empty("Ничего не найдено", 'data-market-reset="all"', "Сбросить фильтры") : empty(inventory?"В коллекции пока нет моделей":"Карточек пока нет", inventory?'data-go="cases"':'data-market-tab="Витрина"', inventory?"К кейсам":"К моделям")}
  <p class="footnote">Графика авторов Telegram Gifts · <a target="_blank" rel="noopener noreferrer" href="https://github.com/ssamy2/TelegramGiftsAssests">ssamy2 / TelegramGiftsAssests</a></p>`
   );
 }

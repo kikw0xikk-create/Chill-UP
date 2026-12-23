@@ -1,12 +1,12 @@
 const rules = {
   "О кейсах":
-    "В каждом кейсе пять моделей Telegram. Листайте их свайпом, стрелками или выберите модель из списка. Нажмите на название под изображением, чтобы открыть карточку. В закрытом тесте выбранную модель можно добавить в демо-коллекцию; это не передача NFT.",
+    "В каждом кейсе пять моделей Telegram Gifts. Листайте их свайпом или стрелками, откройте понравившуюся модель и сохраните её карточку. Реальные NFT не передаются.",
   "О моделях":
-    "Здесь собраны публичные изображения Telegram Gifts. Во вкладке «Демо» лежат три примера для Апгрейда. Избранное хранится на этом устройстве. Торговля и передача подарков отключены.",
+    "В каталоге представлены публичные модели Telegram Gifts. Сохраняйте любимые карточки и сравнивайте модели. Избранное хранится на этом устройстве. Торговля и передача NFT отключены.",
   "Гостевой доступ":
     "Без настройки сервера доступен гостевой режим. Telegram Login проверяет личность на сервере; оплата и подключение кошелька отключены.",
   "О Chill UP":
-    "Версия 28. Бесплатные игры и просмотр коллекций. Здесь нет ставок, списаний, пополнения и вывода средств. Результаты игр не меняют баланс.",
+    "Chill UP — зимние мини-игры, коллекции Telegram Gifts и персональное оформление. Выбирайте обои, частицы и тему в профиле. Игры бесплатны: ставки, денежные операции и передача NFT отключены.",
 };
 function help(t) {
   return `<button class="icon-btn" data-info="${t}" aria-label="${t}">${uiIcon("info")}</button>`;
@@ -33,8 +33,8 @@ function account() {
  <div class="account-banner">${art("fox")}<div><h2>${esc(authUser?.name || "Гость")}</h2><small>${authUser?"Telegram · личность подтверждена":"Без авторизации"}</small></div><button class="icon-btn" data-info="Гостевой доступ" aria-label="Гостевой доступ">${uiIcon("info")}</button></div>
  ${authUser?shortcut("telegram","Гостевой режим","Выйти",'data-auth-logout'):shortcut("telegram","Вход через Telegram",authConfig.oauth||authConfig.mini?"Вход или регистрация":"Сервер не подключён",'data-go="auth"')}
  ${section("Оформление")}${themePicker()}${atmospherePicker()}</section><section>
- ${section("Коллекция")}<div class="list">${shortcut("heart", "Избранное", String(favorites.size), "data-open-favorites")}${shortcut("grid", "Демо-коллекция", testState.models.length+" моделей", 'data-go="inventory"')}</div>
- ${section("Демо-стенд")}<div class="list">${shortcut("grid","Демо-админка","Локальный тестовый профиль",'data-go="admin"')}</div>${section("Аккаунт")}<div class="list">${shortcut("wallet", "Кошелёк", "", 'data-go="wallet"')}${shortcut("history", "История операций", "", 'data-go="history"')}</div></section></div>`
+ ${section("Коллекция")}<div class="list">${shortcut("heart", "Избранное", String(favorites.size), "data-open-favorites")}${shortcut("grid", "Мои карточки", testState.models.length+" моделей", 'data-go="inventory"')}</div>
+ ${section("Настройки тестирования")}<div class="list">${shortcut("grid","Панель тестирования","Локальный тестовый профиль",'data-go="admin"')}</div>${section("Информация")}<div class="list">${shortcut("info","О Chill UP","Возможности и правила",'data-info="О Chill UP"')}</div>${section("Аккаунт")}<div class="list">${shortcut("wallet", "Кошелёк", "", 'data-go="wallet"')}${shortcut("history", "История операций", "", 'data-go="history"')}</div></section></div>`
   );
 }
 function currencyPicker() {
@@ -49,7 +49,7 @@ function misc(p) {
   if (p === "wallet")
     return (
       title("Кошелёк", help("О Chill UP")) +
-      `<div class="narrow"><section class="wallet-card ${displayCurrency}"><small>Демо-баланс</small><strong>0</strong><b>${DISPLAY_CURRENCIES[displayCurrency].name}</b>${art("icon-" + DISPLAY_CURRENCIES[displayCurrency].icon)}</section>
+      `<div class="narrow"><section class="wallet-card ${displayCurrency}"><small>Баланс · тестовый режим</small><strong>0</strong><b>${DISPLAY_CURRENCIES[displayCurrency].name}</b>${art("icon-" + DISPLAY_CURRENCIES[displayCurrency].icon)}</section>
  ${currencyPicker()}${shortcut("history", "История операций", "", 'data-go="history"')}<p class="footnote">Пополнение, вывод и переводы отключены.</p></div>`
     );
   if (p === "history")

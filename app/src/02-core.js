@@ -11,7 +11,7 @@ function art(name, cls = "") {
     '" src="media/' +
     name +
     ".webp" +
-    (name.startsWith("tg-") ? "" : "?v=28") +
+    (name.startsWith("tg-") ? "" : "?v=29") +
     '" alt="" decoding="async" loading="eager">'
   );
 }
@@ -104,7 +104,7 @@ function gameTile(g) {
 }
 let starsPreviewAmount=10;
 function starsPreview(){
- return `<section class="stars-preview panel" aria-label="Визуальная сумма Stars"><div class="stars-preview-head"><strong>${uiIcon("star")} Stars</strong><small>Тестовый баланс: ${testState.stars}</small></div><label for="starsAmount">Сумма Stars</label><div class="stars-preview-row"><input id="starsAmount" type="number" inputmode="numeric" min="1" max="10000" value="${starsPreviewAmount}" aria-label="Визуальная сумма Stars"><button class="opt" data-select-stars>Выбрать</button></div><output id="starsSelection" aria-live="polite">Выбрано: ${starsPreviewAmount} Stars</output><small>Тестовый режим: запуск бесплатный, сумма не списывается и не влияет на исход.</small></section>`;
+ return `<section class="stars-preview panel" aria-label="Выбор суммы Stars"><div class="stars-preview-head"><strong>${uiIcon("star")} Stars</strong><small>Тестовый баланс: ${testState.stars}</small></div><label for="starsAmount">Сумма Stars</label><div class="stars-preview-row"><input id="starsAmount" type="number" inputmode="numeric" min="1" max="10000" value="${starsPreviewAmount}" aria-label="Выбор суммы Stars"><button class="opt" data-select-stars>Выбрать</button></div><output id="starsSelection" aria-live="polite">Выбрано: ${starsPreviewAmount} Stars</output><small>Запуск бесплатный: сумма не списывается и не влияет на исход.</small></section>`;
 }
 const ATMOSPHERE_OPTIONS={wallpaper:[["default","По теме"],["winter","Зимний лес"],["sky","Северное небо"],["space","Космос"]],particle:[["off","Нет"],["snow","Снег"],["crystal","Иней"],["glow","Сияние"]],intensity:[["low","Мало"],["medium","Средне"],["high","Много"]]};
 let atmosphere={wallpaper:"default",particle:"snow",intensity:"medium"};
@@ -122,6 +122,7 @@ const tabs = (items, key, active) =>
   `<div class="strip">${items.map(([id, label]) => `<button class="chip" data-${key}="${id}" aria-pressed="${active === id}">${label}</button>`).join("")}</div>`;
 function home() {
   return `<button class="hero" data-case="0"><img src="media/winter.webp" fetchpriority="high" alt=""><span class="hero-copy"><span class="kicker">СЕЗОННАЯ ПОДБОРКА</span><strong>Зимние NFT</strong><span class="white-btn">Смотреть ${uiIcon("right")}</span></span></button>
+<p class="footnote app-intro">Зимние мини-игры, коллекции подарков и собственная атмосфера.</p>
 ${section("Игры", '<span class="free">' + uiIcon("game") + " Бесплатно</span>")}
 ${tabs(
   ["Все", "Аркады", "Логика", "Коллекции"].map((x) => [x, x]),

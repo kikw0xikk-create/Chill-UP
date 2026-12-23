@@ -40,7 +40,7 @@ function shiftPreview(delta) {
     const item = caseCurrent();
     model.textContent = item[0] + " · " + item[2];
   }
-  const claim=document.querySelector("#caseClaim");if(claim){claim.disabled=testState.models.includes(casePool()[caseIndex()]);claim.textContent=claim.disabled?"Модель в демо-коллекции":"Добавить выбранную демо-карточку"}
+  const claim=document.querySelector("#caseClaim");if(claim){claim.disabled=testState.models.includes(casePool()[caseIndex()]);claim.textContent=claim.disabled?"Карточка сохранена":"Сохранить карточку"}
   const pos = document.querySelector("#casePosition");
   if (pos) pos.textContent = casePosition();
   const detail = document.querySelector("#currentModel");
@@ -89,7 +89,7 @@ function renderPicker() {
         (NFT[i][0] + " " + NFT[i][2]).toLowerCase().includes(pickerQuery.toLowerCase()),
     );
   document.querySelector("#pickerHeading").textContent =
-    pickerMode === "source" ? "Демо-коллекция" : "Выберите модель цели";
+    pickerMode === "source" ? "Мои карточки" : "Выберите модель цели";
   document.querySelector("#pickerFilters").innerHTML = ["Все", ...new Set(source.map((i) => NFT[i][3]))]
     .map(
       (x) =>
@@ -170,14 +170,14 @@ function caseDetail() {
     item = caseCurrent();
   return (
     title(c[0], help("О кейсах")) +
-    `<div class="showroom"><div class="reel-wrap">
+    `<div class="showroom"><div class="reel-wrap"><p class="footnote case-description">${CASE_DESCRIPTIONS[selectedCase]} Листайте модели и сохраняйте понравившиеся карточки.</p>
  <div class="reel-frame">
  <button class="icon-btn" data-reel="-1" aria-label="Предыдущая модель">${uiIcon("left")}</button>
  <div class="case-reel" id="caseReel">${reelHtml()}</div>
  <button class="icon-btn" data-reel="1" aria-label="Следующая модель">${uiIcon("right")}</button></div>
  <button id="currentModel" data-nft="${pool[caseIndex()]}"><span id="caseModelLabel" aria-live="polite">${item[0]} · ${item[2]}</span>${uiIcon("right")}</button>
- <small id="casePosition">${casePosition()}</small><button class="primary" data-case-claim id="caseClaim" ${testState.models.includes(pool[caseIndex()])?"disabled":""}>${testState.models.includes(pool[caseIndex()])?"Модель в демо-коллекции":"Добавить выбранную демо-карточку"}</button></div>
- <section>${section("Состав кейса")}<div class="list pool">${pool.map((n, j) => `<button data-case-position="${j}" aria-pressed="${j === caseIndex()}">${art(NFT[n][1])}<strong>${NFT[n][0]}</strong><small>${NFT[n][2]}</small>${uiIcon("eye")}</button>`).join("")}</div><p class="footnote">Выбор открыт: можно сохранить демонстрационную карточку. Настоящие NFT, оплата и случайные призы отключены.</p></section></div>`
+ <small id="casePosition">${casePosition()}</small><button class="primary" data-case-claim id="caseClaim" ${testState.models.includes(pool[caseIndex()])?"disabled":""}>${testState.models.includes(pool[caseIndex()])?"Карточка сохранена":"Сохранить карточку"}</button></div>
+ <section>${section("Состав кейса")}<div class="list pool">${pool.map((n, j) => `<button data-case-position="${j}" aria-pressed="${j === caseIndex()}">${art(NFT[n][1])}<strong>${NFT[n][0]}</strong><small>${NFT[n][2]}</small>${uiIcon("eye")}</button>`).join("")}</div><p class="footnote">Сохранение карточки бесплатно и не означает передачу NFT.</p></section></div>`
   );
 }
 function bindReel() {

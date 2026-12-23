@@ -2,22 +2,22 @@
 const SCENE_CONFIG = {
   cow: {
     name: "Коровка",
-    target: "Автоматическая зимняя трасса",
-    hint: "Нажмите запуск. Коровка движется сама.",
+    target: "Зимняя трасса",
+    hint: "Запустите коровку на заснеженную трассу и наблюдайте, сколько барьеров она пройдёт.",
     axis: ["up"],
     label: "Барьеры",
   },
   flight: {
     name: "Рейс",
-    target: "Автоматический воздушный маршрут",
-    hint: "Нажмите запуск. Управление не требуется.",
+    target: "Полёт над облаками",
+    hint: "Самолёт летит самостоятельно через кольца. Следите за прохождением маршрута.",
     axis: ["up", "down"],
     label: "Кольца",
   },
   rocket: {
     name: "Ракетка",
-    target: "Автоматический запуск ракеты",
-    hint: "Нажмите запуск. Ракета движется сама.",
+    target: "Полёт к звёздам",
+    hint: "Запустите ракету и следите за дальностью полёта. Управление не требуется.",
     axis: ["left", "right"],
     label: "Кристаллы",
   },
@@ -146,7 +146,7 @@ function mountScene(k) {
   const reduced = reduceMotion.matches;
   const ready = Promise.all(
     [land, sprite].map((im, i) => {
-      im.src = "media/" + k + (i ? "-sprite" : "-stage") + ".webp?v=28";
+      im.src = "media/" + k + (i ? "-sprite" : "-stage") + ".webp?v=29";
       return im.decode();
     }),
   );
@@ -222,7 +222,7 @@ function mountScene(k) {
     scene.dataset.round = state;
     pad.hidden = status.hidden = true;
     result.hidden = action.hidden = quit.hidden = false;
-    result.innerHTML = `${art(state)}<strong>${state === "won" ? "Маршрут завершён" : "Маршрут прерван"}</strong><span>${k==="rocket"?(autoMode==="full"?"100% маршрута":"0,5% маршрута"):SCENE_CONFIG[k].label+" · "+hits+" из 6"}</span><small>Тестовый результат · без выплат</small>`;
+    result.innerHTML = `${art(state)}<strong>${state === "won" ? "Маршрут завершён" : "Маршрут прерван"}</strong><span>${k==="rocket"?((autoMode==="full"?"100% маршрута":"0,5% маршрута")+" · Кристаллы "+hits+" из 6"):SCENE_CONFIG[k].label+" · "+hits+" из 6"}</span>`;
     action.textContent = "Повторить";
     action.focus({ preventScroll: true });
   }

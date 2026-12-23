@@ -11,6 +11,19 @@ const cases = [
   ["Галактика", "Космос"],
   ["Aurora Promo", "Промо"],
 ];
+const CASE_DESCRIPTIONS = [
+  "Коллекция для тех, кто любит морозное утро и ледяные узоры.",
+  "Подарки, вдохновлённые северным сиянием и зимним небом.",
+  "Уютная подборка персонажей и зимних подарков.",
+  "Холодные оттенки, природные формы и кристальные мотивы.",
+  "Космическая подборка для любителей ночного неба.",
+  "Зимнее путешествие среди сезонных моделей.",
+  "Подарки с романтичным зимним настроением.",
+  "Модели с космическим и сказочным характером.",
+  "Подборка с мягкими оттенками и ледяным настроением.",
+  "Пять коллекционных моделей в космической подборке.",
+  "Особая подборка Chill UP в стиле Aurora.",
+];
 const NFT = [
   ["Plush Pepe", "tg-plush-pepe-christmas", "Christmas", "Plush Pepe"],
   ["Toy Bear", "tg-toy-bear-snowman", "Snowman", "Toy Bear"],
@@ -60,7 +73,7 @@ let pickerMode = "source",
 const demoInventory = [1, 2, 5];
 // Local demo profile. Real wallet balances are independent and always zero.
 const TEST_KEY="chill-owner-sandbox-v24";
-function freshTestState(){return {stars:0,gram:0,models:[],log:[]}}
+function freshTestState(){return {stars:10,gram:0,models:[],log:[]}}
 let testState=freshTestState();
 try{
  const raw=JSON.parse(localStorage.getItem(TEST_KEY)||"null");
