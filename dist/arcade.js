@@ -49,6 +49,45 @@ const ROUTE_POINTS = {
     [12, 220],
   ],
 };
+// Variation is purely scenic. The explicitly selected result never uses this value.
+const SCENE_THEMES=[
+ {name:"Полярный день",tint:"rgba(171,210,239,.08)",snow:"#f8feff"},
+ {name:"Северное сияние",tint:"rgba(44,175,145,.13)",snow:"#bfffea"},
+ {name:"Синий час",tint:"rgba(45,76,146,.19)",snow:"#c5dcff"},
+ {name:"Сиреневые сумерки",tint:"rgba(129,84,177,.15)",snow:"#e8d7ff"},
+ {name:"Золотой рассвет",tint:"rgba(242,167,83,.13)",snow:"#fff0cd"},
+ {name:"Лунный иней",tint:"rgba(215,230,251,.13)",snow:"#f5faff"}
+];
+const SCENE_WEATHER=[
+ {name:"Лёгкий снег",density:30,wind:18},
+ {name:"Снегопад",density:64,wind:32},
+ {name:"Метель",density:98,wind:54},
+ {name:"Искристый иней",density:44,wind:9},
+ {name:"Тихое небо",density:16,wind:5}
+];
+const CAMERA_VARIANTS=[-12,0,12,22];
+const PARTICLE_VARIANTS=[0,13,31,59];
+const LANE_VARIANTS=[-24,-12,0,12,24];
+const SCENE_VARIANT_COUNT=SCENE_THEMES.length*SCENE_WEATHER.length*CAMERA_VARIANTS.length*PARTICLE_VARIANTS.length*LANE_VARIANTS.length;
+function sceneVariant(code){
+ let n=code;
+ const theme=SCENE_THEMES[n%SCENE_THEMES.length];n=Math.floor(n/SCENE_THEMES.length);
+ const weather=SCENE_WEATHER[n%SCENE_WEATHER.length];n=Math.floor(n/SCENE_WEATHER.length);
+ const camera=CAMERA_VARIANTS[n%CAMERA_VARIANTS.length];n=Math.floor(n/CAMERA_VARIANTS.length);
+ const particle=PARTICLE_VARIANTS[n%PARTICLE_VARIANTS.length];n=Math.floor(n/PARTICLE_VARIANTS.length);
+ const lane=LANE_VARIANTS[n%LANE_VARIANTS.length];
+ return {code,theme,weather,camera,particle,lane};
+}
+function chooseSceneVariant(previous=-1, entropy) {
+ // This is a cosmetic choice only; no financial or outcome logic consumes entropy.
+ const raw=entropy===undefined?crypto.getRandomValues(new Uint32Array(1))[0]:entropy;
+ let code=(raw>>>0)%SCENE_VARIANT_COUNT;
+ if(code===previous)code=(code+1)%SCENE_VARIANT_COUNT;
+ return sceneVariant(code);
+}
+function scenicRoute(k,variant){
+ return ROUTE_POINTS[k].map(([time,lane],index)=>[time,k==="cow"?0:Math.max(60,Math.min(300,lane+variant.lane*(index%2?1:-1)))]);
+}
 const ROUND_SECONDS = 12.65;
 const motionLabels = { up: "Выше", down: "Ниже", left: "Влево", right: "Вправо" };
 const clamp = (x, low, high) => Math.max(low, Math.min(high, x));
@@ -61,7 +100,7 @@ function freeScene(k) {
  <div class="scene-status" role="status" id="stageStatus" hidden></div>
  <div id="roundResult" class="round-result" role="status" aria-live="polite" hidden></div>
  </div>
- <div class="scene-details"><h2>${c.target}</h2><p>${c.hint}</p></div><div class="auto-config"><label for="autoScenario">Демонстрационный сценарий</label><select id="autoScenario"><option value="full">Полный маршрут · успешный пример</option><option value="short">Короткий маршрут · неуспешный пример</option></select><p class="footnote">Итог примера известен заранее; ставки, случайные выплаты и начисления отключены.</p></div>
+ <div class="scene-details"><h2>${c.target}</h2><p>${c.hint}</p></div><div class="auto-config"><label for="autoScenario">Демонстрационный сценарий</label><select id="autoScenario"><option value="full">Полный маршрут · успешный пример</option><option value="short">Короткий маршрут · неуспешный пример</option></select><p class="footnote">Случайно меняется только оформление сцены. Итог выбран заранее; выплаты отключены.</p><span id="sceneVariant" class="scene-variant" aria-live="polite">Погода и маршрут обновятся при запуске</span></div>
  <div class="round-actions">
  <button class="primary" data-round-start disabled>Загрузка…</button>
  <div class="scene-pad auto-pad" hidden><button class="opt" data-pause aria-label="Пауза">${uiIcon("pause")} Пауза</button></div>
@@ -71,8 +110,8 @@ function freeScene(k) {
 function mountScene(k) {
   const cow = k === "cow",
     rocket = k === "rocket",
-    flight = k === "flight",
-    path = ROUTE_POINTS[k];
+    flight = k === "flight";
+  let variant=sceneVariant(0),path=scenicRoute(k,variant),previousVariant=-1;
   const scene = $(".interactive-scene"),
     canvas = scene.querySelector("canvas"),
     ctx = canvas.getContext("2d", { alpha: false });
@@ -106,7 +145,7 @@ function mountScene(k) {
   const reduced = reduceMotion.matches;
   const ready = Promise.all(
     [land, sprite].map((im, i) => {
-      im.src = "media/" + k + (i ? "-sprite" : "-stage") + ".webp?v=26";
+      im.src = "media/" + k + (i ? "-sprite" : "-stage") + ".webp?v=27";
       return im.decode();
     }),
   );
@@ -143,6 +182,8 @@ function mountScene(k) {
     if (state === "running" || state === "loading") return;
     if (state !== "paused") {
       autoMode=$("#autoScenario").value;
+      variant=chooseSceneVariant(previousVariant);previousVariant=variant.code;path=scenicRoute(k,variant);
+      $("#sceneVariant").textContent=variant.theme.name+" · "+variant.weather.name+" · № "+(variant.code+1);scene.dataset.variant=String(variant.code);
       t = 0;
       step = hits = 0;
       desired = pos = 180;
@@ -326,13 +367,15 @@ function mountScene(k) {
     const ready = state === "ready";
     now = ready ? 0 : t;
     const camera = reduced ? 0 : now / ROUND_SECONDS;
-    ctx.drawImage(land, rocket ? 0 : -100 * camera, rocket ? -100 * (1 - camera) : -50, 460, 460);
+    const xPan=clamp(rocket?-20+variant.camera*0.35:-100*camera+variant.camera*0.35,-100,0);
+    ctx.drawImage(land,xPan,rocket?-100*(1-camera):-50,460,460);
+    ctx.fillStyle=variant.theme.tint;ctx.fillRect(0,0,360,360);
     if (!reduced)
-      for (let i = 0; i < 64; i++) {
-        const x = ((i * 173 + 480 - ((now * (cow ? 46 : 32) * (1 + (i % 3))) % 480)) % 480) - 50;
-        const y = ((i * 67 + now * (rocket ? 110 : 14) * (1 + (i % 3))) % 395) - 20;
-        if (rocket) segment((i * 93) % 361, y, (i * 93) % 361, y + 2 + (i % 8), "#d7faff88", 0.8);
-        else ellipse(x, y, 0.8 + (i % 3) * 0.45, 0.8 + (i % 3) * 0.45, "#fff9");
+      for (let i = 0; i < variant.weather.density; i++) {
+        const x = ((i * 173 + variant.particle*3 + 480 - ((now * variant.weather.wind * (1 + (i % 3))) % 480)) % 480) - 50;
+        const y = ((i * 67 + variant.particle + now * (rocket ? 110 : 14) * (1 + (i % 3))) % 395) - 20;
+        if (rocket) segment((i * 93) % 361, y, (i * 93) % 361, y + 2 + (i % 8), variant.theme.snow+"88", 0.8);
+        else ellipse(x, y, 0.8 + (i % 3) * 0.45, 0.8 + (i % 3) * 0.45, variant.theme.snow+"99");
       }
     const x = rocket ? pos : 84,
       y = cow ? 249 - height(t) : rocket ? 262 : pos;
