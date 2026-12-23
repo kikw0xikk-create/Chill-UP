@@ -72,6 +72,20 @@ let pickerMode = "source",
   pickerCollection = "Все";
 const demoInventory = [1, 2, 5];
 // Local demo profile. Real wallet balances are independent and always zero.
+const LOCAL_PROFILE_KEY="chill-local-profile-v30";
+function makeLocalProfile(name,terms,adult){
+ const clean=typeof name==="string"?name.trim():"";
+ if(clean.length<2||clean.length>24||!terms||!adult)return null;
+ return {name:clean,termsAccepted:true,adultDeclared:true,version:1};
+}
+function readLocalProfile(){
+ try{
+  const v=JSON.parse(localStorage.getItem(LOCAL_PROFILE_KEY)||"null");
+  return v?.version===1&&v.termsAccepted===true&&v.adultDeclared===true?makeLocalProfile(v.name,true,true):null;
+ }catch{return null}
+}
+let localProfile=readLocalProfile();
+let authMode="register";
 const TEST_KEY="chill-owner-sandbox-v24";
 function freshTestState(){return {stars:10,gram:0,models:[],log:[]}}
 let testState=freshTestState();

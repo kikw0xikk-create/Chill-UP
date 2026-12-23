@@ -2163,3 +2163,22 @@ input,select,textarea{font-size:16px}
 .wall-sky{background-image:url("media/flight-stage.webp")}
 .wall-space{background-image:url("media/rocket-stage.webp")}
 .stars-preview output{color:var(--muted);font-size:12px}
+
+/* Local profile onboarding */
+body.onboarding .top,body.onboarding .nav{display:none}
+body.onboarding .view{padding-top:12px;padding-bottom:24px}
+.onboarding-wrap{width:100%;max-width:440px;margin:0 auto;min-height:75vh;display:grid;align-items:center;padding:12px 0}
+.onboarding-panel{padding:24px 20px;display:grid;gap:14px;text-align:center}
+.onboarding-art{width:116px;height:116px;object-fit:contain;justify-self:center}
+.onboarding-panel h1,.onboarding-panel p{margin:0}
+.onboarding-panel h1{font-size:30px}
+.auth-tabs{margin:0}
+.auth-tabs button[aria-pressed=true]{border:1px solid var(--accent,#66d7ef);box-shadow:inset 0 0 0 1px var(--accent,#66d7ef)}
+#localRegistration,.auth-login{display:grid;gap:15px;text-align:left}
+.auth-field{display:grid;gap:8px;font-weight:600}
+.auth-field input{width:100%;font-size:16px;padding:12px;min-height:44px}
+.auth-check{display:flex;align-items:center;gap:12px;font-size:14px;text-align:left;line-height:1.4;cursor:pointer}
+.auth-check input{appearance:auto;width:20px;height:20px;min-width:20px;accent-color:#5dc9ee;margin:0}
+.auth-link{background:none;border:0;text-decoration:underline;text-align:left;color:inherit;padding:0 0 0 32px;width:max-content;font-size:13px}
+.auth-login .auth-link{padding:0}
+.onboarding-panel .footnote{font-size:12px;line-height:1.45}
