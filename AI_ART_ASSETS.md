@@ -24,3 +24,7 @@ Same ice/glass/chrome/aurora visual style: hero ice cube etched with six-point s
 cow-sprite, rocket-sprite and flight-sprite: isolated matching subjects from the generated game illustrations; full silhouettes, no surrounding scene, transparent background preserved.
 
 The final project assets are WebP, max 800px for cards, 1100px for hero, max 528px transparent cutouts. Historical Blender scripts retained only as archive, not used by V15. No images of actual NFT ownership, offers, or real prizes are generated.
+
+## V17 — generated UI icons and scene backdrops
+- Two separately generated transparent 3D currency illustrations, GRAM-like icy crystal token and a polished golden star. UI atlas of sixteen isolated objects: controller, chest, shopping bag, gift, avatar, book, heart, shield, eye, information symbol, magnifier, clock, wallet, palette, landscape image, crystals. Each exported at 128×128 WebP, preserved alpha.
+- Five original generated backgrounds/collection illustrations: Galactic case, Aurora Promo case, snowy horizontal road, aurora night sky for rocket, icy mountains for flight. Compositions designed for a separate animated character and accessible labels. These are artwork, not owned NFTs or prizes.
