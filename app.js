@@ -73,6 +73,20 @@ let pickerMode = "source",
   pickerCollection = "Все";
 const demoInventory = [1, 2, 5];
 // Local demo profile. Real wallet balances are independent and always zero.
+const LOCAL_PROFILE_KEY="chill-local-profile-v30";
+function makeLocalProfile(name,terms,adult){
+ const clean=typeof name==="string"?name.trim():"";
+ if(clean.length<2||clean.length>24||!terms||!adult)return null;
+ return {name:clean,termsAccepted:true,adultDeclared:true,version:1};
+}
+function readLocalProfile(){
+ try{
+  const v=JSON.parse(localStorage.getItem(LOCAL_PROFILE_KEY)||"null");
+  return v?.version===1&&v.termsAccepted===true&&v.adultDeclared===true?makeLocalProfile(v.name,true,true):null;
+ }catch{return null}
+}
+let localProfile=readLocalProfile();
+let authMode="register";
 const TEST_KEY="chill-owner-sandbox-v24";
 function freshTestState(){return {stars:10,gram:0,models:[],log:[]}}
 let testState=freshTestState();
@@ -237,7 +251,7 @@ function uiIcon(name) {
       name +
       ' icon-raster" src="media/icon-' +
       RASTER_ICONS[name] +
-      '.webp?v=29" alt="" aria-hidden="true" decoding="async">'
+      '.webp?v=30" alt="" aria-hidden="true" decoding="async">'
     );
   return (
     '<svg class="ui-icon ui-' +
@@ -296,7 +310,7 @@ function art(name, cls = "") {
     '" src="media/' +
     name +
     ".webp" +
-    (name.startsWith("tg-") ? "" : "?v=29") +
+    (name.startsWith("tg-") ? "" : "?v=30") +
     '" alt="" decoding="async" loading="eager">'
   );
 }
@@ -710,6 +724,7 @@ const rules = {
     "В каталоге представлены публичные модели Telegram Gifts. Сохраняйте любимые карточки и сравнивайте модели. Избранное хранится на этом устройстве. Торговля и передача NFT отключены.",
   "Гостевой доступ":
     "Без настройки сервера доступен гостевой режим. Telegram Login проверяет личность на сервере; оплата и подключение кошелька отключены.",
+  "Правила использования": "Chill UP — бесплатные игры и просмотр карточек. Денежных операций, ставок и передачи NFT нет. Никнейм, настройки и тестовые данные хранятся в этом браузере. Вход через Telegram требует подключения сервера. Подтверждение 18+ является самостоятельным заявлением, а не проверкой возраста.",
   "О Chill UP":
     "Chill UP — зимние мини-игры, коллекции Telegram Gifts и персональное оформление. Выбирайте обои, частицы и тему в профиле. Игры бесплатны: ставки, денежные операции и передача NFT отключены.",
 };
@@ -735,7 +750,7 @@ function account() {
   return (
     title("Профиль", help("О Chill UP")) +
     `<div class="account-grid"><section>
- <div class="account-banner">${art("fox")}<div><h2>${esc(authUser?.name || "Гость")}</h2><small>${authUser?"Telegram · личность подтверждена":"Без авторизации"}</small></div><button class="icon-btn" data-info="Гостевой доступ" aria-label="Гостевой доступ">${uiIcon("info")}</button></div>
+ <div class="account-banner">${art("fox")}<div><h2>${esc(authUser?.name || localProfile?.name || "Гость")}</h2><small>${authUser?"Telegram · личность подтверждена":"Локальный профиль"}</small></div><button class="icon-btn" data-info="Гостевой доступ" aria-label="Гостевой доступ">${uiIcon("info")}</button></div>
  ${authUser?shortcut("telegram","Гостевой режим","Выйти",'data-auth-logout'):shortcut("telegram","Вход через Telegram",authConfig.oauth||authConfig.mini?"Вход или регистрация":"Сервер не подключён",'data-go="auth"')}
  ${section("Оформление")}${themePicker()}${atmospherePicker()}</section><section>
  ${section("Коллекция")}<div class="list">${shortcut("heart", "Избранное", String(favorites.size), "data-open-favorites")}${shortcut("grid", "Мои карточки", testState.models.length+" моделей", 'data-go="inventory"')}</div>
@@ -750,6 +765,14 @@ function currencyPicker() {
     )
     .join("")}</div>`;
 }
+function onboarding(){
+ const isRegister=authMode==="register";
+ const canLogin=!!(authConfig.oauth||(authConfig.mini&&window.Telegram?.WebApp?.initData));
+ return `<div class="onboarding-wrap"><section class="panel onboarding-panel">${art("fox","onboarding-art")}<h1>Chill UP</h1><p>Создайте профиль или войдите в свой аккаунт.</p>
+ <div class="pair auth-tabs" role="group" aria-label="Вход или регистрация"><button class="opt" data-auth-mode="register" aria-pressed="${isRegister}">Регистрация</button><button class="opt" data-auth-mode="login" aria-pressed="${!isRegister}">Вход</button></div>
+ ${isRegister?`<form id="localRegistration"><label class="auth-field">Никнейм<input id="registerName" name="nickname" autocomplete="nickname" placeholder="Например, SnowFox" required minlength="2" maxlength="24"></label><label class="auth-check"><input id="acceptTerms" type="checkbox" required>Принимаю правила использования</label><button class="auth-link" type="button" data-info="Правила использования">Читать правила</button><label class="auth-check"><input id="acceptAge" type="checkbox" required>Подтверждаю, что мне исполнилось 18 лет</label><button type="submit" class="primary">Создать профиль</button><p class="footnote">Профиль сохранится только на этом устройстве. Проверка личности и возраста не проводится.</p></form>`:`<div class="auth-login"><p>${canLogin?"Войдите в аккаунт через Telegram.":"Сервер входа через Telegram пока не подключён."}</p>${canLogin?'<label class="auth-check"><input id="loginTerms" type="checkbox">Принимаю правила использования</label><button class="auth-link" data-info="Правила использования">Читать правила</button><label class="auth-check"><input id="loginAge" type="checkbox">Подтверждаю, что мне исполнилось 18 лет</label>':""}<button class="primary" data-auth-login ${canLogin?"":"disabled"}>${uiIcon("telegram")} Войти через Telegram</button>${localProfile?'<button class="opt" data-go="home">Продолжить на этом устройстве</button>':""}<button class="auth-link" data-auth-mode="register">Нет профиля? Зарегистрироваться</button></div>`}
+ </section></div>`;
+}
 function misc(p) {
   if (p === "wallet")
     return (
@@ -763,10 +786,10 @@ function misc(p) {
       `<div class="narrow"><div class="panel empty">${art("icon-history")}<h2>Операций нет</h2><p>Игры и просмотр коллекций не меняют баланс.</p></div></div>`
     );
   if (p === "auth")
-    return (
+    return localProfile||authUser ? (
       title("Вход через Telegram") +
-      `<div class="narrow"><div class="panel empty">${art("fox")}<h2>${authUser?"Ваш аккаунт Telegram":"Вход или регистрация"}</h2><p>${authUser?esc(authUser.name):authConfig.oauth||authConfig.mini?"Войдите через Telegram: мы проверим вашу личность на сервере. Телефон не запрашиваем.":rules["Гостевой доступ"]}</p>${authError?'<p role="alert" class="footnote">'+esc(authError)+'</p>':""}${authUser?'<button class="primary" data-auth-logout>Выйти</button>':'<button class="primary" data-auth-login '+((authConfig.oauth||(authConfig.mini&&window.Telegram?.WebApp?.initData))?"":"disabled")+'>'+uiIcon("telegram")+'Войти через Telegram</button><button class="opt" data-back>Продолжить как гость</button>'}</div></div>`
-    );
+      `<div class="narrow"><div class="panel empty">${art("fox")}<h2>${authUser?"Ваш аккаунт Telegram":"Вход или регистрация"}</h2><p>${authUser?esc(authUser.name):authConfig.oauth||authConfig.mini?"Войдите через Telegram: мы проверим вашу личность на сервере. Телефон не запрашиваем.":rules["Гостевой доступ"]}</p>${authError?'<p role="alert" class="footnote">'+esc(authError)+'</p>':""}${authUser?'<button class="primary" data-auth-logout>Выйти</button>':'<button class="primary" data-auth-login '+((authConfig.oauth||(authConfig.mini&&window.Telegram?.WebApp?.initData))?"":"disabled")+'>'+uiIcon("telegram")+'Войти через Telegram</button><button class="opt" data-back>Вернуться в профиль</button>'}</div></div>`
+    ) : onboarding();
   if (p === "tasks")
     return (
       title("Гид") +
@@ -819,10 +842,12 @@ async function loadAuth(){
  try{const response=await fetch("/auth/session",{credentials:"same-origin",cache:"no-store"});
  if(!response.ok)throw Error();const result=await response.json();authUser=result.user||null;authConfig={oauth:!!result.oauth,mini:!!result.mini};}
  catch{authError="Сервер авторизации недоступен."}
- authRender();
+ if(authUser&&document.body.classList.contains("onboarding"))go("profile");else authRender();
 }
 async function authLogin(){
- if(!authEnabled||authBusy)return;authBusy=true;authError="";
+ if(!authEnabled||authBusy)return;
+ if(!localProfile&&!authUser&&(!$("#loginTerms")?.checked||!$("#loginAge")?.checked)){toast("Подтвердите правила и возраст");return}
+ authBusy=true;authError="";
  try{
  const initData=window.Telegram?.WebApp?.initData;
  if(authConfig.mini&&initData){const r=await fetch("/auth/miniapp",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData})});if(!r.ok)throw Error();authUser=(await r.json()).user;go("profile");}
@@ -836,6 +861,7 @@ async function authLogout(){
 }
 // Route and dialog entries share browser history, including Telegram's BackButton.
 let stopScene = null;
+let nextAfterRegister="home";
 function render(scroll = true) {
   stopScene?.();
   stopReel?.();
@@ -928,6 +954,9 @@ function routeFor(p) {
   return p === "caseDetail" ? "case/" + selectedCase : p === "nftDetail" ? "nft/" + selectedNft : p;
 }
 function go(p, write = true) {
+  if(!localProfile&&!authUser&&p!=="auth"){nextAfterRegister=p;p="auth";write=false;}
+  if(p==="auth"&&!localProfile&&!authUser)document.body.classList.add("onboarding");
+  else document.body.classList.remove("onboarding");
   $("#toast").hidden = true;
   clearTimeout(timer);
   if (write) {
@@ -941,6 +970,7 @@ function go(p, write = true) {
   render();
 }
 function back() {
+  if(!localProfile&&!authUser&&!$("dialog[open]"))return;
   if ($("dialog[open]")) {
     closeDialog();
     return;
@@ -1007,6 +1037,7 @@ document.addEventListener("click", (e) => {
   if(d.adminAction){handleAdminAction(d.adminAction,b);return}
   if(d.selectStars!==undefined){const n=Number($("#starsAmount").value);if(!Number.isSafeInteger(n)||n<1||n>10000){toast("Введите сумму от 1 до 10 000");return}starsPreviewAmount=n;$("#starsSelection").textContent="Выбрано: "+n+" Stars";return}
   if(d.atmosphere){const k=d.atmosphere,v=d.choice;if(ATMOSPHERE_OPTIONS[k]?.some(x=>x[0]===v)){atmosphere[k]=v;try{localStorage.setItem("chill-atmosphere",JSON.stringify(atmosphere))}catch{}paintAtmosphere();document.querySelectorAll("[data-atmosphere]").forEach(el=>el.setAttribute("aria-pressed",String(atmosphere[el.dataset.atmosphere]===el.dataset.choice)));}return}
+  if(d.authMode){authMode=d.authMode==="login"?"login":"register";render(false);return}
   if(d.authLogin!==undefined){authLogin();return}
   if(d.authLogout!==undefined){authLogout();return}
   if (d.back !== undefined) {
@@ -1205,6 +1236,15 @@ function mountGame(k) {
   return SCENE_CONFIG[k] ? mountScene(k) : mountPuzzle(k);
 }
 
+document.addEventListener("submit",e=>{
+  if(e.target.id!=="localRegistration")return;
+  e.preventDefault();
+  const profile=makeLocalProfile($("#registerName").value,$("#acceptTerms").checked,$("#acceptAge").checked);
+  if(!profile){toast("Введите никнейм и подтвердите оба пункта");return}
+  try{localStorage.setItem(LOCAL_PROFILE_KEY,JSON.stringify(profile));}catch{toast("Не удалось сохранить профиль в браузере");return}
+  localProfile=profile;
+  go(nextAfterRegister==="auth"?"home":nextAfterRegister);
+});
 paintTheme();
 paintAtmosphere();
 applyRoute();
