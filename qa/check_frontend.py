@@ -21,7 +21,15 @@ for stem in assets:
 if 'Пополнение<br><small>Отключено' not in js or 'Вывод<br><small>Отключено' not in js:errs.append('Wallet disabled labels missing')
 for route in ['home','cases','market','bonuses','profile','wallet','inventory','tasks']:
  if route not in js:errs.append('Missing route '+route)
-print('Assets checked:',len(assets))
+v17=['galactic-case','aurora-promo-case','cow-stage','rocket-stage','flight-stage']+['icon-'+x for x in ['gram','star','game','cases','market','gift','profile','book','heart','shield','eye','info','search','history','wallet','palette','image','crystal']]
+for stem in v17:
+ p=dist/'media'/(stem+'.webp')
+ try:
+  with Image.open(p) as im:
+   if stem.startswith('icon-') and (im.mode!='RGBA' or im.getchannel('A').getextrema()[0]!=0):errs.append('Missing alpha '+stem)
+   im.verify()
+ except Exception as e:errs.append(str(p)+': '+str(e))
+print('Assets checked:',len(assets)+len(v17))
 print('Screenshot files:',len(list((root/'frontend_screenshots').rglob('*.jpg'))))
 if errs:print('\n'.join(errs));sys.exit(1)
 print('Static checks passed; no financial engine configured.')

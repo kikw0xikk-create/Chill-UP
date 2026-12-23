@@ -598,3 +598,57 @@ html[data-theme="aurora"] .hero-compact .hero-art img{mask-image:linear-gradient
  .wallet-currencies .wallet-amount .ui-icon{width:33px;height:33px}
  .wallet-currencies .wallet-amount .currency-name{font-size:17px}
 }
+
+/* V17 — original generated transparent 3D icons, curated collections and cinematic scenes. */
+img.icon-raster,img.nav-art{object-fit:contain;display:inline-block;filter:none;opacity:1;pointer-events:none}
+.nav img.nav-art{width:29px;height:29px;display:block;opacity:.76;filter:saturate(.85)}
+.nav button.active img.nav-art{opacity:1;filter:drop-shadow(0 0 7px #92dcead9);transform:translateY(-1px)}
+.dual-balance .currency-token img{width:22px;height:22px;filter:none}
+.avatar{padding:3px;display:grid;place-items:center}
+.avatar-art{width:100%;height:100%;object-fit:contain}
+.profile-avatar>.ui-icon{width:68px;height:68px;object-fit:contain}
+.profile-avatar span .ui-icon{width:21px;height:21px}
+.shortcut-icon img.icon-raster,.operation-icon img.icon-raster{width:32px;height:32px}
+.currency-choice img.icon-raster{width:33px;height:33px}
+.wallet-currencies .wallet-amount img.icon-raster{width:56px;height:56px;filter:none}
+.profile-balances img.icon-raster{width:25px;height:25px}
+.nft-heart img.icon-raster{width:27px;height:27px;filter:grayscale(.4);opacity:.82}
+.nft-heart[aria-pressed=true] img.icon-raster{filter:drop-shadow(0 0 5px #f6a4ff);opacity:1}
+.catalog-empty img.icon-raster{width:38px;height:38px}
+.feature-section{margin-top:22px;align-items:center}
+.all-cases{display:inline-flex;align-items:center;gap:4px;padding:8px 11px;font-size:12px}
+.all-cases .ui-icon{width:15px;height:15px}
+.featured-cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.collection-feature{position:relative;isolation:isolate;width:100%;height:clamp(140px,19vw,210px);min-width:0;overflow:hidden;padding:0;text-align:left;border-radius:20px;border:1px solid var(--line);background:#121c2d}
+.collection-feature>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;z-index:-1}
+.collection-feature:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#071321f0 92%);z-index:-1}
+.collection-tag{position:absolute;left:11px;top:10px;font-size:10px;font-weight:800;background:#121924be;border:1px solid #d5f7ff35;padding:5px 8px;border-radius:15px;color:#e3f7ff}
+.collection-feature strong{position:absolute;left:13px;right:26px;bottom:13px;font-size:clamp(14px,2.4vw,20px);line-height:1.15;text-shadow:0 2px 6px #000;overflow-wrap:anywhere}
+.collection-feature-arrow{position:absolute;right:9px;bottom:10px;color:#d9eff6;font-size:20px}
+.purchase-preview{opacity:.55}
+.motion-stage.motion-cow,.motion-stage.motion-rocket,.motion-stage.motion-flight{background-size:cover;background-position:center}
+.motion-stage.motion-cow{background-image:url('media/cow-stage.webp?v=17');background-position:center 73%}
+.motion-stage.motion-rocket{background-image:url('media/rocket-stage.webp?v=17');background-position:center 52%}
+.motion-stage.motion-flight{background-image:url('media/flight-stage.webp?v=17');background-position:center 50%}
+.motion-cow .motion-grid,.motion-cow .road-snow,.motion-cow .road-lights,.motion-flight .motion-grid,.motion-rocket .motion-trail{display:none}
+.motion-cow .moving-object{width:40%;height:64%;bottom:7%;left:5%;filter:drop-shadow(0 6px 6px #113244bb)}
+.motion-rocket .moving-object{width:34%;height:65%;left:31%;bottom:5%;filter:drop-shadow(0 4px 11px #8cf7ff88);transform:none}
+.motion-flight .moving-object{width:55%;height:50%;left:10%;bottom:21%;filter:drop-shadow(0 5px 12px #153c6566);transform:none}
+.running .motion-rocket .moving-object{animation:launch-scene var(--demo-duration,2800ms) ease-in-out both}
+.running .motion-flight .moving-object{animation:glide-scene var(--demo-duration,2900ms) ease-in-out both}
+@keyframes launch-scene{0%{bottom:5%;left:31%;transform:rotate(0)}35%{bottom:22%;left:35%;transform:rotate(8deg)}70%{bottom:38%;left:47%;transform:rotate(16deg)}100%{bottom:25%;left:49%;transform:rotate(0)}}
+@keyframes glide-scene{0%{left:10%;bottom:21%;transform:rotate(-5deg)}34%{left:22%;bottom:32%;transform:rotate(5deg)}65%{left:34%;bottom:27%;transform:rotate(-3deg)}100%{left:43%;bottom:34%;transform:rotate(0)}}
+@media(max-width:560px){
+ .nav img.nav-art{width:25px;height:25px}
+ .dual-balance .currency-token img{width:19px;height:19px}
+ .profile-avatar>.ui-icon{width:52px;height:52px}
+ .shortcut-icon img.icon-raster,.operation-icon img.icon-raster{width:29px;height:29px}
+ .wallet-currencies .wallet-amount img.icon-raster{width:46px;height:46px}
+ .currency-choice img.icon-raster{width:29px;height:29px}
+ .featured-cases{gap:9px}
+ .collection-feature{height:clamp(123px,33vw,164px);border-radius:16px}
+ .collection-feature strong{font-size:14px;left:10px;bottom:11px}
+ .collection-tag{font-size:9px;top:8px;left:8px}
+ .collection-feature-arrow{right:7px;bottom:8px}
+}
+@media(prefers-reduced-motion:reduce){.running .motion-rocket .moving-object,.running .motion-flight .moving-object{animation:none!important}}

@@ -15,7 +15,7 @@ vm.runInContext(src,ctx,{filename:'app.js'});
 const read=()=>element('#app').innerHTML;
 const run=code=>vm.runInContext(code,ctx);
 const click=(dataset,attributes=[])=>listeners.click({target:{closest:()=>({dataset,hasAttribute:k=>attributes.includes(k)})}});
-const routes=['home','upgrade','cow','rocket','storm','flight','manor','mines','blackjack','plinko','merge','arena','cases','case/0','case/8','market','inventory','nft/0','nft/11','tasks','bonuses','profile','wallet'];
+const routes=['case/9','case/10','home','upgrade','cow','rocket','storm','flight','manor','mines','blackjack','plinko','merge','arena','cases','case/0','case/8','market','inventory','nft/0','nft/11','tasks','bonuses','profile','wallet'];
 for(const route of routes){
  ctx.location.hash='#'+route;history.state=null;run('applyRoute()');
  const html=read();assert(html.includes('class="screen"'),route+': screen');
@@ -41,7 +41,7 @@ for(const category of ['Все','Коллекция','Аркада','Поле','
  assert.equal((html.match(/class="tile featured"/g)||[]).length,category==='Все'?1:0);
 }
 const index=fs.readFileSync(path.join(__dirname,'../dist/index.html'),'utf8');
-assert.equal((index.match(/class="ui-icon"/g)||[]).length,5);
+assert.equal((index.match(/class="ui-icon nav-art"/g)||[]).length,5);
 assert(!/<button data-go="(?:home|cases|market|bonuses|profile)"><span>/.test(index));
 console.log('All 7 game filters and static navigation icons passed.');
 
@@ -67,3 +67,9 @@ assert.equal((read().match(/currency-value">0</g)||[]).length,3);
 run("go('profile',false)");assert.equal((read().match(/currency-value">0</g)||[]).length,2);
 run("go('home',false)");assert(!element('#headerBalance').innerHTML.includes('1 000'));
 console.log('V16 two zero balances, display selection, wallet and profile passed.');
+
+run("go('home',false)");assert.match(read(),/Галактический кейс/);assert.match(read(),/Aurora Promo/);assert.match(read(),/featured-cases/);
+click({case:'9'});assert.match(read(),/Галактический кейс/);assert.match(read(),/Покупка недоступна/);
+run("go('cases',false)");assert.match(read(),/11 из 11 наборов/);click({filter:'Промо'});assert.match(read(),/Aurora Promo/);assert.match(read(),/1 из 11 наборов/);
+run("go('wallet',false)");assert.match(read(),/media\/icon-gram.webp/);assert.match(read(),/media\/icon-star.webp/);
+console.log('V17 generated icons and two new curated cases passed.');
