@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1021" />
+    <link rel="icon" href="favicon.svg" />
+    <title>Chill UP — зимние игры и коллекции</title>
+    <link rel="stylesheet" href="style.css?v=21" />
+  </head>
+  <body>
+    <a class="skip-link" href="#view">К содержимому</a>
+    <div class="app shell" id="app">
+      <header class="top">
+        <a class="logo" id="logo" href="#home" data-go="home" data-act="tab" data-id="games" aria-label="Chill Up, на главную"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lgm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#CBB9FF"/><stop offset=".45" stop-color="#9ED3FF"/><stop offset=".75" stop-color="#A9F4E1"/><stop offset="1" stop-color="#FFC4E3"/></linearGradient></defs><rect x="1.5" y="1.5" width="29" height="29" rx="9.5" fill="url(#lgm)"/><rect x="2" y="2" width="28" height="28" rx="9" fill="none" stroke="#fff" stroke-opacity=".75"/><path d="M10 17.2l6-6 6 6" fill="none" stroke="#0B0B12" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.6 22.4c2.2-1.6 4.3-1.6 6.4 0s4.2 1.6 6.4 0" fill="none" stroke="#0B0B12" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/></svg><span id="logoTx">Chill <b>UP</b></span></a>
+        <div class="topright">
+          <button class="balance bal" data-act="tab" data-id="wallet" id="headerBalance" data-go="wallet" aria-label="Кошелёк"></button
+          ><button
+            class="icon-btn"
+            id="switchTheme"
+            data-switch-theme
+            aria-label="Сменить тему"
+          ></button>
+        </div>
+      </header>
+      <main id="view" class="view" tabindex="-1"></main>
+    </div>
+    <nav class="nav" id="nav" aria-label="Основная навигация"></nav>
+    <dialog id="dialog" aria-labelledby="dialogTitle" aria-describedby="dialogText">
+      <div class="row">
+        <h3 id="dialogTitle" style="margin: 0"></h3>
+        <button class="icon-btn" data-close aria-label="Закрыть информацию">
+          <svg
+            class="ui-icon ui-close"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
+      <p id="dialogText" class="footnote"></p>
+      <button class="primary" data-close style="width: 100%">Понятно</button>
+    </dialog>
+    <dialog id="nftPicker" aria-labelledby="pickerHeading">
+      <div class="row">
+        <h2 id="pickerHeading" style="margin: 0; font-size: 20px">Выбор NFT</h2>
+        <button class="icon-btn" data-picker-close aria-label="Закрыть выбор">
+          <svg
+            class="ui-icon ui-close"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
+      <input
+        id="pickerSearch"
+        class="search"
+        aria-label="Поиск коллекции или модели"
+        placeholder="Поиск коллекции или модели"
+      />
+      <div class="strip" id="pickerFilters"></div>
+      <div class="nftgrid" id="pickerList"></div>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    <script src="arcade.js?v=21" defer></script>
+    <script src="puzzles.js?v=21" defer></script>
+    <script src="app.js?v=21" defer></script>
+  </body>
+</html>

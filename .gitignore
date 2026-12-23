@@ -2,3 +2,6 @@ art/rendered/
 art/rendered-v3/
 art/rendered-nft/
 art/rendered-sprites/
+
+node_modules/
+frontend_screenshots/
