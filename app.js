@@ -88,11 +88,12 @@ function readLocalProfile(){
 let localProfile=readLocalProfile();
 let authMode="register";
 const TEST_KEY="chill-owner-sandbox-v24";
-function freshTestState(){return {stars:10,gram:0,models:[],log:[]}}
+function freshTestState(){return {stars:10,gram:0,models:[],log:[],profileSeeded:false}}
 let testState=freshTestState();
 try{
  const raw=JSON.parse(localStorage.getItem(TEST_KEY)||"null");
  if(raw&&typeof raw==="object"){
+   testState.profileSeeded=raw.profileSeeded===true;
    for(const k of ["stars","gram"])if(Number.isSafeInteger(raw[k])&&raw[k]>=0&&raw[k]<=1000000)testState[k]=raw[k];
    if(Array.isArray(raw.models))testState.models=[...new Set(raw.models.filter(i=>Number.isInteger(i)&&i>=0&&i<NFT.length))];
    if(Array.isArray(raw.log))testState.log=raw.log.filter(x=>x&&typeof x.message==="string"&&Number.isFinite(x.time)&&/(тест\. Stars|тест\. GRAM|Демо-карточка|Снята демо-карточка|Тестовый профиль)/.test(x.message)).slice(0,40);
@@ -100,6 +101,10 @@ try{
 }catch{}
 function recordTest(message){testState.log.unshift({message,time:Date.now()});testState.log=testState.log.slice(0,40);persistTestState()}
 function persistTestState(){try{localStorage.setItem("chill-owner-sandbox-v24",JSON.stringify(testState))}catch{}}
+function initializeProfileStars(){
+ if(!localProfile||testState.profileSeeded)return false;
+ testState.stars=10;testState.profileSeeded=true;recordTest("Тестовый профиль: начальные 10 игровых звёзд");return true;
+}
 function grantTestBalance(type,amount){
  if(!["stars","gram"].includes(type)||!Number.isSafeInteger(amount)||amount===0||Math.abs(amount)>10000)return false;
  const next=testState[type]+amount;if(next<0||next>1000000)return false;testState[type]=next;
@@ -110,7 +115,7 @@ function grantModel(i,source){
  testState.models.push(i);recordTest("Демо-карточка: "+NFT[i][0]+" · "+NFT[i][2]+" · "+source);return true;
 }
 function removeModel(i){if(!testState.models.includes(i))return false;testState.models=testState.models.filter(x=>x!==i);recordTest("Снята демо-карточка: "+NFT[i][0]);return true}
-function resetSandbox(){testState=freshTestState();recordTest("Тестовый профиль сброшен")}
+function resetSandbox(){testState=freshTestState();testState.profileSeeded=!!localProfile;recordTest("Тестовый профиль сброшен")}
 let favorites = new Set();
 try {
   const saved = JSON.parse(localStorage.getItem("chill-favorites") || "[]");
@@ -122,17 +127,17 @@ const DISPLAY_CURRENCIES = Object.freeze({
   stars: Object.freeze({ label: "Stars", name: "Telegram Stars", value: "0", icon: "star" }),
 });
 const CASE_POOLS = [
-  [1, 2, 3, 4, 0],
+  [1, 2, 3, 4, 11],
   [4, 6, 7, 10, 11],
   [1, 2, 9, 10, 3],
   [11, 7, 8, 6, 5],
-  [0, 4, 6, 11, 8],
-  [7, 8, 1, 3, 0],
+  [5, 4, 6, 11, 8],
+  [7, 8, 1, 3, 2],
   [5, 6, 10, 9, 2],
-  [4, 11, 0, 8, 6],
+  [4, 11, 5, 8, 6],
   [7, 8, 11, 5, 3],
   [3, 4, 11, 7, 8],
-  [0, 2, 5, 6, 9],
+  [1, 2, 5, 6, 9],
 ];
 const G = [
   ["cow", "Коровка", "Аркады"],
@@ -251,7 +256,7 @@ function uiIcon(name) {
       name +
       ' icon-raster" src="media/icon-' +
       RASTER_ICONS[name] +
-      '.webp?v=30" alt="" aria-hidden="true" decoding="async">'
+      '.webp?v=31" alt="" aria-hidden="true" decoding="async">'
     );
   return (
     '<svg class="ui-icon ui-' +
@@ -310,7 +315,7 @@ function art(name, cls = "") {
     '" src="media/' +
     name +
     ".webp" +
-    (name.startsWith("tg-") ? "" : "?v=30") +
+    (name.startsWith("tg-") ? "" : "?v=31") +
     '" alt="" decoding="async" loading="eager">'
   );
 }
@@ -377,10 +382,8 @@ $(".nav").innerHTML = nav
 
 function updateHeaderBalance() {
   const el = $("#headerBalance");
-  el.innerHTML = [displayCurrency, displayCurrency === "gram" ? "stars" : "gram"]
-    .map((k) => balanceToken(k))
-    .join("");
-  el.setAttribute("aria-label", "Кошелёк, 0 GRAM, 0 Telegram Stars");
+  el.innerHTML = `<span class="header-game-label">Игровые</span><span class="currency-token currency-stars">${uiIcon("star")}<span class="currency-value">${testState.stars}</span></span>`;
+  el.setAttribute("aria-label", "Игровые звёзды, "+testState.stars+". Открыть кошелёк");
 }
 function paintTheme() {
   document.documentElement.dataset.theme = theme;
@@ -403,7 +406,7 @@ function gameTile(g) {
 }
 let starsPreviewAmount=10;
 function starsPreview(){
- return `<section class="stars-preview panel" aria-label="Выбор суммы Stars"><div class="stars-preview-head"><strong>${uiIcon("star")} Stars</strong><small>Тестовый баланс: ${testState.stars}</small></div><label for="starsAmount">Сумма Stars</label><div class="stars-preview-row"><input id="starsAmount" type="number" inputmode="numeric" min="1" max="10000" value="${starsPreviewAmount}" aria-label="Выбор суммы Stars"><button class="opt" data-select-stars>Выбрать</button></div><output id="starsSelection" aria-live="polite">Выбрано: ${starsPreviewAmount} Stars</output><small>Запуск бесплатный: сумма не списывается и не влияет на исход.</small></section>`;
+ return `<section class="stars-preview panel" aria-label="Выбор количества игровых звёзд"><div class="stars-preview-head"><strong>${uiIcon("star")} Игровые звёзды</strong><small>Баланс: ${testState.stars}</small></div><label for="starsAmount">Количество</label><div class="stars-preview-row"><input id="starsAmount" type="number" inputmode="numeric" min="1" max="10000" value="${starsPreviewAmount}" aria-label="Выбор количества игровых звёзд"><button class="opt" data-select-stars>Выбрать</button></div><output id="starsSelection" aria-live="polite">Выбрано: ${starsPreviewAmount} Stars</output><small>Запуск бесплатный: сумма не списывается и не влияет на исход.</small></section>`;
 }
 const ATMOSPHERE_OPTIONS={wallpaper:[["default","По теме"],["winter","Зимний лес"],["sky","Северное небо"],["space","Космос"]],particle:[["off","Нет"],["snow","Снег"],["crystal","Иней"],["glow","Сияние"]],intensity:[["low","Мало"],["medium","Средне"],["high","Много"]]};
 let atmosphere={wallpaper:"default",particle:"snow",intensity:"medium"};
@@ -471,7 +474,7 @@ function shiftPreview(delta) {
   casePreview += delta;
   const reel = document.querySelector("#caseReel");
   if (reel) {
-    reel.innerHTML = reelHtml();
+    reel.innerHTML = reelHtml();reel.dataset.opened="false";
     const x = reel.querySelector(".center");
     enterModel(x, delta);
   }
@@ -480,7 +483,9 @@ function shiftPreview(delta) {
     const item = caseCurrent();
     model.textContent = item[0] + " · " + item[2];
   }
-  const claim=document.querySelector("#caseClaim");if(claim){claim.disabled=testState.models.includes(casePool()[caseIndex()]);claim.textContent=claim.disabled?"Карточка сохранена":"Сохранить карточку"}
+  const claim=document.querySelector("#caseClaim");if(claim){claim.hidden=true;claim.disabled=testState.models.includes(casePool()[caseIndex()]);claim.textContent=claim.disabled?"Карточка сохранена":"Сохранить карточку"}
+  const opening=document.querySelector("#caseOpen");if(opening)opening.textContent="Открыть кейс";
+  const reveal=document.querySelector("#caseReveal");if(reveal)reveal.textContent="";
   const pos = document.querySelector("#casePosition");
   if (pos) pos.textContent = casePosition();
   const detail = document.querySelector("#currentModel");
@@ -602,7 +607,13 @@ function reelHtml() {
         "reel-item" + (!delta ? " center" : ""),
       ),
     )
-    .join("");
+    .join("")+art(caseArt(selectedCase),"case-cover");
+}
+function openCasePreview(){
+ const reel=$("#caseReel");if(!reel)return;reel.dataset.opened="true";
+ $("#caseOpen").textContent="Кейс открыт";
+ $("#caseReveal").textContent=caseCurrent()[0]+" · "+caseCurrent()[2];
+ const claim=$("#caseClaim");claim.hidden=false;
 }
 function caseDetail() {
   let c = cases[selectedCase],
@@ -610,14 +621,14 @@ function caseDetail() {
     item = caseCurrent();
   return (
     title(c[0], help("О кейсах")) +
-    `<div class="showroom"><div class="reel-wrap"><p class="footnote case-description">${CASE_DESCRIPTIONS[selectedCase]} Листайте модели и сохраняйте понравившиеся карточки.</p>
+    `<div class="showroom"><div class="reel-wrap"><p class="footnote case-description">${CASE_DESCRIPTIONS[selectedCase]} Выберите модель из состава и откройте кейс бесплатно.</p>
  <div class="reel-frame">
  <button class="icon-btn" data-reel="-1" aria-label="Предыдущая модель">${uiIcon("left")}</button>
- <div class="case-reel" id="caseReel">${reelHtml()}</div>
+ <div class="case-reel" id="caseReel" data-opened="false">${reelHtml()}</div>
  <button class="icon-btn" data-reel="1" aria-label="Следующая модель">${uiIcon("right")}</button></div>
  <button id="currentModel" data-nft="${pool[caseIndex()]}"><span id="caseModelLabel" aria-live="polite">${item[0]} · ${item[2]}</span>${uiIcon("right")}</button>
- <small id="casePosition">${casePosition()}</small><button class="primary" data-case-claim id="caseClaim" ${testState.models.includes(pool[caseIndex()])?"disabled":""}>${testState.models.includes(pool[caseIndex()])?"Карточка сохранена":"Сохранить карточку"}</button></div>
- <section>${section("Состав кейса")}<div class="list pool">${pool.map((n, j) => `<button data-case-position="${j}" aria-pressed="${j === caseIndex()}">${art(NFT[n][1])}<strong>${NFT[n][0]}</strong><small>${NFT[n][2]}</small>${uiIcon("eye")}</button>`).join("")}</div><p class="footnote">Сохранение карточки бесплатно и не означает передачу NFT.</p></section></div>`
+ <small id="casePosition">${casePosition()}</small><button class="primary" id="caseOpen" data-case-open>Открыть кейс</button><small id="caseReveal" aria-live="polite"></small><button class="opt" hidden data-case-claim id="caseClaim" ${testState.models.includes(pool[caseIndex()])?"disabled":""}>${testState.models.includes(pool[caseIndex()])?"Карточка сохранена":"Сохранить карточку"}</button></div>
+ <section>${section("Состав кейса")}<div class="list pool">${pool.map((n, j) => `<button data-case-position="${j}" aria-pressed="${j === caseIndex()}">${art(NFT[n][1])}<strong>${NFT[n][0]}</strong><small>${NFT[n][2]}</small>${uiIcon("eye")}</button>`).join("")}</div><p class="footnote">Открытие бесплатное: выбранная карточка появится на экране. Карточка не является NFT в вашем кошельке.</p></section></div>`
   );
 }
 function bindReel() {
@@ -726,7 +737,7 @@ const rules = {
     "Без настройки сервера доступен гостевой режим. Telegram Login проверяет личность на сервере; оплата и подключение кошелька отключены.",
   "Правила использования": "Chill UP — бесплатные игры и просмотр карточек. Денежных операций, ставок и передачи NFT нет. Никнейм, настройки и тестовые данные хранятся в этом браузере. Вход через Telegram требует подключения сервера. Подтверждение 18+ является самостоятельным заявлением, а не проверкой возраста.",
   "О Chill UP":
-    "Chill UP — зимние мини-игры, коллекции Telegram Gifts и персональное оформление. Выбирайте обои, частицы и тему в профиле. Игры бесплатны: ставки, денежные операции и передача NFT отключены.",
+    "Chill UP — зимние мини-игры, коллекции Telegram Gifts и персональное оформление. Выбирайте обои, частицы и тему в профиле. Выбирайте любимые мини-игры и собирайте карточки.",
 };
 function help(t) {
   return `<button class="icon-btn" data-info="${t}" aria-label="${t}">${uiIcon("info")}</button>`;
@@ -754,7 +765,7 @@ function account() {
  ${authUser?shortcut("telegram","Гостевой режим","Выйти",'data-auth-logout'):shortcut("telegram","Вход через Telegram",authConfig.oauth||authConfig.mini?"Вход или регистрация":"Сервер не подключён",'data-go="auth"')}
  ${section("Оформление")}${themePicker()}${atmospherePicker()}</section><section>
  ${section("Коллекция")}<div class="list">${shortcut("heart", "Избранное", String(favorites.size), "data-open-favorites")}${shortcut("grid", "Мои карточки", testState.models.length+" моделей", 'data-go="inventory"')}</div>
- ${section("Настройки тестирования")}<div class="list">${shortcut("grid","Панель тестирования","Локальный тестовый профиль",'data-go="admin"')}</div>${section("Информация")}<div class="list">${shortcut("info","О Chill UP","Возможности и правила",'data-info="О Chill UP"')}</div>${section("Аккаунт")}<div class="list">${shortcut("wallet", "Кошелёк", "", 'data-go="wallet"')}${shortcut("history", "История операций", "", 'data-go="history"')}</div></section></div>`
+ ${section("Локальные настройки")}<div class="list">${shortcut("grid","Панель локальных данных","Данные на этом устройстве",'data-go="admin"')}</div>${section("Информация")}<div class="list">${shortcut("info","О Chill UP","Возможности и правила",'data-info="О Chill UP"')}</div>${section("Аккаунт")}<div class="list">${shortcut("wallet", "Кошелёк", "", 'data-go="wallet"')}${shortcut("history", "История операций", "", 'data-go="history"')}</div></section></div>`
   );
 }
 function currencyPicker() {
@@ -777,8 +788,8 @@ function misc(p) {
   if (p === "wallet")
     return (
       title("Кошелёк", help("О Chill UP")) +
-      `<div class="narrow"><section class="wallet-card ${displayCurrency}"><small>Баланс · тестовый режим</small><strong>0</strong><b>${DISPLAY_CURRENCIES[displayCurrency].name}</b>${art("icon-" + DISPLAY_CURRENCIES[displayCurrency].icon)}</section>
- ${currencyPicker()}${shortcut("history", "История операций", "", 'data-go="history"')}<p class="footnote">Пополнение, вывод и переводы отключены.</p></div>`
+      `<div class="narrow"><section class="wallet-card ${displayCurrency}"><small>Telegram / GRAM</small><strong>0</strong><b>${DISPLAY_CURRENCIES[displayCurrency].name}</b>${art("icon-" + DISPLAY_CURRENCIES[displayCurrency].icon)}</section>
+ ${currencyPicker()}<section class="panel game-wallet"><h3>Игровой баланс</h3><div>${uiIcon("star")} <strong>${testState.stars}</strong> игровых звёзд</div><small>Внутренние звёзды не являются Telegram Stars, не имеют денежной стоимости и не переводятся.</small></section>${shortcut("history", "История операций", "", 'data-go="history"')}<p class="footnote">Пополнение, вывод и переводы отключены.</p></div>`
     );
   if (p === "history")
     return (
@@ -805,9 +816,9 @@ function misc(p) {
 function adminView(){
  const dataRows=testState.log.map(x=>`<li><span>${esc(x.message)}</span><small>${new Date(x.time).toLocaleString("ru-RU")}</small></li>`).join("")||"<li>Нет записей</li>";
  const models=NFT.map((n,i)=>`<option value="${i}">${esc(n[0]+" · "+n[2])}</option>`).join("");
- return title("Админ-панель",'<span class="game-tag">ТЕСТОВЫЙ РЕЖИМ</span>')+
- `<section class="admin-profile panel"><div><h2>Локальный тестовый профиль</h2><p>Локальная панель тестирования, без доступа к серверу. Данные хранятся отдельно в браузере каждого посетителя. Ни одной реальной валюты, ставки, оплаты или передачи NFT.</p></div><div class="admin-stats"><div><small>Тест. Stars</small><strong>${testState.stars}</strong></div><div><small>Тест. GRAM</small><strong>${testState.gram}</strong></div></div></section>
- <div class="admin-grid"><section class="panel admin-card"><h2>Изменить тестовый баланс</h2><label>Валюта<select id="adminCurrency"><option value="stars">Тестовые Stars</option><option value="gram">Тестовые GRAM</option></select></label><label>Количество<input id="adminAmount" type="number" inputmode="numeric" min="1" max="10000" value="100"></label><div class="pair"><button class="primary" data-admin-action="plus">Начислить</button><button class="opt" data-admin-action="minus">Списать</button></div><p class="footnote">Изолированный тестовый баланс, не используется как ставка.</p></section>
+ return title("Локальная панель")+
+ `<section class="admin-profile panel"><div><h2>Локальный профиль</h2><p>Локальная панель тестирования, без доступа к серверу. Данные хранятся отдельно в браузере каждого посетителя. Ни одной реальной валюты, ставки, оплаты или передачи NFT.</p></div><div class="admin-stats"><div><small>Игровые звёзды</small><strong>${testState.stars}</strong></div><div><small>Локальные GRAM</small><strong>${testState.gram}</strong></div></div></section>
+ <div class="admin-grid"><section class="panel admin-card"><h2>Изменить игровой баланс</h2><label>Валюта<select id="adminCurrency"><option value="stars">Игровые звёзды</option><option value="gram">Локальные GRAM</option></select></label><label>Количество<input id="adminAmount" type="number" inputmode="numeric" min="1" max="10000" value="100"></label><div class="pair"><button class="primary" data-admin-action="plus">Начислить</button><button class="opt" data-admin-action="minus">Списать</button></div><p class="footnote">Внутренние единицы без денежной стоимости.</p></section>
  <section class="panel admin-card"><h2>Мои карточки</h2><label>Модель<select id="adminModel">${models}</select></label><div class="pair"><button class="primary" data-admin-action="gift">Добавить</button><button class="opt" data-admin-action="remove-gift">Убрать</button></div><div class="admin-models">${testState.models.map(i=>art(NFT[i][1])).join("")||'<p class="footnote">Пока пусто</p>'}</div><button class="opt" data-go="inventory">Вся коллекция · ${testState.models.length}</button></section>
  <section class="panel admin-card"><h2>Тест запуска ракеты</h2><p class="footnote">Сам выбери сценарий полёта. Это проверка анимации, не случайная ставка.</p><div class="admin-rocket"><div class="admin-rocket-track">${art("rocket-sprite")}</div><strong id="flightResult">0%</strong></div><label>Дистанция<select id="flightDistance"><option value="0.5">0,5% — короткий полёт</option><option value="35">35% — средний</option><option value="100">100% — полный маршрут</option></select></label><button class="primary" data-admin-action="flight">Запуск</button><p class="footnote" id="flightNote">Готов к просмотру</p></section>
 </div>
@@ -821,7 +832,7 @@ function handleAdminAction(action,button){
  else if(action==="remove-gift")ok=removeModel(Number($('#adminModel').value));
  else if(action==="reset"){if(!window.confirm("Сбросить только локальные тестовые балансы, карточки?"))return;resetSandbox();ok=true}
  else if(action==="export"){
-   const url=URL.createObjectURL(new Blob([JSON.stringify({notice:"Локальный тестовый профиль без денежных операций",...testState},null,2)],{type:"application/json"}));
+   const url=URL.createObjectURL(new Blob([JSON.stringify({notice:"Локальный профиль без денежных операций",...testState},null,2)],{type:"application/json"}));
    const a=document.createElement("a");a.href=url;a.download="chill-up-test-log.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return;
  }else if(action==="flight"){
    let end=Number($('#flightDistance').value);if(![0.5,35,100].includes(end))return;
@@ -1033,7 +1044,8 @@ document.addEventListener("click", (e) => {
   if (b?.id === "logo") e.preventDefault();
   if (!b || b.disabled) return;
   const d = b.dataset;
-  if(d.caseClaim!==undefined){const i=casePool()[caseIndex()];if(grantModel(i,"кейс "+cases[selectedCase][0])){toast("Карточка сохранена");b.disabled=true;b.textContent="Карточка сохранена"}return}
+  if(d.caseOpen!==undefined){openCasePreview();return}
+  if(d.caseClaim!==undefined){if($("#caseReel")?.dataset.opened!=="true")return;const i=casePool()[caseIndex()];if(grantModel(i,"кейс "+cases[selectedCase][0])){toast("Карточка сохранена");b.disabled=true;b.textContent="Карточка сохранена"}return}
   if(d.adminAction){handleAdminAction(d.adminAction,b);return}
   if(d.selectStars!==undefined){const n=Number($("#starsAmount").value);if(!Number.isSafeInteger(n)||n<1||n>10000){toast("Введите сумму от 1 до 10 000");return}starsPreviewAmount=n;$("#starsSelection").textContent="Выбрано: "+n+" Stars";return}
   if(d.atmosphere){const k=d.atmosphere,v=d.choice;if(ATMOSPHERE_OPTIONS[k]?.some(x=>x[0]===v)){atmosphere[k]=v;try{localStorage.setItem("chill-atmosphere",JSON.stringify(atmosphere))}catch{}paintAtmosphere();document.querySelectorAll("[data-atmosphere]").forEach(el=>el.setAttribute("aria-pressed",String(atmosphere[el.dataset.atmosphere]===el.dataset.choice)));}return}
@@ -1230,7 +1242,7 @@ tg?.BackButton?.onClick(back);
 function game(k) {
   const g = G.find((x) => x[0] === k),
     arcade = !!SCENE_CONFIG[k];
-  return `<div class="gamegrid">${title(g[1], '<span class="game-tag">Тестовый режим</span>')}${starsPreview()}${arcade ? freeScene(k) : puzzleView(k)}</div>`;
+  return `<div class="gamegrid">${title(g[1])}${starsPreview()}${arcade ? freeScene(k) : puzzleView(k)}</div>`;
 }
 function mountGame(k) {
   return SCENE_CONFIG[k] ? mountScene(k) : mountPuzzle(k);
@@ -1242,9 +1254,10 @@ document.addEventListener("submit",e=>{
   const profile=makeLocalProfile($("#registerName").value,$("#acceptTerms").checked,$("#acceptAge").checked);
   if(!profile){toast("Введите никнейм и подтвердите оба пункта");return}
   try{localStorage.setItem(LOCAL_PROFILE_KEY,JSON.stringify(profile));}catch{toast("Не удалось сохранить профиль в браузере");return}
-  localProfile=profile;
+  localProfile=profile;initializeProfileStars();
   go(nextAfterRegister==="auth"?"home":nextAfterRegister);
 });
+initializeProfileStars();
 paintTheme();
 paintAtmosphere();
 applyRoute();
