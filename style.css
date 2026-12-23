@@ -399,3 +399,35 @@ html[data-theme="aurora"] .stage-status{background:#151823b9;color:#c6e7dc}
  .wallet-card{min-height:205px;padding:17px;border-radius:20px}.wallet-card:before{width:170px}.wallet-label{font-size:12px}.wallet-card-bottom{font-size:11px}.wallet-amount{font-size:34px}.wallet-amount strong{font-size:42px}.wallet-operations{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.wallet-operations button{padding:12px;font-size:14px}.wallet-operations small{font-size:10px}.operation-icon{width:32px;height:32px;font-size:20px}
  .guide-banner,.season-banner{min-height:150px;padding:15px;border-radius:19px}.guide-banner>div,.season-banner>div{max-width:56%}.guide-banner>img,.season-banner>img{width:49%}.guide-banner h2,.season-banner h2{font-size:24px}.guide-banner p,.season-banner p{font-size:11px}.guide-banner .eyebrow,.season-banner .eyebrow{font-size:9px}.guide-row{padding:12px;gap:10px}.guide-num{font-size:23px;padding-right:10px}.guide-text strong{font-size:14px}.guide-text small{font-size:11px}.seasonal-grid .nft-art{height:126px}
 }
+
+/* V11 — robust game tile layout; explicit track and item sizes prevent iOS overflow. */
+html,body{max-width:100%;margin:0}
+.shell,main,.screen,.grid{min-width:0;width:100%;max-width:100%}
+.shell{max-width:1180px}
+.grid,html[data-theme="aurora"] .grid{grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;grid-auto-flow:row;gap:12px}
+.grid>.tile,html[data-theme="aurora"] .grid>.tile{display:block;width:100%;min-width:0;max-width:100%;min-height:0;aspect-ratio:auto;height:clamp(170px,20vw,240px);margin:0;justify-self:stretch}
+html[data-theme="aurora"] .grid>.tile.featured{grid-column:span 2;aspect-ratio:auto;height:clamp(170px,20vw,240px);min-height:0;min-width:0}
+.grid .tile strong{max-width:calc(100% - 24px);overflow-wrap:anywhere}
+.grid .tile .tile-desc{overflow-wrap:anywhere}
+.game-filters{width:100%;max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain}
+.game-filters .chip{flex-shrink:0}
+.nav button{min-width:0;flex:1 1 0;gap:5px}
+.nav .ui-icon{display:block;width:25px;height:25px;flex-shrink:0;opacity:.8;transition:opacity .15s,filter .15s}
+.nav button.active .ui-icon{opacity:1;color:#c5faf3;filter:drop-shadow(0 0 6px #9ee8e3aa)}
+.balance .ui-icon{width:19px;height:19px;color:#a6f1ef;flex-shrink:0}
+@media(max-width:900px){
+ .grid,html[data-theme="aurora"] .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .grid>.tile,html[data-theme="aurora"] .grid>.tile{height:clamp(166px,47vw,230px)}
+ html[data-theme="aurora"] .grid>.tile.featured{grid-column:1/-1;height:clamp(158px,42vw,230px)}
+}
+@media(max-width:560px){
+ .grid,html[data-theme="aurora"] .grid{gap:10px}
+ .grid>.tile,html[data-theme="aurora"] .grid>.tile{height:clamp(151px,45vw,205px)}
+ html[data-theme="aurora"] .grid>.tile.featured{height:clamp(145px,40vw,200px)}
+ html[data-theme="aurora"] .grid .tile strong{font-size:clamp(14px,4.2vw,18px);bottom:42px}
+ html[data-theme="aurora"] .grid .tile .tile-desc{font-size:11px;right:17px}
+ html[data-theme="aurora"] .grid .tile.featured strong{font-size:23px}
+ .nav .ui-icon{width:23px;height:23px}
+ .nav button{padding:7px 3px}
+ .shell{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+}
