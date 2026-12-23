@@ -29,3 +29,7 @@ console.log("Initial stars seeded once, subsequent local adjustments preserved; 
 assert.equal(run('CASE_POOLS.every(p=>p.length===5&&new Set(p).size===5&&!p.includes(0))'),true)
 assert(app.includes('data-case-open'));assert(app.includes('dataset.opened="true"'));
 console.log("Case pools exclude Plush Pepe; opening reveals selected card only.");
+assert.equal(run('CASE_POOLS.every(p=>p.every(i=>ACTIVE_MODELS.has(i)))'),true);
+assert.equal(run('[0,5,6,7,8,11].every(i=>!ACTIVE_MODELS.has(i))'),true);
+assert.equal(run('NFT.length'),19);
+console.log("Case pools and visible catalogue exclude removed collections; seven additional model assets.");

@@ -165,7 +165,7 @@ function applyRoute() {
     selectedCase = Number(m[1]);
     casePreview = history.state?.preview || 0;
     go("caseDetail", false);
-  } else if (n && Number(n[1]) < NFT.length) {
+  } else if (n && ACTIVE_MODELS.has(Number(n[1]))) {
     selectedNft = Number(n[1]);
     go("nftDetail", false);
   } else {
@@ -228,7 +228,7 @@ document.addEventListener("click", (e) => {
     paintTheme();
     return;
   }
-  if (d.nft !== undefined) {
+  if (d.nft !== undefined && ACTIVE_MODELS.has(Number(d.nft))) {
     selectedNft = Number(d.nft);
     go("nftDetail");
     return;

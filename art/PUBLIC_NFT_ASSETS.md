@@ -14,3 +14,13 @@ Source: [TelegramGiftsAssests](https://github.com/ssamy2/TelegramGiftsAssests), 
 - tg-jelly-bunny-meat: https://raw.githubusercontent.com/ssamy2/TelegramGiftsAssests/main/models/jelly_bunny/meat_jelly.webp
 - tg-jelly-bunny-pinkie: https://raw.githubusercontent.com/ssamy2/TelegramGiftsAssests/main/models/jelly_bunny/pinkie_pie.webp
 - tg-crystal-ball-bear: https://raw.githubusercontent.com/ssamy2/TelegramGiftsAssests/main/models/crystal_ball/teddy_bear.webp
+
+### Additional public model artwork (V32)
+
+- `tg-snow-mittens-green-gloves` — Snow Mittens, Green Gloves: https://raw.githubusercontent.com/ssamy2/TelegramGiftsAssests/main/models/snow_mittens/green_gloves.webp
+- `tg-snow-mittens-new-year` — Snow Mittens, New Year: https://raw.githubusercontent.com/ssamy2/TelegramGiftsAssests/main/models/snow_mittens/new_year.webp
+- `tg-snow-mittens-blueberry` — Snow Mittens, Blueberry: https://raw.githubusercontent.com/ssamy2/TelegramGiftsAssests/main/models/snow_mittens/blueberry.webp
+- `tg-snow-mittens-evergreen` — Snow Mittens, Evergreen: https://raw.githubusercontent.com/ssamy2/TelegramGiftsAssests/main/models/snow_mittens/evergreen.webp
+- `tg-candy-cane-silver-frost` — Candy Cane, Silver Frost: https://raw.githubusercontent.com/ssamy2/TelegramGiftsAssests/main/models/candy_cane/silver_frost.webp
+- `tg-candy-cane-minty-mirth` — Candy Cane, Minty Mirth: https://raw.githubusercontent.com/ssamy2/TelegramGiftsAssests/main/models/candy_cane/minty_mirth.webp
+- `tg-candy-cane-blue-bliss` — Candy Cane, Blue Bliss: https://raw.githubusercontent.com/ssamy2/TelegramGiftsAssests/main/models/candy_cane/blue_bliss.webp

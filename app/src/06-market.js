@@ -6,7 +6,7 @@ function nftCard(i) {
 function market(inventory = false) {
   const tab = inventory ? "Мои карточки" : marketTab,
     state = activeCatalog(),
-    all = NFT.map((n, i) => ({ n, i }));
+    all = NFT.map((n, i) => ({ n, i })).filter(x=>ACTIVE_MODELS.has(x.i));
   const source =
     inventory || tab === "Мои карточки"
       ? all.filter((x) => testState.models.includes(x.i))

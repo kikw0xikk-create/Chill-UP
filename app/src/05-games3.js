@@ -83,8 +83,8 @@ const picker = document.querySelector("#nftPicker");
 function renderPicker() {
   let source =
       pickerMode === "source"
-        ? testState.models
-        : NFT.map((_, i) => i).filter((i) => i !== upgradeSelection.source),
+        ? visibleModels()
+        : [...ACTIVE_MODELS].filter((i) => i !== upgradeSelection.source),
     matches = source.filter(
       (i) =>
         (pickerCollection === "Все" || NFT[i][3] === pickerCollection) &&

@@ -34,8 +34,8 @@ function account() {
  <div class="account-banner">${art("fox")}<div><h2>${esc(authUser?.name || localProfile?.name || "Гость")}</h2><small>${authUser?"Telegram · личность подтверждена":"Локальный профиль"}</small></div><button class="icon-btn" data-info="Гостевой доступ" aria-label="Гостевой доступ">${uiIcon("info")}</button></div>
  ${authUser?shortcut("telegram","Гостевой режим","Выйти",'data-auth-logout'):shortcut("telegram","Вход через Telegram",authConfig.oauth||authConfig.mini?"Вход или регистрация":"Сервер не подключён",'data-go="auth"')}
  ${section("Оформление")}${themePicker()}${atmospherePicker()}</section><section>
- ${section("Коллекция")}<div class="list">${shortcut("heart", "Избранное", String(favorites.size), "data-open-favorites")}${shortcut("grid", "Мои карточки", testState.models.length+" моделей", 'data-go="inventory"')}</div>
- ${section("Локальные настройки")}<div class="list">${shortcut("grid","Панель локальных данных","Данные на этом устройстве",'data-go="admin"')}</div>${section("Информация")}<div class="list">${shortcut("info","О Chill UP","Возможности и правила",'data-info="О Chill UP"')}</div>${section("Аккаунт")}<div class="list">${shortcut("wallet", "Кошелёк", "", 'data-go="wallet"')}${shortcut("history", "История операций", "", 'data-go="history"')}</div></section></div>`
+ ${section("Коллекция")}<div class="list">${shortcut("heart", "Избранное", String([...favorites].filter(i=>ACTIVE_MODELS.has(i)).length), "data-open-favorites")}${shortcut("grid", "Мои карточки", visibleModels().length+" моделей", 'data-go="inventory"')}</div>
+ ${section("Локальные настройки")}<div class="list">${shortcut("grid","Локальные данные","На этом устройстве",'data-go="admin"')}</div>${section("Информация")}<div class="list">${shortcut("info","О приложении","Возможности и правила",'data-info="О Chill UP"')}</div>${section("Аккаунт")}<div class="list">${shortcut("wallet", "Кошелёк", "", 'data-go="wallet"')}${shortcut("history", "История операций", "", 'data-go="history"')}</div></section></div>`
   );
 }
 function currencyPicker() {

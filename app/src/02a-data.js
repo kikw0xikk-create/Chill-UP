@@ -37,7 +37,16 @@ const NFT = [
   ["Jelly Bunny", "tg-jelly-bunny-meat", "Meat Jelly", "Jelly Bunny"],
   ["Jelly Bunny", "tg-jelly-bunny-pinkie", "Pinkie Pie", "Jelly Bunny"],
   ["Crystal Ball", "tg-crystal-ball-bear", "Teddy Bear", "Crystal Ball"],
+  ["Snow Mittens", "tg-snow-mittens-green-gloves", "Green Gloves", "Snow Mittens"],
+  ["Snow Mittens", "tg-snow-mittens-new-year", "New Year", "Snow Mittens"],
+  ["Snow Mittens", "tg-snow-mittens-blueberry", "Blueberry", "Snow Mittens"],
+  ["Snow Mittens", "tg-snow-mittens-evergreen", "Evergreen", "Snow Mittens"],
+  ["Candy Cane", "tg-candy-cane-silver-frost", "Silver Frost", "Candy Cane"],
+  ["Candy Cane", "tg-candy-cane-minty-mirth", "Minty Mirth", "Candy Cane"],
+  ["Candy Cane", "tg-candy-cane-blue-bliss", "Blue Bliss", "Candy Cane"],
 ];
+const ACTIVE_MODELS = new Set([1,2,3,4,9,10,12,13,14,15,16,17,18]);
+const visibleModels=()=>testState.models.filter(i=>ACTIVE_MODELS.has(i));
 const credits = [
   "plush_pepe/christmas.webp",
   "toy_bear/snowman.webp",
@@ -51,6 +60,13 @@ const credits = [
   "jelly_bunny/meat_jelly.webp",
   "jelly_bunny/pinkie_pie.webp",
   "crystal_ball/teddy_bear.webp",
+  "snow_mittens/green_gloves.webp",
+  "snow_mittens/new_year.webp",
+  "snow_mittens/blueberry.webp",
+  "snow_mittens/evergreen.webp",
+  "candy_cane/silver_frost.webp",
+  "candy_cane/minty_mirth.webp",
+  "candy_cane/blue_bliss.webp",
 ];
 // State inherited from V20. Catalog filters remain local to each tab.
 let selectedNft = 0,
@@ -110,7 +126,7 @@ function grantTestBalance(type,amount){
  recordTest((amount>0?"+":"")+amount+" · "+({stars:"тест. Stars",gram:"тест. GRAM"}[type]));return true;
 }
 function grantModel(i,source){
- if(!Number.isInteger(i)||i<0||i>=NFT.length||testState.models.includes(i))return false;
+ if(!Number.isInteger(i)||!ACTIVE_MODELS.has(i)||testState.models.includes(i))return false;
  testState.models.push(i);recordTest("Демо-карточка: "+NFT[i][0]+" · "+NFT[i][2]+" · "+source);return true;
 }
 function removeModel(i){if(!testState.models.includes(i))return false;testState.models=testState.models.filter(x=>x!==i);recordTest("Снята демо-карточка: "+NFT[i][0]);return true}
@@ -126,17 +142,17 @@ const DISPLAY_CURRENCIES = Object.freeze({
   stars: Object.freeze({ label: "Stars", name: "Telegram Stars", value: "0", icon: "star" }),
 });
 const CASE_POOLS = [
-  [1, 2, 3, 4, 11],
-  [4, 6, 7, 10, 11],
+  [1, 2, 3, 12, 13],
+  [4, 14, 15, 16, 18],
   [1, 2, 9, 10, 3],
-  [11, 7, 8, 6, 5],
-  [5, 4, 6, 11, 8],
-  [7, 8, 1, 3, 2],
-  [5, 6, 10, 9, 2],
-  [4, 11, 5, 8, 6],
-  [7, 8, 11, 5, 3],
-  [3, 4, 11, 7, 8],
-  [1, 2, 5, 6, 9],
+  [16, 18, 14, 13, 17],
+  [4, 18, 14, 16, 10],
+  [13, 1, 3, 12, 15],
+  [10, 9, 17, 2, 13],
+  [4, 14, 16, 18, 3],
+  [17, 18, 12, 14, 16],
+  [3, 4, 13, 15, 18],
+  [1, 2, 10, 13, 16],
 ];
 const G = [
   ["cow", "Коровка", "Аркады"],

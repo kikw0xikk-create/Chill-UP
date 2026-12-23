@@ -11,8 +11,8 @@ style = (dist / 'style.css').read_text(encoding='utf-8')
 js = '\n'.join(p.read_text(encoding='utf-8') for p in dist.glob('*.js'))
 for name in ['app.js', 'arcade.js', 'puzzles.js']:
     subprocess.run(['node', '--check', str(dist / name)], check=True)
-    assert name + '?v=31' in html
-assert 'style.css?v=31' in html
+    assert name + '?v=32' in html
+assert 'style.css?v=32' in html
 for route in ['home', 'cases', 'tasks', 'bonuses', 'profile', 'wallet', 'history',
               'auth', 'market', 'inventory', 'upgrade', 'cow', 'rocket', 'storm',
               'flight', 'manor', 'mines', 'blackjack', 'plinko', 'merge', 'arena']:
@@ -34,7 +34,7 @@ for path in assets:
             assert 'A' in im.getbands(), path
 credits = (root / 'art/PUBLIC_NFT_ASSETS.md').read_text(encoding='utf-8')
 gifts = list((dist / 'media').glob('tg-*.webp'))
-assert len(gifts) == 12
+assert len(gifts) == 19
 for path in gifts:
     assert path.stem in credits and path.stem in js, path
 for path in re.findall(r'https://raw.githubusercontent.com/ssamy2/TelegramGiftsAssests/main/models/(\S+)', credits):
