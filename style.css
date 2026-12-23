@@ -431,3 +431,38 @@ html[data-theme="aurora"] .grid>.tile.featured{grid-column:span 2;aspect-ratio:a
  .nav button{padding:7px 3px}
  .shell{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 }
+
+/* V12 — a consistent, hand-drawn vector icon set for all interface controls. */
+.ui-icon{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.18em;flex:none;pointer-events:none}
+.shortcut-icon,.operation-icon{background:linear-gradient(145deg,#8fe9fb28,#416c8e20);box-shadow:inset 0 1px 0 #e2fbff18;border-color:#94deee3d}
+.shortcut-icon .ui-icon,.operation-icon .ui-icon{width:24px;height:24px;color:var(--ice)}
+.shortcut-arrow .ui-icon{width:20px;height:20px}
+.guide-num{display:grid;place-items:center;min-width:42px;width:42px;height:42px;padding:0;border:1px solid var(--line);border-radius:13px;background:var(--panel2)}
+.guide-num .ui-icon{width:23px;height:23px}
+.search-wrap>span .ui-icon{width:20px;height:20px}
+.search-clear .ui-icon,.back .ui-icon,.clear-nft .ui-icon{width:19px;height:19px}
+.nft-heart .ui-icon{width:22px;height:22px}
+.catalog-empty>span .ui-icon{width:30px;height:30px}
+.wallet-amount .ui-icon{width:36px;height:36px;color:#b8f5fb}
+.account-balance .ui-icon{width:25px;height:25px}
+.wallet-card-bottom .ui-icon{width:18px;height:18px}
+.score .ui-icon{height:13px;width:13px}
+.plus-nft .ui-icon{width:27px;height:27px}
+.upgrade-divider .ui-icon,.reel-marker .ui-icon{width:22px;height:22px}
+.rounds button .ui-icon{width:24px;height:24px}
+.arena>div .ui-icon{width:46px;height:46px}
+.tile .go .ui-icon{position:static;inset:auto;margin:0;width:17px;height:17px;filter:none;transform:none}
+.tile:hover .go .ui-icon{transform:none}
+.case-chevron .ui-icon{width:17px;height:17px}
+.tile-desc{display:block;position:absolute;left:15px;right:26px;bottom:13px;z-index:3;font-size:12px;line-height:1.25;color:#cbdce8;font-weight:600;overflow-wrap:anywhere}
+.tile strong{bottom:42px}
+.tile .go{bottom:11px}
+html[data-theme="frost"] .tile:after{height:58%;background:linear-gradient(transparent,#071323f8)}
+@media(max-width:560px){
+ .shortcut-icon .ui-icon,.operation-icon .ui-icon{width:22px;height:22px}
+ .tile-desc{font-size:11px;left:10px;right:17px;bottom:11px}
+ .grid .tile strong{font-size:clamp(14px,4.2vw,18px);left:10px;bottom:40px}
+ .wallet-amount .ui-icon{width:28px;height:28px}
+ .guide-num{width:38px;min-width:38px;height:38px}
+ .guide-num .ui-icon{width:21px;height:21px}
+}
