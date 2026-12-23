@@ -59,6 +59,30 @@ let pickerMode = "source",
   pickerQuery = "",
   pickerCollection = "Все";
 const demoInventory = [1, 2, 5];
+// Non-transferable local achievements, not actual gifts or money.
+const ACHIEVEMENTS = Object.freeze({
+  cow: {name:"Снежная трасса", model:0, goal:"Победите в Коровке"},
+  flight: {name:"Северный пилот", model:3, goal:"Победите в Рейсе"},
+  rocket: {name:"Звёздный капитан", model:4, goal:"Победите в Ракетке"},
+  storm: {name:"Укротитель шторма", model:6, goal:"Завершите Шторм"},
+  manor: {name:"Хранитель особняка", model:7, goal:"Завершите Особняк"},
+  merge: {name:"Мастер Aurora", model:10, goal:"Соберите Aurora в Gift Merge"},
+  arena: {name:"Точный удар", model:11, goal:"Завершите Арену"}
+});
+const earnedAchievements = new Set();
+try {
+  const saved = JSON.parse(localStorage.getItem("chill-achievements") || "[]");
+  if (Array.isArray(saved)) saved.filter(k => Object.hasOwn(ACHIEVEMENTS, k)).forEach(k => earnedAchievements.add(k));
+} catch {}
+function awardAchievement(k, won) {
+  if (!won || !Object.hasOwn(ACHIEVEMENTS,k)) return null;
+  const fresh=!earnedAchievements.has(k);
+  if(fresh){
+    earnedAchievements.add(k);
+    try { localStorage.setItem("chill-achievements", JSON.stringify([...earnedAchievements])); } catch {}
+  }
+  return {fresh, ...ACHIEVEMENTS[k]};
+}
 let favorites = new Set();
 try {
   const saved = JSON.parse(localStorage.getItem("chill-favorites") || "[]");
@@ -199,7 +223,7 @@ function uiIcon(name) {
       name +
       ' icon-raster" src="media/icon-' +
       RASTER_ICONS[name] +
-      '.webp?v=21" alt="" aria-hidden="true" decoding="async">'
+      '.webp?v=23" alt="" aria-hidden="true" decoding="async">'
     );
   return (
     '<svg class="ui-icon ui-' +
@@ -258,7 +282,7 @@ function art(name, cls = "") {
     '" src="media/' +
     name +
     ".webp" +
-    (name.startsWith("tg-") ? "" : "?v=21") +
+    (name.startsWith("tg-") ? "" : "?v=23") +
     '" alt="" decoding="async" loading="eager">'
   );
 }
@@ -349,6 +373,20 @@ const section = (label, aside = "") => `<div class="sectiontitle"><h2>${label}</
 function gameTile(g) {
   return `<button class="tile" data-go="${g[0]}" aria-label="${g[1]}">${art(g[0], "card-image")}<strong>${g[1]}</strong></button>`;
 }
+function achievementHint(k) {
+  const a=ACHIEVEMENTS[k]; if(!a)return "";
+  return `<section class="achievement-hint" id="achievementHint">${art(NFT[a.model][1])}<div><small>${earnedAchievements.has(k)?"Достижение получено":"Награда за первое прохождение"}</small><strong>${a.name}</strong><span>Демо-карточка · без денежной стоимости</span></div><button class="opt" data-go="inventory" aria-label="Коллекция достижений">${uiIcon("right")}</button></section>`;
+}
+function refreshAchievementHint(k){
+  const el=document.querySelector("#achievementHint");
+  if(el)el.outerHTML=achievementHint(k);
+}
+function achievementResult(k,won){
+  const a=awardAchievement(k,won);
+  if(!a)return won===false && ACHIEVEMENTS[k] ? '<small class="achievement-result-note">Достижение пока не открыто</small>' : "";
+  refreshAchievementHint(k);
+  return `<span class="achievement-result-note">${art(NFT[a.model][1])}<span>${a.fresh?"Открыто достижение":"Уже в коллекции"}<b>${a.name}</b></span></span>`;
+}
 function visibleGames() {
   return G.filter((g) => gameFilter === "Все" || gameFilter === g[2]);
 }
@@ -362,7 +400,7 @@ ${tabs(
   "game-filter",
   gameFilter,
 )}
-<div class="grid">${visibleGames().map(gameTile).join("")}</div>`;
+<div class="grid">${visibleGames().map(gameTile).join("")}</div><div class="pair collect-home-links"><button class="opt collection-home" data-go="cases">${uiIcon("grid")} 11 кейсов</button><button class="opt collection-home" data-go="inventory">${uiIcon("grid")} Колесо · ${earnedAchievements.size}/${Object.keys(ACHIEVEMENTS).length}</button></div>`;
 }
 const empty = (msg, attrs, cta) =>
   `<div class="panel empty">${uiIcon("search")}<h3>${msg}</h3><button class="opt" ${attrs}>${cta}</button></div>`;
@@ -578,6 +616,15 @@ function nftCard(i) {
   return `<article class="nft-card-shell"><button class="nftcard" data-nft="${i}" aria-label="${esc(n[0] + " · " + n[2])}"><div class="nft-art">${art(n[1])}</div><div class="nft-info"><strong>${n[0]}</strong><small>${n[2]}</small></div></button><button class="nft-heart icon-btn" data-favorite="${i}" aria-label="${favorites.has(i) ? "Убрать из избранного" : "В избранное"} · ${n[2]}" aria-pressed="${favorites.has(i)}">${uiIcon(favorites.has(i) ? "heartFilled" : "heart")}</button></article>`;
 }
 
+let wheelIndex=0;
+function collectionWheel(){
+  const entries=Object.entries(ACHIEVEMENTS), [k,a]=entries[wheelIndex];
+  const n=NFT[a.model];
+  return `<section class="achievement-gallery"><div class="sectiontitle"><h2>Достижения</h2><small>${earnedAchievements.size} / ${entries.length}</small></div><p class="footnote">Карточки за первое выполнение цели. Не настоящие NFT; не продаются и не выводятся.</p>
+  <div class="reward-wheel" aria-label="Колесо просмотра коллекции"><div class="wheel-ring" style="--spin:${-wheelIndex*360/entries.length}deg">${entries.map(([key,item],i)=>`<button class="wheel-item" style="--a:${i*360/entries.length}deg" data-wheel-select="${i}" aria-label="${item.name}" aria-pressed="${i===wheelIndex}">${art(NFT[item.model][1])}</button>`).join("")}</div><div class="wheel-center">${art(n[1])}</div></div>
+  <div class="wheel-readout"><button class="opt" data-wheel-step="-1" aria-label="Предыдущая карточка">${uiIcon("left")}</button><div><strong>${a.name}</strong><small>${earnedAchievements.has(k)?"Открыто":a.goal}</small></div><button class="opt" data-wheel-step="1" aria-label="Следующая карточка">${uiIcon("right")}</button></div>
+  <div class="achievement-list">${entries.map(([key,item])=>`<button class="achievement-row" data-go="${key}">${art(NFT[item.model][1])}<span><strong>${item.name}</strong><small>${earnedAchievements.has(key)?"Достижение получено":item.goal}</small></span><b>${earnedAchievements.has(key)?"Открыто":"Закрыто"}</b></button>`).join("")}</div></section>`;
+}
 function market(inventory = false) {
   const tab = inventory ? "Демо-коллекция" : marketTab,
     state = activeCatalog(),
@@ -602,6 +649,7 @@ function market(inventory = false) {
 
   return (
     title(inventory ? "Демо-коллекция" : "Каталог NFT", help("О моделях")) +
+    (inventory ? collectionWheel() + section("Примеры моделей") : "") +
     (!inventory
       ? tabs(
           [
@@ -655,9 +703,9 @@ const rules = {
   "О моделях":
     "Здесь собраны публичные изображения Telegram Gifts. Во вкладке «Демо» лежат три примера для Апгрейда. Избранное хранится на этом устройстве. Торговля и передача подарков отключены.",
   "Гостевой доступ":
-    "Это макет входа через Telegram. Проверка аккаунта и подключение кошелька недоступны. На устройстве сохраняются только выбранная тема и избранное.",
+    "Без настройки сервера доступен гостевой режим. Telegram Login проверяет личность на сервере; оплата и подключение кошелька отключены.",
   "О Chill UP":
-    "Версия 21. Бесплатные игры и просмотр коллекций. Здесь нет ставок, списаний, пополнения и вывода средств. Результаты игр не меняют баланс.",
+    "Версия 23. Бесплатные игры и просмотр коллекций. Здесь нет ставок, списаний, пополнения и вывода средств. Результаты игр не меняют баланс.",
 };
 function help(t) {
   return `<button class="icon-btn" data-info="${t}" aria-label="${t}">${uiIcon("info")}</button>`;
@@ -677,10 +725,10 @@ function account() {
   return (
     title("Профиль", help("О Chill UP")) +
     `<div class="account-grid"><section>
- <div class="account-banner">${art("fox")}<div><h2>Гость</h2><small>Без авторизации</small></div><button class="icon-btn" data-info="Гостевой доступ" aria-label="Гостевой доступ">${uiIcon("info")}</button></div>
- ${shortcut("telegram", "Вход через Telegram", "Макет авторизации", 'data-go="auth"')}
+ <div class="account-banner">${art("fox")}<div><h2>${esc(authUser?.name || "Гость")}</h2><small>${authUser?"Telegram · личность подтверждена":"Без авторизации"}</small></div><button class="icon-btn" data-info="Гостевой доступ" aria-label="Гостевой доступ">${uiIcon("info")}</button></div>
+ ${authUser?shortcut("telegram","Гостевой режим","Выйти",'data-auth-logout'):shortcut("telegram","Вход через Telegram",authConfig.oauth||authConfig.mini?"Вход или регистрация":"Сервер не подключён",'data-go="auth"')}
  ${section("Оформление")}${themePicker()}</section><section>
- ${section("Коллекция")}<div class="list">${shortcut("heart", "Избранное", String(favorites.size), "data-open-favorites")}${shortcut("grid", "Демо-коллекция", "3 модели", 'data-go="inventory"')}</div>
+ ${section("Коллекция")}<div class="list">${shortcut("heart", "Избранное", String(favorites.size), "data-open-favorites")}${shortcut("grid", "Демо-коллекция", earnedAchievements.size+" достижений", 'data-go="inventory"')}</div>
  ${section("Аккаунт")}<div class="list">${shortcut("wallet", "Кошелёк", "", 'data-go="wallet"')}${shortcut("history", "История операций", "", 'data-go="history"')}</div></section></div>`
   );
 }
@@ -707,7 +755,7 @@ function misc(p) {
   if (p === "auth")
     return (
       title("Вход через Telegram") +
-      `<div class="narrow"><div class="panel empty">${art("fox")}<h2>Гостевой доступ</h2><p>${rules["Гостевой доступ"]}</p><button disabled class="opt">${uiIcon("telegram")}Вход недоступен</button><button class="primary" data-back>Продолжить как гость</button></div></div>`
+      `<div class="narrow"><div class="panel empty">${art("fox")}<h2>${authUser?"Ваш аккаунт Telegram":"Вход или регистрация"}</h2><p>${authUser?esc(authUser.name):authConfig.oauth||authConfig.mini?"Войдите через Telegram: мы проверим вашу личность на сервере. Телефон не запрашиваем.":rules["Гостевой доступ"]}</p>${authError?'<p role="alert" class="footnote">'+esc(authError)+'</p>':""}${authUser?'<button class="primary" data-auth-logout>Выйти</button>':'<button class="primary" data-auth-login '+((authConfig.oauth||(authConfig.mini&&window.Telegram?.WebApp?.initData))?"":"disabled")+'>'+uiIcon("telegram")+'Войти через Telegram</button><button class="opt" data-back>Продолжить как гость</button>'}</div></div>`
     );
   if (p === "tasks")
     return (
@@ -719,6 +767,30 @@ function misc(p) {
   );
 }
 
+// Only the same-origin authentication server enables network requests.
+const authEnabled=document.querySelector('meta[name="chill-auth"]')?.content==="enabled";
+let authUser=null,authConfig={oauth:false,mini:false},authBusy=false,authError=new URLSearchParams(location.search).get("auth")==="failed"?"Вход не завершён. Попробуйте ещё раз.":"";
+function authRender(){if(page==="auth"||page==="profile")render(false)}
+async function loadAuth(){
+ if(!authEnabled)return;
+ try{const response=await fetch("/auth/session",{credentials:"same-origin",cache:"no-store"});
+ if(!response.ok)throw Error();const result=await response.json();authUser=result.user||null;authConfig={oauth:!!result.oauth,mini:!!result.mini};}
+ catch{authError="Сервер авторизации недоступен."}
+ authRender();
+}
+async function authLogin(){
+ if(!authEnabled||authBusy)return;authBusy=true;authError="";
+ try{
+ const initData=window.Telegram?.WebApp?.initData;
+ if(authConfig.mini&&initData){const r=await fetch("/auth/miniapp",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData})});if(!r.ok)throw Error();authUser=(await r.json()).user;go("profile");}
+ else if(authConfig.oauth){location.assign("/auth/login");}
+ }catch{authError="Не удалось войти. Откройте Mini App заново или проверьте соединение.";authRender()}finally{authBusy=false}
+}
+async function authLogout(){
+ if(!authEnabled||authBusy)return;authBusy=true;
+ try{const r=await fetch("/auth/logout",{method:"POST",credentials:"same-origin"});if(!r.ok)throw Error();authUser=null;go("profile")}
+ catch{authError="Не удалось выйти. Попробуйте ещё раз.";authRender()}finally{authBusy=false}
+}
 // Route and dialog entries share browser history, including Telegram's BackButton.
 let stopScene = null;
 function render(scroll = true) {
@@ -884,6 +956,14 @@ document.addEventListener("click", (e) => {
   if (b?.id === "logo") e.preventDefault();
   if (!b || b.disabled) return;
   const d = b.dataset;
+  if(d.authLogin!==undefined){authLogin();return}
+  if(d.authLogout!==undefined){authLogout();return}
+  if (d.wheelSelect !== undefined || d.wheelStep !== undefined) {
+    const n=Object.keys(ACHIEVEMENTS).length; const before=wheelIndex;
+    wheelIndex=d.wheelSelect!==undefined ? Number(d.wheelSelect) : (wheelIndex+Number(d.wheelStep)+n)%n;
+    const gallery=document.querySelector(".achievement-gallery"); if(gallery){gallery.outerHTML=collectionWheel();const ring=document.querySelector(".wheel-ring");if(ring&&!reduceMotion.matches)ring.animate([{transform:"rotate("+(-before*360/n)+"deg)"},{transform:"rotate("+(-wheelIndex*360/n)+"deg)"}],{duration:300,easing:"ease-out"});}
+    return;
+  }
   if (d.back !== undefined) {
     back();
     return;
@@ -1074,7 +1154,7 @@ tg?.BackButton?.onClick(back);
 function game(k) {
   const g = G.find((x) => x[0] === k),
     arcade = !!SCENE_CONFIG[k];
-  return `<div class="gamegrid">${title(g[1], '<span class="game-tag">Бесплатно</span>')}${arcade ? freeScene(k) : puzzleView(k)}</div>`;
+  return `<div class="gamegrid">${title(g[1], '<span class="game-tag">Бесплатно</span>')}${arcade ? freeScene(k) : puzzleView(k)}${achievementHint(k)}</div>`;
 }
 function mountGame(k) {
   return SCENE_CONFIG[k] ? mountScene(k) : mountPuzzle(k);
@@ -1083,3 +1163,4 @@ function mountGame(k) {
 paintTheme();
 applyRoute();
 tg?.ready?.();
+loadAuth();
