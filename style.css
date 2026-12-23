@@ -2086,3 +2086,7 @@ input,select,textarea{font-size:16px}
 @media (prefers-reduced-motion:reduce){.wheel-ring{transition:none}}
 .collect-home-links{margin-top:12px}
 .collect-home-links .collection-home{margin:0;min-width:0;font-size:12px}
+/* V23 mobile: override the full-width .opt utility inside the achievement row. */
+.achievement-hint{min-width:0;max-width:100%;overflow:hidden}
+.achievement-hint>button.opt{width:38px;min-width:38px;max-width:38px;flex:0 0 38px;padding:4px;box-sizing:border-box}
+.achievement-hint>div{overflow-wrap:anywhere}
