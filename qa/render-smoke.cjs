@@ -31,3 +31,16 @@ click({nft:'3'});assert.equal(ctx.location.hash,'#nft/3');assert.equal(history.s
 run("go('profile',false)");click({themeChoice:'frost'});assert.equal(doc.documentElement.dataset.theme,'frost');assert.equal(local.get('chill-theme'),'frost');
 click({themeChoice:'aurora'});assert.equal(doc.documentElement.dataset.theme,'aurora');
 console.log('Route template smoke:',routes.length,'routes; profile, wallet, seasonal model return, guide, favorite shortcut and theme passed.');
+
+// Regression: every category uses a normal two-column tile; only the all-games hero spans.
+run("go('home',false)");
+for(const category of ['Все','Коллекция','Аркада','Поле','Карты','Символы','Приключение']){
+ run('gameFilter='+JSON.stringify(category)+';render(false)');
+ const html=read();const count=(html.match(/class="tile /g)||[]).length;
+ assert.match(html,new RegExp(count+' из 12 режимов'));
+ assert.equal((html.match(/class="tile featured"/g)||[]).length,category==='Все'?1:0);
+}
+const index=fs.readFileSync(path.join(__dirname,'../dist/index.html'),'utf8');
+assert.equal((index.match(/class="ui-icon"/g)||[]).length,6);
+assert(!/<button data-go="(?:home|cases|market|bonuses|profile)"><span>/.test(index));
+console.log('All 7 game filters and 6 SVG icons passed.');
