@@ -6,7 +6,7 @@ const vm=require('node:vm');
 const path=require('node:path');
 const src=fs.readFileSync(path.join(__dirname,'../dist/app.js'),'utf8');
 const elements=new Map(), listeners={};
-function element(selector){if(!elements.has(selector))elements.set(selector,{innerHTML:'',textContent:'',hidden:true,dataset:{},classList:{toggle(){},add(){},remove(){}},addEventListener(){},setAttribute(){},removeAttribute(){},focus(){},scrollIntoView(){},showModal(){this.open=true},close(){this.open=false}});return elements.get(selector)}
+function element(selector){if(!elements.has(selector))elements.set(selector,{innerHTML:'',textContent:'',hidden:true,dataset:{},style:{setProperty(){}},classList:{toggle(){},add(){},remove(){}},addEventListener(){},setAttribute(){},removeAttribute(){},focus(){},scrollIntoView(){},showModal(){this.open=true},close(){this.open=false}});return elements.get(selector)}
 const local=new Map();
 const doc={querySelector:element,querySelectorAll:()=>[],documentElement:{dataset:{}},addEventListener:(name,fn)=>listeners[name]=fn};
 const history={state:null,pushState(state,_title,url){this.state=state;ctx.location.hash=url}};
@@ -57,7 +57,7 @@ run("go('upgrade',false)");assert.match(read(),/class="upgrade-studio"/);assert.
 run("upgradeSelection.source=1;upgradeSelection.target=4;render(false)");
 assert.match(read(),/comparison-source/);assert.match(read(),/comparison-target/);assert(!read().includes('data-demo disabled'));
 assert.equal((read().match(/ data-demo /g)||[]).length,1);
-run("go('cow',false)");assert.match(read(),/road-snow/);assert.match(read(),/Запустить анимацию/);assert.equal((read().match(/ data-demo /g)||[]).length,1);
+run("go('cow',false)");assert.match(read(),/interactive-scene/);assert.match(read(),/Сбросить положение/);assert.equal((read().match(/ data-demo /g)||[]).length,1);
 console.log('V14 preview model selection and single in-scene action passed.');
 
 run("go('wallet',false)");assert.match(read(),/data-currency="gram"/);assert.match(read(),/data-currency="stars"/);
@@ -73,3 +73,13 @@ click({case:'9'});assert.match(read(),/Галактический кейс/);ass
 run("go('cases',false)");assert.match(read(),/11 из 11 наборов/);click({filter:'Промо'});assert.match(read(),/Aurora Promo/);assert.match(read(),/1 из 11 наборов/);
 run("go('wallet',false)");assert.match(read(),/media\/icon-gram.webp/);assert.match(read(),/media\/icon-star.webp/);
 console.log('V17 generated icons and two new curated cases passed.');
+for(const k of ['cow','rocket','flight']){
+ run('go('+JSON.stringify(k)+',false)');
+ assert.match(read(),/data-motion="left"/);assert.match(read(),/data-motion="right"/);
+ assert(!read().includes('Размер макета'));
+ const initial=run('scenePosition.x');run("direction('right')");assert(run('scenePosition.x')>initial);
+ run("moveScene(1000,-1000,true)");assert.equal(run('scenePosition.x'),run('SCENE_CONFIG[page].maxX'));assert.equal(run('scenePosition.y'),run('SCENE_CONFIG[page].minY'));
+ run('resetFreeScene(page)');const x=run('scenePosition.x');run("opts[page+'Темп']='Медленно';direction('right')");const slow=run('scenePosition.x')-x;
+ run('resetFreeScene(page)');run("opts[page+'Темп']='Быстро';direction('right')");assert(run('scenePosition.x')-x>slow);
+}
+console.log('V19 direct scene movement, bounded coordinates, speed settings and removal of dummy controls passed.');
