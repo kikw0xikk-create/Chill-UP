@@ -52,3 +52,10 @@ run("go('market',false)");assert.match(read(),/ui-search/);assert.match(read(),/
 run("go('home',false)");assert.match(read(),/tile-desc/);
 for(const route of routes){ctx.location.hash='#'+route;history.state=null;run('applyRoute()');assert(!read().includes('undefined'),route+': icon undefined')}
 console.log('V12 icon paths and all dynamic templates passed.');
+
+run("go('upgrade',false)");assert.match(read(),/class="upgrade-studio"/);assert.match(read(),/data-demo disabled/);
+run("upgradeSelection.source=1;upgradeSelection.target=4;render(false)");
+assert.match(read(),/comparison-source/);assert.match(read(),/comparison-target/);assert(!read().includes('data-demo disabled'));
+assert.equal((read().match(/ data-demo /g)||[]).length,1);
+run("go('cow',false)");assert.match(read(),/road-snow/);assert.match(read(),/Запустить анимацию/);assert.equal((read().match(/ data-demo /g)||[]).length,1);
+console.log('V14 preview model selection and single in-scene action passed.');
