@@ -670,3 +670,26 @@ html[data-theme="aurora"] .tile:after{background:linear-gradient(transparent,#10
  .hero-compact .hero-art img,html[data-theme="aurora"] .hero-compact .hero-art img{object-position:90% center;mask-image:linear-gradient(90deg,transparent 0%,transparent 11%,#000 55%)}
  .grid .tile .tile-desc{right:25px;font-size:10.5px}
 }
+
+/* V19 — direct, non-wagering free motion on mobile and desktop. */
+.interactive-scene{isolation:isolate;touch-action:manipulation;cursor:crosshair;outline-offset:3px;--pos-x:50%;--pos-y:60%;--heading:1;--tilt:0deg}
+.interactive-scene .scene-landscape{position:absolute;inset:0;background:inherit;background-size:cover;background-position:inherit;z-index:-1;transition:transform .65s ease;transform:scale(1.055)}
+.interactive-scene.steering .scene-landscape{transform:scale(1.10) translateX(calc(var(--heading) * -1.7%))}
+.interactive-scene .moving-object{position:absolute!important;left:var(--pos-x)!important;top:var(--pos-y)!important;bottom:auto!important;transform:translate(-50%,-50%) scaleX(var(--heading)) rotate(var(--tilt))!important;transition:left .30s cubic-bezier(.14,.66,.29,1),top .30s cubic-bezier(.14,.66,.29,1),transform .23s ease;animation:none!important;pointer-events:none;z-index:2}
+.interactive-scene.motion-cow .moving-object{width:30%;height:52%}
+.interactive-scene.motion-rocket .moving-object{width:25%;height:48%}
+.interactive-scene.motion-flight .moving-object{width:39%;height:45%}
+.interactive-scene .scene-shadow{position:absolute;left:var(--pos-x);top:calc(var(--pos-y) + 18%);width:20%;height:8%;border-radius:50%;transform:translate(-50%,-50%);background:#10284055;filter:blur(4px);transition:left .30s,top .30s;pointer-events:none;z-index:1}
+.interactive-scene:not(.motion-cow) .scene-shadow{display:none}
+.scene-coordinate{position:absolute;top:9px;right:9px;z-index:3;font-size:10px;font-weight:700;color:#e8faff;background:#071928bb;padding:5px 8px;border-radius:20px;pointer-events:none}
+.scene-pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;width:min(100%,340px)}
+.scene-pad .motion-key{min-height:44px;display:grid;place-items:center;touch-action:manipulation}
+.scene-pad .motion-key:active{background:#6dc7def0;color:#092136;transform:scale(.94)}
+.scene-pad .ui-icon{width:22px;height:22px}
+.scene-hint{margin:0;color:var(--muted,#aec4d5);text-align:center;font-size:11px}
+@media(prefers-reduced-motion:reduce){.interactive-scene .moving-object,.interactive-scene .scene-landscape,.interactive-scene .scene-shadow{transition:none!important}}
+.interactive-scene.steering.motion-cow .moving-object{animation:walk-bob .26s ease-in-out infinite alternate!important}
+.interactive-scene.steering.motion-flight .moving-object,.interactive-scene.steering.motion-rocket .moving-object{animation:air-bob .42s ease-in-out infinite alternate!important}
+@keyframes walk-bob{from{translate:0 0}to{translate:0 -4px}}
+@keyframes air-bob{from{translate:0 0}to{translate:0 -2px}}
+@media(prefers-reduced-motion:reduce){.interactive-scene.steering .moving-object{animation:none!important}}
